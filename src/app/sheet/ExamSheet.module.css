@@ -48,5 +48,6 @@
 .mark[data-verdict="correct"] { color: var(--ok-text); background: var(--ok-bg); border-color: var(--ok-border); }
 .mark[data-verdict="wrong"] { color: var(--error-text); background: var(--error-bg); border-color: var(--error-text); }
 .mark[data-verdict="unknown"] { color: var(--review-text); background: var(--review-bg); border-color: var(--review-border); }
-.foot { display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 8px 0 calc(24px + env(safe-area-inset-bottom)); }
-.allRight { margin: 0; text-align: center; font-weight: 600; }
+.verdict { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
+.own { min-width: 0; overflow-wrap: anywhere; font-size: 14px; color: var(--muted); }
+.allRight { font-weight: 600; }

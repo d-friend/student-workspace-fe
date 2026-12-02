@@ -19,7 +19,7 @@ import { MdInline } from "./md";
 import { ActionBar } from "./ActionBar";
 import { PhaseSwitch, type QueueTabs } from "./PhaseSwitch";
 import { QueuedPanel } from "./QueuedPanel";
-import { ReviewBody } from "./ReviewBody";
+import { isCardsOnly, ReviewBody } from "./ReviewBody";
 import type { Block, BlockCtx, Phase, SavedBlockState, Workspace } from "./types";
 import { canReturnToProblem, returnTarget } from "./navigation";
 import styles from "./WorkspaceView.module.css";
@@ -227,18 +227,21 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     },
   };
 
+  // A sheet review is a list of cards: there is no work in it to clear, only the "Để sau" marks.
+  const canReset = !!onReset && !(p === "review" && isCardsOnly(w.doc.blocks));
+
   return (
     <section id={`panel-${w.id}`} {...(tabbed && { role: "tabpanel", "aria-labelledby": `tab-${w.id}` })} hidden={hidden} className={styles.doc} data-phase={p}>
       {!hidden && mobile?.actionsTarget && createPortal(<ShareButton {...share} overflow={{
         triggerRef: resetButton,
-        reset: onReset ? { label: copy.workspaceReset, disabled: resetDisabled || pristine, onClick: () => setConfirmReset(true) } : undefined,
+        reset: canReset ? { label: copy.workspaceReset, disabled: resetDisabled || pristine, onClick: () => setConfirmReset(true) } : undefined,
       }} />, mobile.actionsTarget)}
       {broken && <div className={styles.notice}><span>{copy.pageBroken}</span> <button type="button" className={styles.back} onClick={() => onRebuild?.(w.id)}>{copy.pageRebuild}</button></div>}
       <header className={styles.header} hidden={!!mobile && !confirmReset}>
         {!mobile && <>
           <h1 className={styles.title}><MdInline text={w.doc.title} /></h1>
           <div className={styles.headerActions}>
-            {onReset && <button ref={resetButton} type="button" className={styles.headerButton} data-busy={resetDisabled || undefined} disabled={resetDisabled || pristine} aria-expanded={confirmReset} onClick={() => setConfirmReset(true)}><IconRefresh size={18} stroke={1.8} aria-hidden="true" /><span className={styles.resetLabel}>{copy.workspaceReset}</span></button>}
+            {canReset && <button ref={resetButton} type="button" className={styles.headerButton} data-busy={resetDisabled || undefined} disabled={resetDisabled || pristine} aria-expanded={confirmReset} onClick={() => setConfirmReset(true)}><IconRefresh size={18} stroke={1.8} aria-hidden="true" /><span className={styles.resetLabel}>{copy.workspaceReset}</span></button>}
             <ShareButton {...share} />
           </div>
         </>}

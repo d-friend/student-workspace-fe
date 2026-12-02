@@ -77,7 +77,7 @@ const exam = (extra: object) => ({
 });
 
 test("getSheet keeps an exam sheet's questions and, once submitted, its marks", async () => {
-  const graded = { correct: 0, total: 1, results: { "1": { verdict: "wrong", parts: null } } };
+  const graded = { correct: 0, total: 1, results: { "1": { verdict: "wrong", parts: null } }, answers: { "1": 1 } };
   vi.stubGlobal("fetch", vi.fn()
     .mockResolvedValueOnce(json(200, exam({ submitted: false })))
     .mockResolvedValueOnce(json(200, exam({ submitted: true, ...graded }))));

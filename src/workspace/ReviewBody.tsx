@@ -41,6 +41,21 @@ function Seg({ id, label, count, active, onPick }: { id: Section; label: string;
 
 const prefersReducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// A review built from an exam sheet holds practice cards only: no notes, no test.
+export const isCardsOnly = (blocks: Block[]) => blocks.some(b => b.type === "practice") && !blocks.some(b => b.type === "quiz" || b.type === "callout");
+
+// The card's text, with its figure where it stood on paper: after the question, before the options.
+function CardBody({ card, alt }: { card: Practice; alt: string }) {
+  const paragraphs = card.md.split(/\n\s*\n/).filter(p => p.trim());
+  const at = (card.figure && card.figure_at) || paragraphs.length;
+  return <>
+    <div className={styles.prose}><Md text={paragraphs.slice(0, at).join("\n\n")} /></div>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {card.figure && <img className={styles.figure} src={card.figure} alt={alt} />}
+    {at < paragraphs.length && <div className={styles.prose}><Md text={paragraphs.slice(at).join("\n\n")} /></div>}
+  </>;
+}
+
 export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onLeave }: {
   w: Workspace;
   ctx: BlockCtx;
@@ -100,8 +115,7 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
   };
   const practiceSettled = practices.filter(p => practiceDone(p.id) || skipped(p.id)).length;
   const practiceDoneCount = practices.filter(p => practiceDone(p.id)).length;
-  // A review built from an exam sheet holds practice cards only: no notes, no test.
-  const cardsOnly = quizzes.length === 0 && practices.length > 0 && !lessons.some(l => l.note || l.mistake);
+  const cardsOnly = isCardsOnly(blocks);
   const ended = (cardsOnly || (quizzes.length > 0 && finished.length === quizzes.length)) && practiceSettled === practices.length;
 
   const needsSubject = lessons.some(l => l.note?.source_block) || ended;
@@ -198,9 +212,7 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
             {done && <span className={styles.badgeOk}><IconCheck size={16} stroke={2} aria-hidden="true" />{copy.reviewDoneBadge}</span>}
             {later && <span className={styles.badgeMuted}>{copy.reviewLaterBadge}</span>}
           </header>
-          <div className={styles.prose}><Md text={p.md} /></div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {p.figure && <img className={styles.figure} src={p.figure} alt={copy.sheetFigureAlt(p.title)} />}
+          <CardBody card={p} alt={copy.sheetFigureAlt(p.title)} />
           <div className={styles.actions}>
             {tab
               ? <button type="button" className={done ? styles.secondary : styles.primary} onClick={() => onActive(tab.id)}>
@@ -216,7 +228,7 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
     </section>}
 
     {ended && <Fragment>
-      <div className={styles.end} role="status">
+      <div className={styles.end} data-plain={cardsOnly || undefined} role="status">
         <div className={styles.endHead}>
           <IconNotes size={22} stroke={2} aria-hidden="true" />
           <b>{cardsOnly ? copy.reviewSheetEnd(practiceDoneCount, practices.length) : copy.reviewEnd(firstTry.length, quizzes.length)}</b>

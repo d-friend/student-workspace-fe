@@ -166,8 +166,7 @@ export type ExamItem = {
     options?: string[];
     statements?: string[];
     rows?: string[];
-    multi?: boolean;
-    parts?: { label: string; prompt?: string; self_report: boolean; multi?: boolean }[];
+    parts?: { label: string; prompt?: string; self_report: boolean }[];
   };
 };
 // A choice's index, a typed value, one entry per row or part (null: left empty), or "unknown".
@@ -177,6 +176,7 @@ export type SheetGraded = {
   correct: number;
   total: number;
   results: Record<string, { verdict: SheetVerdict; parts: SheetVerdict[] | null }>;
+  answers: Record<string, SheetAnswer>; // what this student entered
 };
 
 export type SheetView = {
@@ -206,7 +206,7 @@ export async function getSheet(id: string): Promise<SheetView> {
       position: item.position, label: item.label, firstLine: item.first_line, state: item.state,
     })),
     ...(exam.length > 0 && { exam }),
-    ...(body.submitted && { graded: { correct: body.correct, total: body.total, results: body.results } }),
+    ...(body.submitted && { graded: { correct: body.correct, total: body.total, results: body.results, answers: body.answers } }),
   };
 }
 

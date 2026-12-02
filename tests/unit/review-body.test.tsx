@@ -137,7 +137,7 @@ const sheetDoc: WorkspaceDoc = {
   version: 1, phase: "review", title: "Ôn tập · Đề giữa kỳ", sources: [],
   blocks: [
     { type: "heading", id: "h1", text: "Những câu cần xem lại", level: 2 },
-    { type: "practice", id: "p1", title: "Câu 4", md: "Chọn.", figure: "/api/assets/a1" },
+    { type: "practice", id: "p1", title: "Câu 4", md: "Chọn.\n\nA. một", figure: "/api/assets/a1", figure_at: 1 },
     { type: "practice", id: "p6", title: "Bài 2", md: "Chứng minh." },
   ],
 };
@@ -155,7 +155,12 @@ test("a review of cards only shows them under their heading, with the figure and
   render(<SheetReview />);
   expect(screen.getByRole("heading", { name: "Những câu cần xem lại" })).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Câu 4" })).toBeTruthy();
-  expect(screen.getByAltText(copy.sheetFigureAlt("Câu 4")).getAttribute("src")).toBe("/api/assets/a1");
+  const figure = screen.getByAltText(copy.sheetFigureAlt("Câu 4"));
+  expect(figure.getAttribute("src")).toBe("/api/assets/a1");
+  // Question, figure, options: the order on paper and on the sheet page.
+  const follows = (a: Node, c: Node) => !!(a.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(follows(screen.getByText("Chọn."), figure)).toBe(true);
+  expect(follows(figure, screen.getByText("A. một"))).toBe(true);
   expect(screen.queryByRole("navigation", { name: copy.reviewSegments })).toBeNull();
   expect(screen.queryByText(copy.reviewSegNotes)).toBeNull();
   expect(screen.queryByText(copy.reviewSegTest)).toBeNull();
@@ -166,6 +171,7 @@ test("a review of cards only ends when every card is done or put off, and offers
   render(<SheetReview />);
   for (const button of screen.getAllByRole("button", { name: copy.reviewLater })) fireEvent.click(button);
   expect(within(screen.getByRole("status")).getByText(copy.reviewSheetEnd(0, 2))).toBeTruthy();
+  expect(screen.getByRole("status").hasAttribute("data-plain")).toBe(true); // a note, not a button
   expect(await screen.findByRole("button", { name: copy.reviewBackTo("Toán") })).toBeTruthy();
   expect(screen.queryByRole("button", { name: copy.reviewMore })).toBeNull();
   expect(track).toHaveBeenCalledWith("review_finished", { workspace_id: "w1", correct: 0, total: 0, kept_cards: 0, practices_done: 0 }, "s1");

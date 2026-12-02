@@ -71,9 +71,10 @@ function Answering({ item, answer, onChange }: { item: ExamItem; answer: SheetAn
   const rows = rowsOf(item, answer);
   const setRow = (index: number, value: Row[number]) => onChange(rows.map((old, i) => i === index ? value : old));
   const pick = (index: number, value: boolean | number | string) => setRow(index, rows[index] === value ? null : value);
-  const typed = (value: string, onValue: (value: string) => void, label: string, multi?: boolean) => <span className={styles.typed}>
+  // The hint sits under every typed answer: on some only, it would say which questions have several values.
+  const typed = (value: string, onValue: (value: string) => void, label: string) => <span className={styles.typed}>
     <input type="text" aria-label={label} maxLength={MAX_ANSWER} autoComplete="off" autoCapitalize="none" spellCheck={false} value={value} onChange={(event) => onValue(event.target.value)} />
-    {multi && <span className={styles.hint}>{copy.sheetMulti}</span>}
+    <span className={styles.hint}>{copy.sheetMulti}</span>
   </span>;
   const control = (index: number) => {
     if (item.kind === "true_false") return <span className={styles.group}>
@@ -89,14 +90,15 @@ function Answering({ item, answer, onChange }: { item: ExamItem; answer: SheetAn
       <Toggle on={rows[index] === UNKNOWN} onClick={() => pick(index, UNKNOWN)}>{copy.sheetCannot}</Toggle>
     </span>;
     const value = rows[index];
-    return typed(typeof value === "string" ? value : "", (next) => setRow(index, next), `${copy.sheetAnswer} ${part.label}`, part.multi);
+    return typed(typeof value === "string" ? value : "", (next) => setRow(index, next), `${copy.sheetAnswer} ${part.label}`);
   };
   return <>
     <Question item={item} control={control} choice={(i, option) => <Toggle className={styles.option} on={answer === i} onClick={() => onChange(answer === i ? undefined : i)}>
       <b>{letter(i).toUpperCase()}</b><span><MathInline text={option} /></span>
     </Toggle>} />
-    {item.kind === "short" && typed(answer === UNKNOWN || typeof answer !== "string" ? "" : answer, onChange, copy.sheetAnswer, item.question.multi)}
-    <Toggle className={styles.unknown} on={answer === UNKNOWN} onClick={() => onChange(answer === UNKNOWN ? undefined : UNKNOWN)}>{copy.sheetUnknown}</Toggle>
+    {item.kind === "short" && typed(answer === UNKNOWN || typeof answer !== "string" ? "" : answer, onChange, copy.sheetAnswer)}
+    {/* Every part self-reported already has "Chưa làm được" for the same thing. */}
+    {!item.question.parts?.every((part) => part.self_report) && <Toggle className={styles.unknown} on={answer === UNKNOWN} onClick={() => onChange(answer === UNKNOWN ? undefined : UNKNOWN)}>{copy.sheetUnknown}</Toggle>}
   </>;
 }
 
@@ -109,6 +111,15 @@ function Questions({ items, render }: { items: ExamItem[]; render: (item: ExamIt
       <section className={styles.card} role="group" aria-labelledby={id}>{render(item, <h3 id={id} className={styles.label}>{item.label}</h3>)}</section>
     </div>;
   });
+}
+
+// The student's own answer in words, for what was wrong. Never the key.
+function said(item: ExamItem, answer: SheetAnswer | undefined, index?: number) {
+  const value = index === undefined ? answer : Array.isArray(answer) ? answer[index] : null;
+  if (item.kind === "choice") return typeof value === "number" ? copy.sheetYouChose(letter(value).toUpperCase()) : null;
+  if (item.kind === "match") return typeof value === "number" ? copy.sheetYouChose(letter(value)) : null;
+  if (typeof value === "boolean") return copy.sheetYouChose(value ? copy.sheetTrue : copy.sheetFalse);
+  return typeof value === "string" && value !== UNKNOWN && value !== DONE ? copy.sheetYouWrote(value) : null;
 }
 
 function Result({ sheet, graded }: { sheet: SheetView; graded: SheetGraded }) {
@@ -133,16 +144,23 @@ function Result({ sheet, graded }: { sheet: SheetView; graded: SheetGraded }) {
     <Questions items={sheet.exam!} render={(item, head) => {
       const result = graded.results[String(item.position)];
       if (!result) return head;
+      const answer = graded.answers[String(item.position)];
+      const own = (verdict: SheetVerdict, index?: number) => {
+        const text = verdict === "wrong" ? said(item, answer, index) : null;
+        return text && <span className={styles.own}>{text}</span>;
+      };
       return <>
         <div className={styles.head}>{head}<Mark verdict={result.verdict} /></div>
-        <Question item={item} control={(i) => result.parts && <Mark verdict={result.parts[i]} />}
+        <Question item={item} control={(i) => result.parts && <span className={styles.verdict}>{own(result.parts[i], i)}<Mark verdict={result.parts[i]} /></span>}
           choice={(i, option) => <span className={styles.shown}><b>{letter(i).toUpperCase()}</b><span><MathInline text={option} /></span></span>} />
+        {!result.parts && own(result.verdict)}
       </>;
     }} />
-    <div className={styles.foot}>
-      {failed && <p role="alert" className={styles.error}>{copy.sheetReviewFailed}</p>}
+    {failed && <p role="alert" className={styles.error}>{copy.sheetReviewFailed}</p>}
+    <div className={styles.bar}>
+      <span className={styles.count}>{copy.sheetScore(graded.correct, graded.total)}</span>
       {missed === 0
-        ? <p className={styles.allRight}>{copy.sheetAllRight}</p>
+        ? <span className={styles.allRight}>{copy.sheetAllRight}</span>
         : <button type="button" className={styles.primary} disabled={opening} onClick={() => void review()}>{copy.sheetReview(missed)}</button>}
     </div>
   </>;

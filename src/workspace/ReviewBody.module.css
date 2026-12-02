@@ -59,6 +59,8 @@
 .end { overflow: hidden; color: var(--text); background: var(--panel); border: 1px solid var(--border, var(--hairline)); border-radius: var(--radius-lg); animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .endHead { display: flex; align-items: center; gap: 10px; padding: 18px 22px; color: var(--accent-text); background: var(--accent); font: 800 22px/1.25 var(--font-display), var(--font-sans); }
 .endHead > svg { flex: none; }
+/* A cards-only review ends with a note: the filled band reads as a button. */
+.end[data-plain] .endHead { color: var(--text); background: transparent; font: 600 17px/1.4 var(--font-sans); }
 .endText { margin: 0; padding: 16px 22px 4px; font: 500 16px/1.55 var(--font-sans); }
 .endButtons { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 22px 20px; }
 .endButtons .primary { align-self: auto; }

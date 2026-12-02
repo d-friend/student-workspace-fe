@@ -41,6 +41,21 @@ function Seg({ id, label, count, active, onPick }: { id: Section; label: string;
 
 const prefersReducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// A review built from an exam sheet holds practice cards only: no notes, no test.
+export const isCardsOnly = (blocks: Block[]) => blocks.some(b => b.type === "practice") && !blocks.some(b => b.type === "quiz" || b.type === "callout");
+
+// The card's text, with its figure where it stood on paper: after the question, before the options.
+function CardBody({ card, alt }: { card: Practice; alt: string }) {
+  const paragraphs = card.md.split(/\n\s*\n/).filter(p => p.trim());
+  const at = (card.figure && card.figure_at) || paragraphs.length;
+  return <>
+    <div className={styles.prose}><Md text={paragraphs.slice(0, at).join("\n\n")} /></div>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    {card.figure && <img className={styles.figure} src={card.figure} alt={alt} />}
+    {at < paragraphs.length && <div className={styles.prose}><Md text={paragraphs.slice(at).join("\n\n")} /></div>}
+  </>;
+}
+
 export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onLeave }: {
   w: Workspace;
   ctx: BlockCtx;
@@ -100,7 +115,8 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
   };
   const practiceSettled = practices.filter(p => practiceDone(p.id) || skipped(p.id)).length;
   const practiceDoneCount = practices.filter(p => practiceDone(p.id)).length;
-  const ended = quizzes.length > 0 && finished.length === quizzes.length && practiceSettled === practices.length;
+  const cardsOnly = isCardsOnly(blocks);
+  const ended = (cardsOnly || (quizzes.length > 0 && finished.length === quizzes.length)) && practiceSettled === practices.length;
 
   const needsSubject = lessons.some(l => l.note?.source_block) || ended;
   const subject = useSubject(ctx.sessionId, needsSubject && !hidden);
@@ -148,6 +164,7 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
 
   return <div className={styles.root}>
     {exam && <p className={styles.exam}>{copy.reviewExam(exam)}</p>}
+    {!cardsOnly && <>
     <nav className={styles.bar} aria-label={copy.reviewSegments}>
       <Seg id="notes" label={copy.reviewSegNotes} active={active === "notes"} onPick={pick} />
       <Seg id="test" label={copy.reviewSegTest} count={`${finished.length}/${quizzes.length}`} active={active === "test"} onPick={pick} />
@@ -181,20 +198,21 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
         {renderBlock(q, quizCtx)}
       </div>)}
     </section>
+    </>}
 
     {practices.length > 0 && <section ref={el => { sections.current.practice = el; }} data-section="practice" className={styles.section} aria-labelledby={`${w.id}-practice-h`}>
-      <h2 id={`${w.id}-practice-h`} className={styles.sectionTitle}>{copy.reviewSegPractice}</h2>
+      <h2 id={`${w.id}-practice-h`} className={styles.sectionTitle}>{cardsOnly ? lessons[0]?.heading.text ?? copy.reviewSegPractice : copy.reviewSegPractice}</h2>
       {practices.map((p, i) => {
         const tab = practiceTab(p.id);
         const done = practiceDone(p.id);
         const later = !done && skipped(p.id);
         return <article key={p.id} className={styles.practice} data-state={done ? "done" : later ? "later" : undefined}>
           <header className={styles.practiceHead}>
-            <h3 className={styles.practiceTitle}>{copy.reviewPracticeTitle(i + 1, p.title)}</h3>
+            <h3 className={styles.practiceTitle}>{cardsOnly ? p.title : copy.reviewPracticeTitle(i + 1, p.title)}</h3>
             {done && <span className={styles.badgeOk}><IconCheck size={16} stroke={2} aria-hidden="true" />{copy.reviewDoneBadge}</span>}
             {later && <span className={styles.badgeMuted}>{copy.reviewLaterBadge}</span>}
           </header>
-          <div className={styles.prose}><Md text={p.md} /></div>
+          <CardBody card={p} alt={copy.sheetFigureAlt(p.title)} />
           <div className={styles.actions}>
             {tab
               ? <button type="button" className={done ? styles.secondary : styles.primary} onClick={() => onActive(tab.id)}>
@@ -210,18 +228,18 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
     </section>}
 
     {ended && <Fragment>
-      <div className={styles.end} role="status">
+      <div className={styles.end} data-plain={cardsOnly || undefined} role="status">
         <div className={styles.endHead}>
           <IconNotes size={22} stroke={2} aria-hidden="true" />
-          <b>{copy.reviewEnd(firstTry.length, quizzes.length)}</b>
+          <b>{cardsOnly ? copy.reviewSheetEnd(practiceDoneCount, practices.length) : copy.reviewEnd(firstTry.length, quizzes.length)}</b>
         </div>
-        <p className={styles.endText}>{kept > 0 ? copy.reviewKept(kept, copy.reviewTomorrow) : copy.reviewSolid}</p>
-        <div className={styles.endButtons}>
-          <button type="button" className={styles.primary} onClick={() => onLeave?.(reviewUrl(subject ? copy.reviewMoreMessage(subject.name) : copy.reviewHomeMessage, "review", subject?.id))}>
+        {!cardsOnly && <p className={styles.endText}>{kept > 0 ? copy.reviewKept(kept, copy.reviewTomorrow) : copy.reviewSolid}</p>}
+        {(!cardsOnly || subject) && <div className={styles.endButtons}>
+          {!cardsOnly && <button type="button" className={styles.primary} onClick={() => onLeave?.(reviewUrl(subject ? copy.reviewMoreMessage(subject.name) : copy.reviewHomeMessage, "review", subject?.id))}>
             {copy.reviewMore}<IconArrowRight size={18} aria-hidden="true" />
-          </button>
+          </button>}
           {subject && <button type="button" className={styles.secondary} onClick={() => onLeave?.(`/projects/${subject.id}`)}>{copy.reviewBackTo(subject.name)}</button>}
-        </div>
+        </div>}
       </div>
       <div ref={endAnchor} data-pet-anchor data-pet-done data-pet-inline className={styles.pet}>
         <div data-pet-slot />

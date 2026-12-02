@@ -292,17 +292,18 @@ it("away from home (a project page) even the current session opens, without mark
 });
 
 it("confirms deletion, removes only the chosen session, and does not open it", async () => {
-  first = { sessions: [row("first", true), row("older")], next_before: null };
+  // A second apart: the list sorts by last activity, and two new Date() calls could land either way.
+  first = { sessions: [row("first", true), row("older")].map((r, i) => ({ ...r, last_active_at: new Date(Date.now() - i * 1000).toISOString() })), next_before: null };
   const onOpen = vi.fn();
   const confirm = vi.fn().mockReturnValue(false);
   vi.stubGlobal("confirm", confirm);
   render(<Sidebar side={side} onNewProblem={vi.fn()} onOpenSession={onOpen} refreshKey="1" />);
   await screen.findByText("older");
-  const buttons = screen.getAllByRole("button", { name: "Xóa cuộc trò chuyện" });
-  fireEvent.click(buttons[1]);
+  const older = screen.getAllByRole("button", { name: "Xóa cuộc trò chuyện" }).find((b) => b.getAttribute("aria-describedby") === "history-session-older")!;
+  fireEvent.click(older);
   expect(fetchMock.mock.calls.some(([, init]) => init?.method === "DELETE")).toBe(false);
   confirm.mockReturnValue(true);
-  fireEvent.click(buttons[1]);
+  fireEvent.click(older);
   await waitFor(() => expect(screen.queryByText("older")).toBeNull());
   expect(screen.getByText("first")).toBeDefined();
   expect(onOpen).not.toHaveBeenCalled();

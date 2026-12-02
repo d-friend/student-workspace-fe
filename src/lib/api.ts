@@ -153,6 +153,32 @@ export type SheetItem = {
   state: "new" | "started" | "done";
 };
 
+export type ExamKind = "choice" | "true_false" | "short" | "match" | "essay";
+// One question of an exam sheet. The key stays on the server.
+export type ExamItem = {
+  position: number;
+  label: string;
+  kind: ExamKind;
+  figure: string | null;
+  question: {
+    md: string;
+    section?: string;
+    options?: string[];
+    statements?: string[];
+    rows?: string[];
+    parts?: { label: string; prompt?: string; self_report: boolean }[];
+  };
+};
+// A choice's index, a typed value, one entry per row or part (null: left empty), or "unknown".
+export type SheetAnswer = number | string | (boolean | number | string | null)[];
+export type SheetVerdict = "correct" | "wrong" | "unknown";
+export type SheetGraded = {
+  correct: number;
+  total: number;
+  results: Record<string, { verdict: SheetVerdict; parts: SheetVerdict[] | null }>;
+  answers: Record<string, SheetAnswer>; // what this student entered
+};
+
 export type SheetView = {
   id: string;
   title: string;
@@ -160,6 +186,8 @@ export type SheetView = {
   count: number;
   done: number;
   items: SheetItem[];
+  exam?: ExamItem[]; // present for a sheet the student answers on its own page
+  graded?: SheetGraded; // once submitted
 };
 
 export type SheetRef = { id: string; title: string; position: number; count: number };
@@ -168,12 +196,31 @@ export async function getSheet(id: string): Promise<SheetView> {
   const res = await get(`/api/sheets/${encodeURIComponent(id)}`);
   if (!res.ok) throw await toApiError(res);
   const body = await res.json();
+  type Row = Omit<SheetItem, "firstLine"> & { first_line: string } & Partial<ExamItem>;
+  const exam = (body.items as Row[]).filter((item) => item.kind).map((item) => ({
+    position: item.position, label: item.label, kind: item.kind!, question: item.question!, figure: item.figure ?? null,
+  }));
   return {
     id: body.id, title: body.title, named: body.named, count: body.count, done: body.done,
-    items: body.items.map((item: Omit<SheetItem, "firstLine"> & { first_line: string }) => ({
+    items: (body.items as Row[]).map((item) => ({
       position: item.position, label: item.label, firstLine: item.first_line, state: item.state,
     })),
+    ...(exam.length > 0 && { exam }),
+    ...(body.submitted && { graded: { correct: body.correct, total: body.total, results: body.results, answers: body.answers } }),
   };
+}
+
+export async function submitSheet(id: string, answers: Record<string, SheetAnswer>): Promise<SheetGraded> {
+  const res = await post(`/api/sheets/${encodeURIComponent(id)}/submit`, { answers });
+  if (!res.ok) throw await toApiError(res);
+  return res.json();
+}
+
+export async function startSheetReview(id: string): Promise<{ sessionId: string }> {
+  const res = await post(`/api/sheets/${encodeURIComponent(id)}/review`, {});
+  if (!res.ok) throw await toApiError(res);
+  const body = await res.json();
+  return { sessionId: body.session_id };
 }
 
 export async function nameSheet(id: string, name: string): Promise<void> {

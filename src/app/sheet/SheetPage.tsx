@@ -1,22 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { ProfileGate } from "@/components/ProfileGate";
+import { FROM_SHEET } from "@/components/ProfileGate";
 import { useParams } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, getSheet, nameSheet, openSheetItem, resumeSession, type SheetView } from "@/lib/api";
 import { copy } from "@/lib/copy";
+import { ExamSheet } from "./ExamSheet";
 import styles from "../s/[id]/page.module.css";
 import formStyles from "./SheetPage.module.css";
 
 export function SheetPage() {
   const { id } = useParams<{ id: string }>();
-  return <ProfileGate hold><SheetEntry key={id} id={id} /></ProfileGate>;
+  // No profile form here or in this tab afterwards: the name is the only thing asked. A later visit asks.
+  useEffect(() => sessionStorage.setItem(FROM_SHEET, "1"), []);
+  return <SheetEntry key={id} id={id} />;
 }
 
 function SheetEntry({ id }: { id: string }) {
   const [sheet, setSheet] = useState<SheetView | null>(null);
-  const [state, setState] = useState<"loading" | "name" | "opening" | "missing" | "load-error" | "open-error" | "not-ready">("loading");
+  const [state, setState] = useState<"loading" | "name" | "opening" | "exam" | "missing" | "load-error" | "open-error" | "not-ready">("loading");
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [openAttempt, setOpenAttempt] = useState(0);
   const [name, setName] = useState("");
@@ -34,7 +37,7 @@ function SheetEntry({ id }: { id: string }) {
         const loaded = await getSheet(id);
         if (!active) return;
         setSheet(loaded);
-        setState(loaded.named ? "opening" : "name");
+        setState(loaded.named ? (loaded.exam ? "exam" : "opening") : "name");
       } catch (error) {
         if (active) setState(error instanceof ApiError && error.status === 404 ? "missing" : "load-error");
       }
@@ -43,7 +46,7 @@ function SheetEntry({ id }: { id: string }) {
   }, [id, loadAttempt]);
 
   useEffect(() => {
-    if (!sheet?.named) return;
+    if (!sheet?.named || sheet.exam) return;
     let active = true;
     void (async () => {
       let opened = false;
@@ -87,7 +90,7 @@ function SheetEntry({ id }: { id: string }) {
     setNameFailed(false);
     try {
       await nameSheet(id, trimmed);
-      setState("opening");
+      setState(sheet.exam ? "exam" : "opening");
       setSheet({ ...sheet, named: true });
     } catch {
       setNameFailed(true);
@@ -96,6 +99,10 @@ function SheetEntry({ id }: { id: string }) {
       setSaving(false);
     }
   };
+
+  if (state === "exam" && sheet?.exam) {
+    return <ExamSheet sheet={sheet} onNameLost={() => { setSheet({ ...sheet, named: false }); setState("name"); }} />;
+  }
 
   return (
     <main className={styles.page}>

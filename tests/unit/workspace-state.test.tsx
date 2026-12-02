@@ -245,6 +245,15 @@ it("asks before resetting, and a new reset count remounts the doc fresh", async 
   expect((screen.getByRole("button", { name: copy.workspaceReset }) as HTMLButtonElement).disabled).toBe(true);
 });
 
+it("offers no reset on a review of cards only: there is no work in it to clear", () => {
+  const cards = { version: 1 as const, phase: "review" as const, title: "Ôn tập", sources: [], blocks: [
+    { type: "heading" as const, id: "h1", text: "Xem lại", level: 2 as const },
+    { type: "practice" as const, id: "p1", title: "Câu 1", md: "Tính." },
+  ] };
+  render(<WorkspaceView tabs={[{ id: "w1", phase: "review", doc: cards, state: { blocks: { p1: { type: "practice", skipped: true } } } }]} activeId="w1" onActive={vi.fn()} onReset={vi.fn()} makeCtx={() => ctx()} />);
+  expect(screen.queryByRole("button", { name: copy.workspaceReset })).toBeNull();
+});
+
 it("disables reset while busy", () => {
   render(<WorkspaceView tabs={[{ id: "w1", phase: "solve", doc, state: { blocks: { s1: stepsState } } }]} activeId="w1" onActive={vi.fn()} onReset={vi.fn()} resetDisabled makeCtx={() => ctx()} />);
   expect((screen.getByRole("button", { name: copy.workspaceReset }) as HTMLButtonElement).disabled).toBe(true);

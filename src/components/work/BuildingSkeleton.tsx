@@ -6,7 +6,8 @@ import { PartHeading } from "@/workspace/PartHeading";
 import { WorkspaceCopy } from "@/workspace/WorkspaceCopy";
 import { workspaceLocale } from "@/workspace/workspaceLocale";
 import type { QueuedAnswer } from "@/workspace/queued";
-import type { Block, BlockCtx } from "@/workspace/types";
+import type { Block, BlockCtx, SolveMode } from "@/workspace/types";
+import { SolveChoice } from "@/workspace/SolveChoice";
 import styles from "./BuildingSkeleton.module.css";
 
 const asSteps = (block: PreviewSteps): Extract<Block, { type: "steps" }> => ({
@@ -24,11 +25,15 @@ export function BuildingSkeleton({
   problem,
   preview,
   onQueue,
+  mode,
+  onMode,
 }: {
   variant?: "learn" | "solve" | "review";
   problem?: string; // Keep the student's problem visible while the preview loads.
   preview?: Preview | null;
   onQueue?: (answer: QueuedAnswer) => void;
+  mode?: SolveMode | null; // the solve choice; with `onMode`, a solve or practice preview asks for it
+  onMode?: (mode: SolveMode) => void;
 }) {
   const b = (cls: string) => <span className={`${styles.block} ${cls}`} />;
   const ctx: BlockCtx = {
@@ -49,7 +54,11 @@ export function BuildingSkeleton({
       return new Promise(() => {});
     },
   });
-  const readySteps = preview?.blocks.some((blk) => blk.type === "steps" && !!blk.scaffold?.length);
+  const asks = !!onMode && (preview?.phase === "solve" || preview?.phase === "practice");
+  const choosing = asks && !mode;
+  // "Tự giải" shows no step before its plan question, which only the finished doc has: keep the building rows.
+  const stepsHidden = choosing || (asks && mode === "self");
+  const readySteps = !stepsHidden && preview?.blocks.some((blk) => blk.type === "steps" && !!blk.scaffold?.length);
   const previewCopy = preview ? copyFor(workspaceLocale({
     version: 1, phase: preview.phase, title: preview.title ?? "", sources: [],
     blocks: preview.blocks.flatMap((blk) => blk.type === "stub" ? [] : [blk.type === "steps" ? asSteps(blk) : blk]),
@@ -115,7 +124,7 @@ export function BuildingSkeleton({
             {preview?.blocks.filter((blk) => blk.type !== "problem").map((blk) => {
               if (blk.type === "stub") return <div key={blk.id}>{b(styles.box)}</div>;
               if (blk.type === "steps") {
-                if (!blk.scaffold?.length) return null;
+                if (stepsHidden || !blk.scaffold?.length) return null;
                 // As in the built doc, only the first part of a multi-part problem is open.
                 const later = !!blk.label && blk.id !== preview.blocks.find((other) => other.type === "steps")?.id;
                 return <div key={firstItemKey(blk)}>
@@ -125,7 +134,8 @@ export function BuildingSkeleton({
               }
               return <div key={blk.id}>{renderBlock(blk, ctx)}</div>;
             })}
-            {!readySteps && <div className={styles.card}>
+            {choosing && <SolveChoice onPick={onMode} />}
+            {!choosing && !readySteps && <div className={styles.card}>
               {[0, 1, 2].map((i) => (
                 <div key={i} className={styles.entry}>
                   {b(styles.num)}

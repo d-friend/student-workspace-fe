@@ -21,7 +21,8 @@ import { isRestate, parse, type Parsed } from "@/lib/parse";
 import { MAX_PHOTOS, readPhoto as realReadPhoto, takeHandoffPhotos, type PhotoResult } from "@/lib/photo";
 import { track as realTrack, type TrackEvents, type TrackFn } from "@/lib/track";
 import { matchQueued, type QueuedAnswer } from "@/workspace/queued";
-import type { BlockCtx, CheckResponse, Phase, SavedBlockState, Workspace } from "@/workspace/types";
+import type { BlockCtx, CheckResponse, Phase, SavedBlockState, SolveMode, Workspace } from "@/workspace/types";
+import { hasPlans } from "@/workspace/solveMode";
 
 // Read per call: copy follows the browser language, which is only known after the module loads.
 const statusLabel = (stage: "planning" | "searching" | "reading" | "simulating") =>
@@ -90,6 +91,7 @@ export type WorkspaceState = {
   buildingPhase: Phase | null;
   queuedAnswer: QueuedAnswer | null;
   preview: Preview | null; // finished blocks and scaffold items, shown while the rest of the doc is written
+  previewMode: SolveMode | null;
   buildFailed: boolean; // the planner failed and there is nothing to show
   screen: Screen;
   watching: boolean;
@@ -181,6 +183,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
   let buildingPhase: Phase | null = null;
   let queuedAnswer: QueuedAnswer | null = null;
   let preview: Preview | null = null;
+  let previewMode: SolveMode | null = null; // the solve choice made while the doc was still being written
   let buildFailed = false;
   let sessionId: string | null = null;
   let sheet: SheetRef | null = null;
@@ -272,6 +275,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
       status,
       buildingPhase,
       preview,
+      previewMode,
       queuedAnswer,
       buildFailed: buildFailed && !shown && !busy, // a retry while a turn streams would be a no-op
       screen,
@@ -570,7 +574,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
           if (buildingCardId === null && !gotWorkspace) showBuildingCard();
           failBuildingCard();
         } else showBuildingCard();
-        if (buildFailed) { preview = null; queuedAnswer = null; }
+        if (buildFailed) { preview = null; previewMode = null; queuedAnswer = null; }
         status = e.stage === "failed" ? null : statusLabel(e.stage);
         building = e.stage !== "failed";
         buildingPhase = e.stage === "failed" ? null : (e.phase ?? buildingPhase);
@@ -639,6 +643,12 @@ export function createWorkspace(deps: WorkspaceDeps) {
           for (const w of tabs) if (w.id !== e.workspaceId) w.doc.blocks.forEach((b) => gone.delete(b.id));
           pending = pending.filter((p) => !gone.has((p.data as { block_id?: string } | null)?.block_id ?? ""));
         }
+        if (previewMode && (e.phase === "solve" || e.phase === "practice")) {
+          // With no plan questions the choice is moot and the doc runs as guided; the student's pick is still recorded.
+          actions.setSolveMode(e.workspaceId, hasPlans(e.doc.blocks) ? previewMode : "guided");
+          actions.report("solve_mode_chosen", { mode: previewMode }, true, e.workspaceId);
+        }
+        previewMode = null;
         track("workspace_shown", { ms_since_send: Math.max(0, now() - sentAt), replaced }, sid());
       } else if (e.event === "active") {
         activate(e.workspaceId);
@@ -788,6 +798,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
         status = null;
         buildingPhase = null;
         preview = null;
+        previewMode = null;
         queuedAnswer = null;
         simulationPending = {};
         publish();
@@ -922,6 +933,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
       status = null;
       buildingPhase = null;
       preview = null;
+      previewMode = null;
     }
     flushSaves();
     queuedAnswer = null;
@@ -1097,6 +1109,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
     status = null;
     buildingPhase = null;
     preview = null;
+    previewMode = null;
     queuedAnswer = null;
     buildFailed = false;
     sessionId = null;
@@ -1111,6 +1124,19 @@ export function createWorkspace(deps: WorkspaceDeps) {
 
   const actions = {
     flushEvents,
+
+    choosePreviewMode(mode: SolveMode) {
+      previewMode = mode;
+      publish();
+    },
+
+    setSolveMode(workspaceId: string, mode: SolveMode) {
+      if (!tabs.some((tab) => tab.id === workspaceId)) return;
+      tabs = tabs.map((w) => w.id === workspaceId ? { ...w, state: { ...w.state, solve_mode: mode } } : w);
+      scheduleSave(workspaceId);
+      sendState(workspaceId); // at once: the tutor's next turn reads the mode
+      publish();
+    },
 
     queueAnswer(answer: QueuedAnswer) {
       const steps = preview?.blocks.find((b) => b.id === answer.blockId);
@@ -1371,7 +1397,8 @@ export function createWorkspace(deps: WorkspaceDeps) {
       if (busy || checking > 0 || !tabs.some((tab) => tab.id === id)) return;
       clearTimeout(saveTimers.get(id));
       saveTimers.delete(id);
-      tabs = tabs.map((tab) => tab.id === id ? { ...tab, state: {} } : tab);
+      // The solve choice is made once per workspace: starting over keeps it.
+      tabs = tabs.map((tab) => tab.id === id ? { ...tab, state: tab.state?.solve_mode ? { solve_mode: tab.state.solve_mode } : {} } : tab);
       overrides = { ...overrides };
       delete overrides[id];
       taskDone = { ...taskDone };
@@ -1390,6 +1417,17 @@ export function createWorkspace(deps: WorkspaceDeps) {
     hint(workspaceId: string, blockId: string, item: number, level: number): Promise<string | null> {
       if (!api.hint || sessionId === null || !tabs.some((tab) => tab.id === workspaceId)) return Promise.resolve(null);
       return api.hint(sessionId, workspaceId, blockId, item, level);
+    },
+
+    // A plan question is no line of work: no verdict, no line state. `checking` still holds off a reset.
+    checkPlan(workspaceId: string, blockId: string, item: number, answer: string): Promise<CheckResponse> {
+      if (sessionId === null || !tabs.some((x) => x.id === workspaceId)) return Promise.reject(new Error(`no workspace ${workspaceId}`));
+      checking++;
+      publish();
+      return api.check(sessionId, { workspaceId, blockId, answer, previous: [], item, plan: true }).finally(() => {
+        checking--;
+        publish();
+      });
     },
 
     check(workspaceId: string, blockId: string, answer: string, previous: string[], item?: number): Promise<CheckResponse> {

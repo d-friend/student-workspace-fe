@@ -17,7 +17,7 @@ export type Block =
   | { type: "callout"; id: string; tone: "idea" | "remember" | "warning" | "note" | "mistake"; md: string; source_block?: string | null }
   | { type: "example"; id: string; title: string; problem_md: string; steps: string[] }
   | { type: "quiz"; id: string; question_md: string; answer: QuizAnswer; options?: string[]; explanation_md: string; card_id?: string | null; lesson?: string | null }
-  | { type: "practice"; id: string; title: string; md: string }
+  | { type: "practice"; id: string; title: string; md: string; figure?: string | null }
   | { type: "problem"; id: string; md: string; image?: { src: string; alt: string } }
   | { type: "steps"; id: string; problem_id: string; label?: string | null; input: "math" | "text"; help?: string; scaffold?: ScaffoldItem[]; roadmap?: string }
   | {

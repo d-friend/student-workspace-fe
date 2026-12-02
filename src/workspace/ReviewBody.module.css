@@ -24,6 +24,8 @@
 .prose ul, .prose ol { padding-left: 22px; }
 .prose li { margin-bottom: 6px; }
 .prose > :last-child, .prose li:last-child { margin-bottom: 0; }
+/* Exam figures are cut from a white page: keep them on white in both themes. */
+.figure { display: block; max-width: 100%; height: auto; align-self: flex-start; padding: 8px; background: #fff; border: 1px solid var(--hairline); border-radius: var(--radius-md); }
 
 .note, .practice { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--panel); border: 1px solid var(--hairline); border-radius: var(--radius-lg); }
 .mistake { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; background: var(--review-bg); border: 1px solid var(--review-border); border-radius: var(--radius-lg); color: var(--review-text); }

@@ -100,7 +100,9 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
   };
   const practiceSettled = practices.filter(p => practiceDone(p.id) || skipped(p.id)).length;
   const practiceDoneCount = practices.filter(p => practiceDone(p.id)).length;
-  const ended = quizzes.length > 0 && finished.length === quizzes.length && practiceSettled === practices.length;
+  // A review built from an exam sheet holds practice cards only: no notes, no test.
+  const cardsOnly = quizzes.length === 0 && practices.length > 0 && !lessons.some(l => l.note || l.mistake);
+  const ended = (cardsOnly || (quizzes.length > 0 && finished.length === quizzes.length)) && practiceSettled === practices.length;
 
   const needsSubject = lessons.some(l => l.note?.source_block) || ended;
   const subject = useSubject(ctx.sessionId, needsSubject && !hidden);
@@ -148,6 +150,7 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
 
   return <div className={styles.root}>
     {exam && <p className={styles.exam}>{copy.reviewExam(exam)}</p>}
+    {!cardsOnly && <>
     <nav className={styles.bar} aria-label={copy.reviewSegments}>
       <Seg id="notes" label={copy.reviewSegNotes} active={active === "notes"} onPick={pick} />
       <Seg id="test" label={copy.reviewSegTest} count={`${finished.length}/${quizzes.length}`} active={active === "test"} onPick={pick} />
@@ -181,20 +184,23 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
         {renderBlock(q, quizCtx)}
       </div>)}
     </section>
+    </>}
 
     {practices.length > 0 && <section ref={el => { sections.current.practice = el; }} data-section="practice" className={styles.section} aria-labelledby={`${w.id}-practice-h`}>
-      <h2 id={`${w.id}-practice-h`} className={styles.sectionTitle}>{copy.reviewSegPractice}</h2>
+      <h2 id={`${w.id}-practice-h`} className={styles.sectionTitle}>{cardsOnly ? lessons[0]?.heading.text ?? copy.reviewSegPractice : copy.reviewSegPractice}</h2>
       {practices.map((p, i) => {
         const tab = practiceTab(p.id);
         const done = practiceDone(p.id);
         const later = !done && skipped(p.id);
         return <article key={p.id} className={styles.practice} data-state={done ? "done" : later ? "later" : undefined}>
           <header className={styles.practiceHead}>
-            <h3 className={styles.practiceTitle}>{copy.reviewPracticeTitle(i + 1, p.title)}</h3>
+            <h3 className={styles.practiceTitle}>{cardsOnly ? p.title : copy.reviewPracticeTitle(i + 1, p.title)}</h3>
             {done && <span className={styles.badgeOk}><IconCheck size={16} stroke={2} aria-hidden="true" />{copy.reviewDoneBadge}</span>}
             {later && <span className={styles.badgeMuted}>{copy.reviewLaterBadge}</span>}
           </header>
           <div className={styles.prose}><Md text={p.md} /></div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {p.figure && <img className={styles.figure} src={p.figure} alt={copy.sheetFigureAlt(p.title)} />}
           <div className={styles.actions}>
             {tab
               ? <button type="button" className={done ? styles.secondary : styles.primary} onClick={() => onActive(tab.id)}>
@@ -213,15 +219,15 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
       <div className={styles.end} role="status">
         <div className={styles.endHead}>
           <IconNotes size={22} stroke={2} aria-hidden="true" />
-          <b>{copy.reviewEnd(firstTry.length, quizzes.length)}</b>
+          <b>{cardsOnly ? copy.reviewSheetEnd(practiceDoneCount, practices.length) : copy.reviewEnd(firstTry.length, quizzes.length)}</b>
         </div>
-        <p className={styles.endText}>{kept > 0 ? copy.reviewKept(kept, copy.reviewTomorrow) : copy.reviewSolid}</p>
-        <div className={styles.endButtons}>
-          <button type="button" className={styles.primary} onClick={() => onLeave?.(reviewUrl(subject ? copy.reviewMoreMessage(subject.name) : copy.reviewHomeMessage, "review", subject?.id))}>
+        {!cardsOnly && <p className={styles.endText}>{kept > 0 ? copy.reviewKept(kept, copy.reviewTomorrow) : copy.reviewSolid}</p>}
+        {(!cardsOnly || subject) && <div className={styles.endButtons}>
+          {!cardsOnly && <button type="button" className={styles.primary} onClick={() => onLeave?.(reviewUrl(subject ? copy.reviewMoreMessage(subject.name) : copy.reviewHomeMessage, "review", subject?.id))}>
             {copy.reviewMore}<IconArrowRight size={18} aria-hidden="true" />
-          </button>
+          </button>}
           {subject && <button type="button" className={styles.secondary} onClick={() => onLeave?.(`/projects/${subject.id}`)}>{copy.reviewBackTo(subject.name)}</button>}
-        </div>
+        </div>}
       </div>
       <div ref={endAnchor} data-pet-anchor data-pet-done data-pet-inline className={styles.pet}>
         <div data-pet-slot />

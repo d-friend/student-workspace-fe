@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { IconChevronDown } from "@tabler/icons-react";
 import { track } from "@/lib/track";
+import { lastNamedStage } from "./stageResults";
 import { useCopy } from "./WorkspaceCopy";
 import { MdInline } from "./md";
 import type { Block, StudentWork } from "./types";
@@ -28,7 +29,7 @@ export function StepProgress({ block, state, overrides = {}, sessionId, part, re
   const current = Math.min(accepted + 1, total);
   const nodes = block.roadmap && Object.hasOwn(copy.roadmaps, block.roadmap) ? copy.roadmaps[block.roadmap] : undefined;
   const stage = complete ? undefined : block.scaffold?.[current - 1]?.stage;
-  const lastNamed = reached === undefined || complete ? Infinity : Math.max(-1, ...block.scaffold!.slice(0, reached + 1).map((item) => item.stage ?? -1));
+  const lastNamed = complete ? Infinity : lastNamedStage(block.scaffold!.map((item) => item.stage), reached);
   const items = nodes?.map((name, i) => {
     const named = i <= lastNamed;
     const done = named && (complete || (stage !== undefined && i < stage));

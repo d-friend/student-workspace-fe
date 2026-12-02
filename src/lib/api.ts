@@ -433,6 +433,7 @@ export type ProgressItem = {
     done: boolean;
     free: boolean;
   } | null;
+  reached?: number | null; // "Tự giải" only: the last item reached; stages past it show a number, not a name
   quizzes: { total: number; done: number; first_try: number } | null;
   next: string[] | null;
 };

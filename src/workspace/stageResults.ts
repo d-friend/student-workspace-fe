@@ -13,6 +13,11 @@ export type StageResult = {
   wrong?: string;
 };
 
+// "Tự giải": the highest stage that may be named. `reached` is the index of the last item reached (-1 for none),
+// null or undefined outside self mode, where every stage is named.
+export const lastNamedStage = (stages: (number | null | undefined)[], reached: number | null | undefined) =>
+  reached == null ? Infinity : Math.max(-1, ...stages.slice(0, reached + 1).map((stage) => stage ?? -1));
+
 export function stageResults(stages: (number | null | undefined)[], entries: StageEntry[], free = false): StageResult[] {
   if (free) return [];
   const groups = new Map<number, (StageEntry | undefined)[]>();

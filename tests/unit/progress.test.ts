@@ -30,6 +30,16 @@ test("stoppedAt uses the first todo stage, including a partially accepted stage"
   expect(stoppedAt(item())).toBe("Express speeds");
 });
 
+test("a self solve names the stopped stage only once reached", () => {
+  setLocale("vi");
+  expect(stoppedAt(item({ reached: 0 }))).toBe("bước 2"); // item 1 is still asking for its plan
+  expect(stoppedAt(item({ reached: 1 }))).toBe("Lập vận tốc");
+  expect(stoppedAt(item({ stages: [0, 0, 1], reached: 0 }))).toBe("Chọn ẩn"); // a stage already started stays named
+  expect(stoppedAt(item({ reached: null }))).toBe("Lập vận tốc"); // guided
+  setLocale("en");
+  expect(stoppedAt(item({ reached: 0 }))).toBe("step 2");
+});
+
 test("stoppedAt has no stage for free work, missing/unknown roadmaps or completed rows", () => {
   expect(stoppedAt(item({ roadmap: null }))).toBeNull();
   expect(stoppedAt(item({ roadmap: "unrecognised" }))).toBeNull();

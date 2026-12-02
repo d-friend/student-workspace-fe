@@ -9,6 +9,10 @@ import { FeatureEmailPrompt } from "./FeatureEmailPrompt";
 type Field = "nickname" | "province" | "grade" | "school";
 const fields: Field[] = ["nickname", "province", "grade", "school"];
 
+// Set by a sheet link: its name form is the only form, including on home, where the questions or the review open next.
+// shortcut: lasts as long as the tab, so the profile is asked on the next visit, not later in this one.
+export const FROM_SHEET = "df-from-sheet";
+
 export function ProfileGate({ children, hold = false }: { children: ReactNode; hold?: boolean }) {
   const [askFeatureEmails, setAskFeatureEmails] = useState(false);
   const [status, setStatus] = useState<"loading" | "needed" | "ready">("loading");
@@ -23,7 +27,7 @@ export function ProfileGate({ children, hold = false }: { children: ReactNode; h
   useEffect(() => {
     let active = true;
     request.current ??= getMe();
-    void request.current.then((me) => { if (active) { setAskFeatureEmails(me.signed_in && !!me.ask_feature_emails); setStatus(me.profile_needed ? "needed" : "ready"); } }, () => { if (active) setStatus("ready"); });
+    void request.current.then((me) => { if (active) { setAskFeatureEmails(me.signed_in && !!me.ask_feature_emails); setStatus(me.profile_needed && !sessionStorage.getItem(FROM_SHEET) ? "needed" : "ready"); } }, () => { if (active) setStatus("ready"); });
     return () => { active = false; };
   }, []);
   useEffect(() => {

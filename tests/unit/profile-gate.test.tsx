@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ProfileGate } from "@/components/ProfileGate";
 import { ApiError, getMe, saveProfile, skipProfile } from "@/lib/api";
@@ -6,7 +6,7 @@ import { copy } from "@/lib/copy";
 
 vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), getMe: vi.fn(), saveProfile: vi.fn(), skipProfile: vi.fn() }));
 beforeEach(() => { vi.mocked(getMe).mockResolvedValue({ signed_in: false, profile_needed: true }); vi.mocked(saveProfile).mockResolvedValue(); vi.mocked(skipProfile).mockResolvedValue(); });
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); vi.resetAllMocks(); sessionStorage.clear(); });
 const renderGate = () => render(<ProfileGate><button>Child</button></ProfileGate>);
 const fill = () => {
   fireEvent.change(screen.getByLabelText(copy.profileNickname), { target: { value: "  An  " } });
@@ -142,4 +142,17 @@ test("both actions are disabled while saving", async () => {
   submit();
   expect(screen.getByRole("button", { name: copy.profileStart })).toHaveProperty("disabled", true);
   expect(screen.getByRole("button", { name: copy.profileSkip })).toHaveProperty("disabled", true);
+});
+
+test("a tab that came from a sheet link is not asked; another visit is", async () => {
+  vi.mocked(getMe).mockResolvedValue({ signed_in: false, profile_needed: true });
+  sessionStorage.setItem("df-from-sheet", "1");
+  const view = render(<ProfileGate><button>Child</button></ProfileGate>);
+  await act(async () => {});
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("button", { name: "Child" })).toBeTruthy();
+  view.unmount();
+  sessionStorage.clear();
+  render(<ProfileGate><button>Child</button></ProfileGate>);
+  expect(await screen.findByRole("dialog")).toBeTruthy();
 });

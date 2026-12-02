@@ -29,7 +29,7 @@ beforeEach(() => {
   // Never settles: the page would navigate away after it, which jsdom cannot do.
   vi.mocked(resumeSession).mockReturnValue(new Promise(() => {}));
 });
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); vi.resetAllMocks(); sessionStorage.clear(); });
 
 const typeName = (value: string) => {
   fireEvent.change(screen.getByLabelText(copy.sheetNameLabel), { target: { value } });
@@ -144,4 +144,6 @@ test("a sheet link asks for the name only: no profile form before the first ques
   typeName("An");
   await waitFor(() => expect(openSheetItem).toHaveBeenCalledWith(params.id, 1));
   expect(getMe).not.toHaveBeenCalled();
+  // Home is where the questions or the review open next: the same tab must not be asked there either.
+  expect(sessionStorage.getItem("df-from-sheet")).toBe("1");
 });

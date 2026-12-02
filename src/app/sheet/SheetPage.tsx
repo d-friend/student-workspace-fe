@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FROM_SHEET } from "@/components/ProfileGate";
 import { useParams } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, getSheet, nameSheet, openSheetItem, resumeSession, type SheetView } from "@/lib/api";
@@ -11,7 +12,8 @@ import formStyles from "./SheetPage.module.css";
 
 export function SheetPage() {
   const { id } = useParams<{ id: string }>();
-  // No profile form here: the name is the only thing asked before the first question. Home asks on a later visit.
+  // No profile form here or in this tab afterwards: the name is the only thing asked. A later visit asks.
+  useEffect(() => sessionStorage.setItem(FROM_SHEET, "1"), []);
   return <SheetEntry key={id} id={id} />;
 }
 

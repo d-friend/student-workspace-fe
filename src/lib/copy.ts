@@ -396,6 +396,7 @@ const vi = {
   phasePractice: "Luyện tập",
   stepProgress: (x: number, y: number) => `Bước ${x}/${y}`,
   approach: "Hướng giải",
+  roadmapStep: (n: number) => `bước ${n}`, // a roadmap stage whose name is not shown yet
   roadmaps: {
     motion_current: ["Chọn ẩn", "Lập vận tốc", "Lập thời gian", "Lập phương trình", "Giải", "Kiểm tra nghiệm"],
     motion_meet: ["Chọn ẩn", "Lập quãng đường", "Lập thời gian", "Lập phương trình", "Giải", "Kiểm tra nghiệm"],
@@ -857,6 +858,7 @@ const en: typeof vi = {
   phasePractice: "Practice",
   stepProgress: (x: number, y: number) => `Step ${x}/${y}`,
   approach: "Approach",
+  roadmapStep: (n: number) => `step ${n}`,
   roadmaps: {
     motion_current: ["Choose a variable", "Express speeds", "Express times", "Form an equation", "Solve", "Check solutions"],
     motion_meet: ["Choose a variable", "Express distances", "Express times", "Form an equation", "Solve", "Check solutions"],

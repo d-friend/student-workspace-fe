@@ -184,6 +184,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     const pos = position(blockId);
     return planOpen(block, solveMode, saved, pos, free) ? { saved, free, pos, goal: block.scaffold![pos].goal ?? "" } : null;
   };
+  const reachedAt = (blockId: string) => solveMode === "self" ? position(blockId) - (planAt(blockId) ? 1 : 0) : undefined;
   const saveBlock = (id: string, saved: SavedBlockState) => {
     setSavedBlocks((previous) => ({ ...previous, [id]: saved }));
     base.saveBlock?.(id, saved);
@@ -307,11 +308,11 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
           {sticky && b.type === "problem" && steps ? (
             <div className={styles.stickyProblem}>
               <Problem block={b} ctx={ctx} collapsible />
-              <StepProgress key={steps.id} block={steps} state={state} overrides={ctx.overrides[steps.id]} sessionId={ctx.sessionId} part={multipart ? steps.label : undefined} />
+              <StepProgress key={steps.id} block={steps} state={state} overrides={ctx.overrides[steps.id]} sessionId={ctx.sessionId} part={multipart ? steps.label : undefined} reached={reachedAt(steps.id)} />
             </div>
           ) : <>
           {b.type === "steps" && b.label && <PartHeading label={b.label} status={later ? "later" : multipart && completedIds.has(b.id) ? "done" : undefined} />}
-          {working && b.type === "steps" && !later && !progressMoved && <StepProgress block={b} state={state} overrides={ctx.overrides[b.id]} sessionId={ctx.sessionId} />}
+          {working && b.type === "steps" && !later && !progressMoved && <StepProgress block={b} state={state} overrides={ctx.overrides[b.id]} sessionId={ctx.sessionId} reached={reachedAt(b.id)} />}
           {later ? null : renderBlock(b, b.type === "steps" ? {
             ...ctx,
             finished: completedIds.has(b.id),

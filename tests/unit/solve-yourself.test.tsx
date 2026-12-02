@@ -185,6 +185,78 @@ test("the preview shows the choice in place of the steps", () => {
   expect(screen.getByText("Nên gọi ẩn là gì?")).toBeTruthy();
 });
 
+// --- the roadmap names a stage only once the student has reached it ---
+
+const names = copy.roadmaps.motion_current;
+// What the open roadmap says, one entry per stage: the stage number, with its name only if shown.
+const roadmap = (container: HTMLElement) => {
+  const toggle = container.querySelector<HTMLButtonElement>('button[class*="progressToggle"]')!;
+  if (toggle.getAttribute("aria-expanded") === "false") fireEvent.click(toggle);
+  const list = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  return { header: toggle.textContent, nodes: [...list.children].map((node) => node.textContent), current: list.querySelector('[aria-current="step"]')?.textContent };
+};
+const entry = (item: number) => ({ text: `line ${item}`, item, state: "ok" as const });
+
+test("a plan question shows stage numbers only, then names the stage once it is answered", async () => {
+  const { ctx, container } = setup();
+  choose(copy.solveSelf);
+  expect(roadmap(container)).toEqual({ header: `${copy.approach}: ${copy.roadmapStep(1)}`, nodes: ["1", "2", "3", "4", "5", "6"], current: "1" });
+  for (const name of names) expect(container.textContent).not.toContain(name);
+  await answerPlan(right(0), 1, ctx);
+  await screen.findByText("Nên gọi ẩn là gì?");
+  expect(roadmap(container).header).toBe(`${copy.approach}: ${names[0]}`);
+  expect(roadmap(container).nodes).toEqual([`1${names[0]}`, "2", "3", "4", "5", "6"]);
+});
+
+test("a later plan question keeps passed names and hides the rest, skipped stages included", () => {
+  const { container } = setup({ solve_mode: "self", blocks: { s1: { type: "steps", done: false, free: false, entries: [entry(0)] } } });
+  // item 1 sits on stage 3 of the strip; stage 2 has no item of its own and would name the next move
+  expect(roadmap(container)).toEqual({ header: `${copy.approach}: ${copy.roadmapStep(3)}`, nodes: [`✓${names[0]}`, "2", "3", "4", "5", "6"], current: "3" });
+});
+
+test("guided mode names every stage, from the start or after switching", () => {
+  const { container } = setup();
+  choose(copy.solveSelf);
+  choose(copy.needGuide);
+  expect(roadmap(container).nodes).toEqual(names.map((name, i) => `${i + 1}${name}`));
+  expect(roadmap(container).header).toBe(`${copy.approach}: ${names[0]}`);
+});
+
+// --- a wrong plan pick is marked like a wrong pick on a step ---
+
+const marked = (container: HTMLElement) => [...container.querySelectorAll('li[class*="lineReview"]')].map((li) => li.textContent);
+const optionText = (index: number) => planButton(index).querySelector('[data-sel="option"]')!.textContent!;
+
+test("a wrong plan pick is shown with the review mark and cleared by the right one", async () => {
+  const { ctx, container } = setup();
+  choose(copy.solveSelf);
+  const picked = optionText(wrongOf(0));
+  await answerPlan(wrongOf(0), 1, ctx);
+  await waitFor(() => expect(marked(container)).toEqual([`${copy.pickedAnswer} ${picked}${copy.stateReview}`]));
+  expect(planButton(0).disabled).toBe(false); // the same retry: pick again
+  expect(ctx.saveBlock).not.toHaveBeenCalled(); // it is no line of work
+  await answerPlan(right(0), 2, ctx);
+  await screen.findByText("Nên gọi ẩn là gì?");
+  expect(marked(container)).toEqual([]);
+});
+
+test("the mark goes when the second wrong pick reveals the step, or on switching to guided", async () => {
+  const { ctx, container } = setup();
+  choose(copy.solveSelf);
+  await answerPlan(wrongOf(0), 1, ctx);
+  await waitFor(() => expect(marked(container)).toHaveLength(1));
+  await answerPlan(wrongOf(0), 2, ctx);
+  await screen.findByText("Nên gọi ẩn là gì?");
+  expect(marked(container)).toEqual([]);
+  cleanup();
+  const again = setup();
+  choose(copy.solveSelf);
+  await answerPlan(wrongOf(0), 1, again.ctx);
+  await waitFor(() => expect(marked(again.container)).toHaveLength(1));
+  choose(copy.needGuide);
+  expect(marked(again.container)).toEqual([]);
+});
+
 // --- the controller: the preview's choice, saving and reset ---
 
 function controller(events: TurnEvent[], state?: StudentWork, tabs: Workspace[] = []) {

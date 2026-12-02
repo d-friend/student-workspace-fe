@@ -71,6 +71,8 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
   const firstWrong = useRef<string | undefined>(undefined);
   const replayed = useRef(false);
   const planTries = useRef(0);
+  // The last wrong plan pick, marked like a wrong line but never saved: it is no line of work, so a reload drops it.
+  const [planMiss, setPlanMiss] = useState<{ text: string; pos: number; item: NonNullable<Steps["scaffold"]>[number] } | null>(null);
 
   const ov = ctx.overrides[block.id] ?? {};
   const effective = entries.map((e, i) => ov[i + 1] ?? e.state);
@@ -121,8 +123,13 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
       ctx.report("plan_checked", { block_id: block.id, item: pos, ok: r.ok, retried });
       // The second wrong answer shows the step anyway.
       if (!r.ok && retried) ctx.report("plan_revealed", { block_id: block.id, item: pos });
-      if (r.ok || retried) ctx.saveBlock?.(block.id, withPlan({ type: "steps", ...stored, entries, done: false, free }, free, pos, !r.ok));
-      else setWrongNote({ message: r.message?.trim() || copy.stateReview, pos, item });
+      if (r.ok || retried) {
+        setPlanMiss(null);
+        ctx.saveBlock?.(block.id, withPlan({ type: "steps", ...stored, entries, done: false, free }, free, pos, !r.ok));
+      } else {
+        setPlanMiss({ text: plan![index], pos, item });
+        if (r.message?.trim()) setWrongNote({ message: r.message, pos, item });
+      }
     } catch {
       setWrongNote({ message: copy.checkFailed, pos, item });
     } finally {
@@ -225,6 +232,12 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
             )}
           </li>
         ))}
+        {plan && planMiss?.pos === pos && planMiss.item === item && (
+          <li className={`${styles.line} ${styles.lineReview}`}>
+            <span className={styles.lineText}><span className={styles.pickedAnswer}>{copy.pickedAnswer} </span><MathInline text={planMiss.text} /></span>
+            <span className={`${styles.badge} ${styles.badgeReview}`}><IconAlertCircle size={20} stroke={2} aria-hidden="true" />{copy.stateReview}</span>
+          </li>
+        )}
         {failed !== null && (
           <li className={styles.line}>
             <span className={styles.lineText}>{copy.checkFailed}</span>

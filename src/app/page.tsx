@@ -229,6 +229,8 @@ function Home() {
     simulationFailures: ws.simulationFailures,
     report: (type, data) => ws.report(type, data, true, w.id),
     check: (blockId, answer, previous, item) => ws.check(w.id, blockId, answer, previous, item),
+    checkPlan: (blockId, item, answer) => ws.checkPlan(w.id, blockId, item, answer),
+    setSolveMode: (mode) => ws.setSolveMode(w.id, mode),
     hint: (blockId, item, level) => ws.hint(w.id, blockId, item, level),
     overrides: ws.overrides[w.id] ?? {},
     hintCount: 0,
@@ -340,6 +342,8 @@ function Home() {
               variant={ws.buildingPhase === "learn" || ws.buildingPhase === "review" ? ws.buildingPhase : "solve"}
               preview={ws.preview}
               onQueue={ws.queueAnswer}
+              mode={ws.previewMode}
+              onMode={ws.choosePreviewMode}
               problem={problem}
             />
           </div>

@@ -107,3 +107,11 @@ test.each(["vi", "en"] as const)("dates use local calendar days and existing lab
   rerender(<ProgressCardCompact variant="entry" item={{ ...data, created_at: new Date(2026, 9, 2).toISOString() }} onOpen={vi.fn()} />);
   expect(screen.getByText(locale === "vi" ? "2 thg 10" : "Oct 2")).toBeTruthy();
 });
+
+test("a self solve numbers the stages not reached, in the pills and the footer", () => {
+  const steps = { entries: [{ item: 0, state: "ok" as const, tries: 1, hint: 0 }], done: false, free: false };
+  const { container } = render(<ProgressCardCompact variant="page" item={item({ steps, reached: 0 })} onOpen={vi.fn()} />);
+  expect(screen.getByRole("button").textContent).toContain(`${copy.progressStopped.trim()} ${copy.roadmapStep(2)}`);
+  for (const name of copy.roadmaps.motion_current.slice(1)) expect(container.textContent).not.toContain(name);
+  expect(container.textContent).toContain(copy.roadmaps.motion_current[0]);
+});

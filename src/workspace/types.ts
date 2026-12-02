@@ -6,7 +6,10 @@ export type Phase = "learn" | "solve" | "practice" | "review";
 export type QuizAnswer = "choice" | "number" | "exact" | "expr" | "open";
 export type GeometryTool = "point" | "segment" | "line" | "circle" | "midpoint" | "perpendicular" | "parallel" | "angle";
 
-export type ScaffoldItem = { kind: "choice"; prompt: string; options: string[]; stage?: number; goal?: string } | { kind: "blank"; template: string; stage?: number; goal?: string };
+// plan_options: "Tự giải" asks which of these three is the next step before the item shows; one equals `goal`.
+export type ScaffoldItem = ({ kind: "choice"; prompt: string; options: string[] } | { kind: "blank"; template: string }) & { stage?: number; goal?: string; plan_options?: string[] | null };
+
+export type SolveMode = "self" | "guided";
 
 // Mirrors backend/app/workspace_doc.py (spec-workspace section 3). Ids match ^[a-z][a-z0-9_]{0,23}$ and are unique per doc.
 export type Block =
@@ -52,12 +55,13 @@ export type WorkspaceDoc = {
 export type SavedBlockState =
   | { type: "quiz"; tries: number; done: boolean; text: string; selected: string | null; answered: { option: string; ok: boolean } | null }
   | { type: "practice"; skipped: boolean; done?: undefined }
-  | { type: "steps"; entries: { text: string; state: "ok" | "review"; answer?: string; item?: number; why?: string; tries?: number; hint?: number; wrong?: string }[]; done: boolean; free: boolean; takeaway?: string };
+  | { type: "steps"; entries: { text: string; state: "ok" | "review"; answer?: string; item?: number; why?: string; tries?: number; hint?: number; wrong?: string; plan_revealed?: boolean }[]; done: boolean; free: boolean; takeaway?: string; plan?: { item: number; revealed: boolean } }; // plan: the item whose plan question is passed
 
 export type StudentWork = {
   blocks?: Record<string, SavedBlockState>;
   overrides?: Record<string, Record<number, "ok" | "review">>;
   taskDone?: string[];
+  solve_mode?: SolveMode; // chosen once per workspace
 };
 
 export type Workspace = { id: string; doc: WorkspaceDoc; parent_workspace_id?: string | null; state?: StudentWork | null; restored?: boolean; queued?: QueuedAttempt };
@@ -93,6 +97,9 @@ export type BlockCtx = {
   afterQuiz?: (blockId: string, result: { ok: boolean | null; tries: number }) => ReactNode; // review docs: a link under a wrong answer's explanation
   check: (blockId: string, answer: string, previous: string[], item?: number) => Promise<CheckResponse>; // item: scaffold index
   hint?: (blockId: string, item: number, level: number) => Promise<string | null>;
+  checkPlan?: (blockId: string, item: number, answer: string) => Promise<CheckResponse>; // grades a plan question only
+  setSolveMode?: (mode: SolveMode) => void;
+  onGuide?: (blockId: string, item: number) => void; // Doc sets it: "Cần hướng dẫn"
   hintNote?: { blockId: string; item: number; text: string } | null;
   overrides: Record<string, Record<number, "ok" | "review">>; // from SSE line_state, by block id
   hintCount: number;

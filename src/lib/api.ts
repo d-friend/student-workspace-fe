@@ -243,7 +243,7 @@ export async function turnStatus(sessionId: string): Promise<boolean> {
 
 export async function check(
   sessionId: string,
-  body: { workspaceId: string; blockId: string; answer: string; previous: string[]; item?: number },
+  body: { workspaceId: string; blockId: string; answer: string; previous: string[]; item?: number; plan?: boolean },
 ): Promise<CheckResponse> {
   const res = await post(`/api/sessions/${sessionId}/check`, {
     workspace_id: body.workspaceId,
@@ -251,6 +251,7 @@ export async function check(
     answer: body.answer,
     previous: body.previous,
     ...(body.item !== undefined && { item: body.item }),
+    ...(body.plan && { plan: true }),
   });
   if (!res.ok) throw await toApiError(res);
   return res.json();
@@ -432,6 +433,7 @@ export type ProgressItem = {
     done: boolean;
     free: boolean;
   } | null;
+  reached?: number | null; // "Tự giải" only: the last item reached; stages past it show a number, not a name
   quizzes: { total: number; done: number; first_try: number } | null;
   next: string[] | null;
 };

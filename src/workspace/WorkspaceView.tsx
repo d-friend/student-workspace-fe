@@ -15,12 +15,14 @@ import { Problem } from "./blocks/Problem";
 import { scaffoldPos } from "./blocks/Steps";
 import { ProgressCard } from "./ProgressCard";
 import { stageResults } from "./stageResults";
+import { SolveChoice } from "./SolveChoice";
+import { hasPlans, planOpen, savedSteps, withPlan } from "./solveMode";
 import { MdInline } from "./md";
 import { ActionBar } from "./ActionBar";
 import { PhaseSwitch, type QueueTabs } from "./PhaseSwitch";
 import { QueuedPanel } from "./QueuedPanel";
 import { ReviewBody } from "./ReviewBody";
-import type { Block, BlockCtx, Phase, SavedBlockState, Workspace } from "./types";
+import type { Block, BlockCtx, Phase, SavedBlockState, SolveMode, Workspace } from "./types";
 import { canReturnToProblem, returnTarget } from "./navigation";
 import styles from "./WorkspaceView.module.css";
 
@@ -92,7 +94,9 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   const [freeBlocks, setFreeBlocks] = useState<Record<string, boolean>>({});
   const [savedBlocks, setSavedBlocks] = useState<Record<string, SavedBlockState>>({});
   const [hintNote, setHintNote] = useState<BlockCtx["hintNote"]>(null);
-  const state = { ...w.state, blocks: { ...w.state?.blocks, ...savedBlocks } };
+  const [pickedMode, setPickedMode] = useState<SolveMode | undefined>();
+  const solveMode = pickedMode ?? w.state?.solve_mode;
+  const state = { ...w.state, blocks: { ...w.state?.blocks, ...savedBlocks }, ...(solveMode && { solve_mode: solveMode }) };
   const stepsIds = w.doc.blocks.filter((b) => b.type === "steps").map((b) => b.id);
   const restoredIds = stepsIds.filter((id) => {
     const saved = w.state?.blocks?.[id];
@@ -124,6 +128,9 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     w.doc.blocks.filter((b) => b.type === "quiz").every((b) => restoredQuizzes.has(b.id)));
   const level = Math.min(presses, 3);
   const working = p === "solve" || p === "practice";
+  // The choice comes once, before the student touches a problem that has plan questions.
+  const asking = working && !solveMode && hasPlans(w.doc.blocks) && masterDone.size === 0 && !stepsIds.some((id) => state.blocks[id]);
+  const revealed = stepsIds.some((id) => savedSteps(state, id)?.entries.some((e) => e.plan_revealed));
   const offerShown = !!offer && allDone && working && !hidden;
   useEffect(() => {
     onOfferShown?.(offerShown);
@@ -158,8 +165,8 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   useEffect(() => {
     if (!allDone || reported.current) return;
     reported.current = true;
-    base.report("task_completed", { similar: p === "practice", helped: presses > 0, max_hint: level, ...(!solved.byStudent && { via: "master" }) });
-  }, [allDone, solved.byStudent, base, p, presses, level]);
+    base.report("task_completed", { similar: p === "practice", helped: presses > 0 || revealed, max_hint: level, ...(!solved.byStudent && { via: "master" }) });
+  }, [allDone, solved.byStudent, base, p, presses, level, revealed]);
 
   if (hintNote) {
     const saved = state.blocks[hintNote.blockId];
@@ -169,6 +176,23 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     const saved = state.blocks[blockId];
     return scaffoldPos(saved?.type === "steps" ? saved.entries : [], base.overrides[blockId] ?? {});
   };
+  const planAt = (blockId: string) => {
+    const block = w.doc.blocks.find((b): b is Extract<Block, { type: "steps" }> => b.id === blockId && b.type === "steps");
+    if (!working || !block) return null;
+    const saved = savedSteps(state, blockId);
+    const free = !!(freeBlocks[blockId] || saved?.free);
+    const pos = position(blockId);
+    return planOpen(block, solveMode, saved, pos, free) ? { saved, free, pos, goal: block.scaffold![pos].goal ?? "" } : null;
+  };
+  const reachedAt = (blockId: string) => solveMode === "self" ? position(blockId) - (planAt(blockId) ? 1 : 0) : undefined;
+  const saveBlock = (id: string, saved: SavedBlockState) => {
+    setSavedBlocks((previous) => ({ ...previous, [id]: saved }));
+    base.saveBlock?.(id, saved);
+  };
+  const setMode = (mode: SolveMode) => {
+    setPickedMode(mode);
+    base.setSolveMode?.(mode);
+  };
   const onHint = async (blockId = stepsId) => {
     setPresses(presses + 1);
     const nextLevel = Math.min(presses + 1, 3);
@@ -176,6 +200,16 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     const saved = state.blocks[blockId];
     const free = freeBlocks[blockId] || (saved?.type === "steps" && saved.free);
     const pos = position(blockId);
+    const open = planAt(blockId);
+    if (open) {
+      // A plan question has its own ladder: twice the tutor says what the last result allows, then the step is shown.
+      const key = `plan:${blockId}:${open.pos}`;
+      const planLevel = Math.min((itemPresses[key] ?? 0) + 1, 3);
+      setItemPresses((previous) => ({ ...previous, [key]: planLevel }));
+      if (planLevel === 3) saveBlock(blockId, withPlan(open.saved, open.free, open.pos, true));
+      base.report("help_requested", { block_id: blockId, level: planLevel, plan: true, ...(planLevel === 3 && { shown: true, text: open.goal }) });
+      return;
+    }
     if (p !== "learn" && block?.type === "steps" && block.scaffold && !free && base.hint && pos < block.scaffold.length) {
       const key = `${blockId}:${pos}`;
       const itemLevel = Math.min((itemPresses[key] ?? 0) + 1, 3);
@@ -210,9 +244,10 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     sessionId,
     state,
     hintNote,
-    saveBlock: (id, saved) => {
-      setSavedBlocks((previous) => ({ ...previous, [id]: saved }));
-      base.saveBlock?.(id, saved);
+    saveBlock,
+    onGuide: (blockId, item) => { // one-way: guided for the rest of this problem
+      setMode("guided");
+      base.report("solve_mode_switched", { block_id: blockId, at_item: item });
     },
     report,
     hintCount: presses,
@@ -260,17 +295,24 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
           ? b !== activeSteps || anyAccepted
           : firstSteps?.id === b.id && acceptedSteps(b, state, ctx.overrides[b.id]) > 0);
         const later = b.type === "steps" && locked(b);
+        if (asking && b.type === "steps") {
+          return b.id !== stepsIds[0] ? null : (
+            <div key={b.id} className={styles.block}>
+              <SolveChoice onPick={(mode) => { setMode(mode); base.report("solve_mode_chosen", { mode }); }} />
+            </div>
+          );
+        }
         return (
         <div key={b.id} className={styles.block} data-block-id={b.id} data-sel={b.type === "problem" ? "problem" : p === "learn" ? "lesson" : "explanation"}>
         <BlockBoundary blockId={b.id} report={ctx.report}>
           {sticky && b.type === "problem" && steps ? (
             <div className={styles.stickyProblem}>
               <Problem block={b} ctx={ctx} collapsible />
-              <StepProgress key={steps.id} block={steps} state={state} overrides={ctx.overrides[steps.id]} sessionId={ctx.sessionId} part={multipart ? steps.label : undefined} />
+              <StepProgress key={steps.id} block={steps} state={state} overrides={ctx.overrides[steps.id]} sessionId={ctx.sessionId} part={multipart ? steps.label : undefined} reached={reachedAt(steps.id)} />
             </div>
           ) : <>
           {b.type === "steps" && b.label && <PartHeading label={b.label} status={later ? "later" : multipart && completedIds.has(b.id) ? "done" : undefined} />}
-          {working && b.type === "steps" && !later && !progressMoved && <StepProgress block={b} state={state} overrides={ctx.overrides[b.id]} sessionId={ctx.sessionId} />}
+          {working && b.type === "steps" && !later && !progressMoved && <StepProgress block={b} state={state} overrides={ctx.overrides[b.id]} sessionId={ctx.sessionId} reached={reachedAt(b.id)} />}
           {later ? null : renderBlock(b, b.type === "steps" ? {
             ...ctx,
             finished: completedIds.has(b.id),
@@ -319,7 +361,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
           {copy.backToProblem}
         </button>
       )}
-      {working && !allDone && (() => {
+      {working && !allDone && !asking && (() => {
         const active = w.doc.blocks.find((b): b is Extract<Block, { type: "steps" }> => b.type === "steps" && !completedIds.has(b.id));
         const saved = active && state.blocks[active.id];
         const free = active && (freeBlocks[active.id] || (saved?.type === "steps" && saved.free));
@@ -328,7 +370,8 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
           setFreeBlocks((previous) => ({ ...previous, [active.id]: true }));
           ctx.report("other_way_chosen", { block_id: active.id, line: pos + 1 });
         } : undefined;
-        const onExplainStep = active && !free && pos < (active.scaffold?.length ?? 0) ? () => ctx.report("explain_step_requested", { block_id: active.id, item: pos }) : undefined;
+        // Breaking down a step whose plan question is open would give the answer away.
+        const onExplainStep = active && !free && pos < (active.scaffold?.length ?? 0) && !planAt(active.id) ? () => ctx.report("explain_step_requested", { block_id: active.id, item: pos }) : undefined;
         const bar = <ActionBar {...help} onExplainStep={onExplainStep} onHint={() => onHint(active?.id ?? "")} onOtherWay={onOtherWay} sticky />;
         if (!mobile) return bar;
         return !hidden && mobile.actionBarTarget ? createPortal(bar, mobile.actionBarTarget) : null;

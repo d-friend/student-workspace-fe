@@ -5,11 +5,12 @@ import { track } from "@/lib/track";
 import { useCopy } from "../WorkspaceCopy";
 import { HelpBar } from "../HelpBar";
 import { MathInline, MdInline } from "../md";
+import { planOpen, savedSteps, withPlan } from "../solveMode";
 import type { Block, BlockProps } from "../types";
 import styles from "./working.module.css";
 
 type Steps = Extract<Block, { type: "steps" }>;
-type Entry = { text: string; state: "ok" | "review"; answer?: string; item?: number; why?: string; tries?: number; hint?: number; wrong?: string };
+type Entry = { text: string; state: "ok" | "review"; answer?: string; item?: number; why?: string; tries?: number; hint?: number; wrong?: string; plan_revealed?: boolean };
 type Attempt = { answer: string; text: string; input: "choice" | "blank" | "free"; item?: number };
 
 export function scaffoldPos(entries: { state: "ok" | "review" }[], overrides: Record<number, "ok" | "review">): number {
@@ -69,6 +70,9 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
   const tries = useRef(0);
   const firstWrong = useRef<string | undefined>(undefined);
   const replayed = useRef(false);
+  const planTries = useRef(0);
+  // The last wrong plan pick, marked like a wrong line but never saved: it is no line of work, so a reload drops it.
+  const [planMiss, setPlanMiss] = useState<{ text: string; pos: number; item: NonNullable<Steps["scaffold"]>[number] } | null>(null);
 
   const ov = ctx.overrides[block.id] ?? {};
   const effective = entries.map((e, i) => ov[i + 1] ?? e.state);
@@ -77,11 +81,16 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
   const item = block.scaffold && !free && pos < block.scaffold.length ? block.scaffold[pos] : null;
   const [pre = "", post = ""] = item?.kind === "blank" ? item.template.split("___") : [];
   const [displayPre, displayPost] = blankSides(pre, post);
+  const solveMode = ctx.state?.solve_mode;
+  const stored = savedSteps(ctx.state, block.id);
+  const plan = item ? planOpen(block, solveMode, stored, pos, free) : null;
+  const goal = plan ? undefined : item?.goal;
 
   useEffect(() => () => setWrongNote(null), [pos, item]);
   useEffect(() => {
     tries.current = 0;
     firstWrong.current = undefined;
+    planTries.current = 0;
   }, [pos]);
 
   useEffect(() => {
@@ -102,6 +111,32 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
     refocus.current = false;
     (input.current ?? group.current?.querySelector("button"))?.focus(); // the disabled buttons dropped focus
   });
+
+  async function pickPlan(index: number) {
+    setWrongNote(null);
+    if (busy || locked || finished || !item) return;
+    setBusy(true);
+    try {
+      const r = await ctx.checkPlan!(block.id, pos, String(index));
+      planTries.current += 1;
+      const retried = planTries.current > 1;
+      ctx.report("plan_checked", { block_id: block.id, item: pos, ok: r.ok, retried });
+      // The second wrong answer shows the step anyway.
+      if (!r.ok && retried) ctx.report("plan_revealed", { block_id: block.id, item: pos });
+      if (r.ok || retried) {
+        setPlanMiss(null);
+        ctx.saveBlock?.(block.id, withPlan({ type: "steps", ...stored, entries, done: false, free }, free, pos, !r.ok));
+      } else {
+        setPlanMiss({ text: plan![index], pos, item });
+        if (r.message?.trim()) setWrongNote({ message: r.message, pos, item });
+      }
+    } catch {
+      setWrongNote({ message: copy.checkFailed, pos, item });
+    } finally {
+      setBusy(false);
+      refocus.current = true;
+    }
+  }
 
   async function run(a: Attempt) {
     setWrongNote(null);
@@ -128,8 +163,10 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
         const [before = "", after = ""] = checkedItem.template.split("___");
         line = filledBlank(before, after, a.answer, r.answer_tex);
       }
+      const passed = stored?.plan?.item === pos ? stored.plan : undefined;
       const committed: Entry[] = [...entries.slice(0, pos), {
         text: line, state: r.state, answer: a.answer,
+        ...(r.state === "ok" && passed?.revealed && { plan_revealed: true }),
         ...(a.item !== undefined && { item: a.item }),
         ...(ctx.phase !== "learn" && r.state === "ok" && a.item !== undefined && {
           tries: tries.current,
@@ -140,7 +177,8 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
       }];
       setEntries(committed);
       setOpenWhy((current) => Object.fromEntries(Object.entries(current).filter(([index]) => Number(index) < pos)));
-      ctx.saveBlock?.(block.id, { type: "steps", entries: committed, done: r.done, free, ...(r.done && r.takeaway !== undefined && { takeaway: r.takeaway }) });
+      // A wrong try stays on this item, so the passed plan question is kept with it.
+      ctx.saveBlock?.(block.id, { type: "steps", entries: committed, done: r.done, free, ...(r.done && r.takeaway !== undefined && { takeaway: r.takeaway }), ...(r.state !== "ok" && passed && { plan: passed }) });
       ctx.report("line_checked", { block_id: block.id, line: pos + 1, text: a.text, ok: r.ok, state: r.state, retried, input: a.input, ...(a.input === "choice" && { pick: Number(a.answer) }), ...(explained && { explained: true }) });
       if (r.state === "ok") {
         tries.current = 0;
@@ -194,6 +232,12 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
             )}
           </li>
         ))}
+        {plan && planMiss?.pos === pos && planMiss.item === item && (
+          <li className={`${styles.line} ${styles.lineReview}`}>
+            <span className={styles.lineText}><span className={styles.pickedAnswer}>{copy.pickedAnswer} </span><MathInline text={planMiss.text} /></span>
+            <span className={`${styles.badge} ${styles.badgeReview}`}><IconAlertCircle size={20} stroke={2} aria-hidden="true" />{copy.stateReview}</span>
+          </li>
+        )}
         {failed !== null && (
           <li className={styles.line}>
             <span className={styles.lineText}>{copy.checkFailed}</span>
@@ -205,23 +249,23 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
       </ol>
       {!finished && (
         <div ref={anchorRef} data-pet-anchor data-pet-inline={inline ? "" : undefined} data-n={pos + 1} data-item={item ? pos : undefined} className={styles.active}>
-          {item?.goal && <p id={goalId} className={styles.goal}><MathInline text={item.goal} /></p>}
+          {goal && <p id={goalId} className={styles.goal}><MathInline text={goal} /></p>}
           {inline && (
             <div className={styles.patchQuestion}>
               <div data-pet-slot className={styles.patchSlot} />
               <p id={promptId} data-sel="prompt" className={styles.patchPrompt}>
-                <MathInline text={item?.kind === "choice" ? item.prompt : item?.kind === "blank" ? copy.fillBlank : copy.lineLabel(pos + 1)} />
+                <MathInline text={plan ? copy.planPrompt : item?.kind === "choice" ? item.prompt : item?.kind === "blank" ? copy.fillBlank : copy.lineLabel(pos + 1)} />
               </p>
             </div>
           )}
-          {item?.kind === "choice" ? (
+          {plan || item?.kind === "choice" ? (
             <>
               {!inline && <p id={promptId} data-sel="prompt" className={styles.entryLabel}>
-                <MathInline text={item.prompt} />
+                <MathInline text={plan ? copy.planPrompt : item?.kind === "choice" ? item.prompt : ""} />
               </p>}
-              <div ref={group} role="group" aria-labelledby={promptId} aria-describedby={item.goal ? goalId : undefined} className={styles.options}>
-                {item.options.map((o, i) => (
-                  <button key={i} type="button" className={`${styles.btn} ${styles.option}`} disabled={busy || locked} onClick={(event) => { const selection = window.getSelection(); if (selection && !selection.isCollapsed && selection.anchorNode && event.currentTarget.contains(selection.anchorNode)) return; void run({ answer: String(i), text: o, input: "choice", item: pos }); }}>
+              <div ref={group} role="group" aria-labelledby={promptId} aria-describedby={goal ? goalId : undefined} className={styles.options}>
+                {(plan ?? (item?.kind === "choice" ? item.options : [])).map((o, i) => (
+                  <button key={`${plan ? "plan" : "item"}-${i}`} type="button" className={`${styles.btn} ${styles.option}`} disabled={busy || locked} onClick={(event) => { const selection = window.getSelection(); if (selection && !selection.isCollapsed && selection.anchorNode && event.currentTarget.contains(selection.anchorNode)) return; void (plan ? pickPlan(i) : run({ answer: String(i), text: o, input: "choice", item: pos })); }}>
                     <span className={styles.optionLabel} aria-hidden="true">{String.fromCharCode(65 + i)}</span>
                     <span data-sel="option" className={styles.optionText}><MathInline text={o} /></span>
                   </button>
@@ -272,6 +316,9 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
           {ctx.preview?.pending && <p className={styles.small}>{copy.composingNext}</p>}
           {inline && <div data-pet-spoken-slot className={styles.patchSpoken} />}
           {item && ctx.hintNote?.blockId === block.id && ctx.hintNote.item === pos && <p role="status" className={`${styles.small} ${styles.wrongNote}`}>{ctx.hintNote.text}</p>}
+          {item && inline && solveMode === "self" && !free && ctx.onGuide && (
+            <button type="button" className={styles.guideLink} onClick={() => { setWrongNote(null); ctx.onGuide!(block.id, pos); }}>{copy.needGuide}</button>
+          )}
           {ctx.phase === "learn" && ctx.help && <HelpBar {...ctx.help} />}
           {ctx.phase === "learn" && item && (
             <button

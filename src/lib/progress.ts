@@ -1,7 +1,7 @@
 import { resumeSession, setActiveWorkspace, type ProgressItem } from "./api";
 import { copy, getLocale } from "./copy";
 import { track } from "./track";
-import { stageResults } from "@/workspace/stageResults";
+import { lastNamedStage, stageResults } from "@/workspace/stageResults";
 
 export function progressCards(items: ProgressItem[]): ProgressItem[] {
   return items.filter(item => (item.phase === "solve" || item.phase === "practice") && item.steps?.entries.some(entry => entry.state === "ok"));
@@ -31,8 +31,17 @@ export function progressDateLabel(iso: string): string {
   return age === 0 ? copy.historyToday : age === 1 ? copy.historyYesterday : new Intl.DateTimeFormat(getLocale() === "vi" ? "vi-VN" : "en-US", { month: "short", day: "numeric" }).format(date);
 }
 
+/** A stage's name on a card, or only its number where a self solve has not reached it. */
+export function stageLabel(item: ProgressItem, stage: number): string | null {
+  if (!item.roadmap || !Object.hasOwn(copy.roadmaps, item.roadmap)) return null;
+  const name = copy.roadmaps[item.roadmap][stage];
+  if (name === undefined) return null;
+  const named = item.steps?.done || stage <= lastNamedStage(item.stages ?? [], item.reached);
+  return named ? name : copy.roadmapStep(stage + 1);
+}
+
 export function stoppedAt(item: ProgressItem): string | null {
   if (item.phase === "learn" || !item.roadmap || !Object.hasOwn(copy.roadmaps, item.roadmap) || !item.stages || !item.steps) return null;
   const row = stageResults(item.stages, item.steps.entries, item.steps.free).find(row => row.result === "todo");
-  return row ? copy.roadmaps[item.roadmap][row.stage] ?? null : null;
+  return row ? stageLabel(item, row.stage) : null;
 }

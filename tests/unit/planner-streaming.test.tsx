@@ -113,11 +113,14 @@ function stream(initial: TurnEvent = partial) {
   });
   return { emit: (event: TurnEvent) => emit(event), finish: () => finish() };
 }
+// A solve preview asks how to solve before it shows a step (solve-yourself).
+const pickGuided = async () => fireEvent.click(await screen.findByRole("button", { name: new RegExp(en.solveGuided) }));
 async function startPage() {
   render(<StrictMode><Page /></StrictMode>);
   const composer = screen.getByRole("textbox", { name: viCopy.inputLabel });
   fireEvent.change(composer, { target: { value: "derive" } });
   fireEvent.click(screen.getByRole("button", { name: viCopy.send }));
+  await pickGuided();
   await screen.findByText(first.prompt);
   fireEvent.click(screen.getByRole("button", { name: /Differentiate/ }));
   expect(screen.getByText(en.checkQueued)).toBeTruthy();
@@ -211,6 +214,7 @@ it("replays a blank through the page, saves it and reports the exact original te
   render(<StrictMode><Page /></StrictMode>);
   fireEvent.change(screen.getByRole("textbox", { name: viCopy.inputLabel }), { target: { value: "derive" } });
   fireEvent.click(screen.getByRole("button", { name: viCopy.send }));
+  await pickGuided();
   const input = await screen.findByRole("textbox", { name: en.blankLabel(1) });
   fireEvent.change(input, { target: { value: "2" } });
   fireEvent.submit(input.closest("form")!);

@@ -31,6 +31,13 @@ export function FixtureView({ doc, tabs = 1 }: { doc: WorkspaceDoc; tabs?: numbe
       const done = item === (block.scaffold?.length ?? 0) - 1;
       return { ok: true, state: "ok", done, ...(current?.kind === "choice" && { line: current.options[Number(answer)] }), ...(done && { takeaway: "Dùng quan hệ thời gian để lập phương trình chuyển động." }) };
     },
+    // solve-self.json: the plan question's right option is the item's goal.
+    checkPlan: async (blockId, item, answer) => {
+      const block = doc.blocks.find((b) => b.type === "steps" && b.id === blockId);
+      const scaffold = block?.type === "steps" ? block.scaffold?.[item] : undefined;
+      const ok = scaffold?.plan_options?.[Number(answer)] === scaffold?.goal;
+      return ok ? { ok, state: "ok", done: false } : { ok, state: "review", done: false, message: "Chưa có đủ dữ kiện cho việc này: còn một đại lượng chưa được biểu diễn." };
+    },
     overrides: {},
     hintCount: 0,
     onSolved: noop,

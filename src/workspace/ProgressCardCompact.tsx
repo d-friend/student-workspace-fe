@@ -2,7 +2,7 @@ import { useId } from "react";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import type { ProgressItem } from "@/lib/api";
 import { copy } from "@/lib/copy";
-import { progressDateLabel, stoppedAt } from "@/lib/progress";
+import { progressDateLabel, stageLabel, stoppedAt } from "@/lib/progress";
 import { MdInline } from "./md";
 import { StagePill } from "./ProgressCard";
 import { stageResults } from "./stageResults";
@@ -27,7 +27,7 @@ export function ProgressCardCompact({ item, variant, onOpen }: { item: ProgressI
     </span>
     {rows.length > 0 && <span className={styles.pills}>
       {rows.map(row => <StagePill key={row.stage} result={row.result} className={styles.mini} firstIcon={false}>
-        {names?.[row.stage] ?? ""}{row.result !== "first" && ` · ${row.result === "hint" ? copy.stageHintShort(row.n ?? 0) : row.result === "fixed" ? copy.stageFixedShort(row.n ?? 0) : row.result === "todo" ? copy.stageTodo : copy.stageUnknown}`}
+        {stageLabel(item, row.stage) ?? ""}{row.result !== "first" && ` · ${row.result === "hint" ? copy.stageHintShort(row.n ?? 0) : row.result === "fixed" ? copy.stageFixedShort(row.n ?? 0) : row.result === "todo" ? copy.stageTodo : copy.stageUnknown}`}
       </StagePill>)}
     </span>}
     {footer && <span id={`${id}-footer`} className={styles.footer}>

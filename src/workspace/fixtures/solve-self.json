@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "phase": "solve",
+  "title": "Ca nô tuần tra: tự giải",
+  "blocks": [
+    {
+      "type": "problem",
+      "id": "p1",
+      "md": "Một ca nô tuần tra đi ngược dòng 60 km, rồi xuôi dòng 48 km. Vận tốc dòng nước là 2 km/h và thời gian xuôi dòng ít hơn thời gian ngược dòng 1 giờ. Tìm vận tốc của ca nô khi nước yên lặng."
+    },
+    {
+      "type": "steps",
+      "id": "s1",
+      "problem_id": "p1",
+      "input": "math",
+      "roadmap": "motion_current",
+      "scaffold": [
+        {
+          "kind": "choice",
+          "stage": 0,
+          "prompt": "Nên gọi ẩn là gì?",
+          "options": [
+            "Vận tốc ca nô khi nước yên lặng",
+            "Vận tốc ca nô khi đi ngược dòng",
+            "Vận tốc dòng nước"
+          ],
+          "goal": "Muốn tìm vận tốc, trước hết cần một ẩn để biểu diễn mọi đại lượng",
+          "plan_options": [
+            "Đã có ẩn, giờ cần nối hai thời gian thành phương trình",
+            "Muốn tìm vận tốc, trước hết cần một ẩn để biểu diễn mọi đại lượng",
+            "Trước hết cần quãng đường cả đi lẫn về"
+          ]
+        },
+        {
+          "kind": "choice",
+          "stage": 2,
+          "prompt": "Thời gian đi ngược dòng 60 km là?",
+          "options": [
+            "$\\frac{60}{v-2}$",
+            "$\\frac{60}{v+2}$",
+            "$\\frac{60}{v}$"
+          ],
+          "goal": "Để có phương trình theo $v$, cần thời gian mỗi chiều",
+          "plan_options": [
+            "Để có phương trình theo $v$, cần thời gian mỗi chiều",
+            "Cần tính ngay vận tốc ca nô bằng một con số",
+            "Cần tổng thời gian của cả chuyến đi"
+          ]
+        },
+        {
+          "kind": "choice",
+          "stage": 3,
+          "prompt": "Vì sao lập phương trình từ thời gian?",
+          "options": [
+            "Đề cho hai thời gian chênh nhau 1 giờ",
+            "Đề cho tổng quãng đường",
+            "Đã biết vận tốc dòng nước"
+          ],
+          "goal": "Đã có hai thời gian theo $v$; giờ cần nối chúng thành một phương trình"
+        },
+        {
+          "kind": "blank",
+          "stage": 4,
+          "template": "$v = $ ___",
+          "goal": "Giải để ra $v$, rồi giữ nghiệm thỏa điều kiện của ẩn",
+          "plan_options": [
+            "Cần thêm một phương trình thứ hai cho $v$",
+            "Cần đổi quãng đường sang mét trước",
+            "Giải để ra $v$, rồi giữ nghiệm thỏa điều kiện của ẩn"
+          ]
+        }
+      ]
+    }
+  ],
+  "sources": []
+}

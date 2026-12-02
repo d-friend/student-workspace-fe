@@ -1,4 +1,4 @@
-import { bypassProfile, expect, test, type Page } from "./fixtures";
+import { bypassProfile, expect, pickGuidedSolve, test, type Page } from "./fixtures";
 
 import { copy } from "../../src/lib/copy";
 
@@ -57,6 +57,7 @@ test("an unread dot on ← Chat clears when the student goes back to the thread"
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "vi-VN" });
   const page = await context.newPage();
   await bypassProfile(page);
+  await pickGuidedSolve(page);
   await build(page);
   const dot = page.getByRole("img", { name: copy.petUnread });
   await expect(dot).toBeVisible();

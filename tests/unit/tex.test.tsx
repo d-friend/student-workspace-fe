@@ -26,3 +26,16 @@ test("invalid math remains an error and unsafe commands cannot create links", ()
   expect(container.querySelector(".katex-error")).not.toBeNull();
   expect(container.querySelector("a, [href], [onclick]")).toBeNull();
 });
+
+// A set is one unbreakable run to KaTeX, so on a phone its end was cut off ("−√25}" read as "−√2").
+test("a long inline set can wrap after its semicolons", () => {
+  const { container } = render(<TeX tex={String.raw`A=\{3,4;\ 1,(231);\ -\sqrt{25}\}`} display={false} />);
+  expect(container.querySelectorAll(".katex-base")).toHaveLength(4);
+});
+
+test("semicolons inside a group or after a backslash are left alone", () => {
+  const tex = String.raw`\text{a; b}\;x`;
+  const { container } = render(<TeX tex={tex} display={false} />);
+  expect(container.querySelector(".katex-error")).toBeNull();
+  expect(container.querySelector("annotation")?.textContent).toBe(tex);
+});

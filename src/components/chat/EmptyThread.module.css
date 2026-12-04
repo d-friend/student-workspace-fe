@@ -52,10 +52,6 @@
   text-decoration: none;
 }
 .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.examChip { align-self: center; display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 44px; margin-top: 12px; padding: 0 18px; border: 1px solid var(--control-border); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font: 600 15px/1.4 var(--font-sans); text-decoration: none; }
-.examChip:hover { border-color: var(--text); }
-.examChip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
 /* Four cards, one size and style. Label on top, content, an arrow: the whole card is the action. */
 .tiles {
   margin-top: 18px;
@@ -110,6 +106,11 @@ button.main { cursor: pointer; }
 .emoji, .lead { flex: none; font-size: 24px; line-height: 1; }
 .lead { color: var(--muted); }
 .arrow { flex: none; color: var(--muted); }
+
+/* Two actions in one tile: each keeps 44px to tap, the negative margins keep the tile short. */
+.pair { min-height: 44px; margin: -4px 0; }
+.also { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: -2px 0 -10px; border-top: 1px solid var(--hairline); color: inherit; text-decoration: none; }
+.also:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .skeleton { cursor: default; }
 

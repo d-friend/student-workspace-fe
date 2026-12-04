@@ -120,3 +120,18 @@ describe("mobile workspace overflow", () => {
     expect(document.activeElement).toBe(trigger);
   });
 });
+
+describe("ShareButton in a session that is never shared", () => {
+  const overflow = (reset?: { label: string; disabled: boolean; onClick: () => void }) => ({ triggerRef: createRef<HTMLButtonElement>(), reset });
+
+  it("keeps the overflow menu's other actions without a share item", () => {
+    render(<ShareButton {...props} blocked overflow={overflow({ label: "Reset", disabled: false, onClick: () => {} })} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Reset"]);
+  });
+
+  it("shows nothing when sharing was the only action", () => {
+    render(<ShareButton {...props} blocked overflow={overflow()} />);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+});

@@ -106,7 +106,7 @@ const vi = {
   examUnsure: "AI chưa chắc đáp án câu này",
   examYouChose: (value: string) => `bạn chọn ${value}`,
   examYouWrote: (value: string) => `bạn ghi ${value}`,
-  examHomeChip: "Luyện đề từ file PDF",
+  examHomeLink: "Luyện đề từ file PDF",
   sheetNameLabel: "Tên của bạn",
   // Proposed wording, for Eric to approve: it must match the privacy page (class summary, not per-student names).
   sheetNameNote: "Bạn có thể dùng biệt danh. Giáo viên chỉ nhận bản tổng hợp của cả lớp.",
@@ -669,7 +669,7 @@ const en: typeof vi = {
   examUnsure: "The AI isn't sure of this answer",
   examYouChose: (value: string) => `you picked ${value}`,
   examYouWrote: (value: string) => `you wrote ${value}`,
-  examHomeChip: "Practice from a PDF exam",
+  examHomeLink: "Practice from a PDF exam",
   sheetNameLabel: "Your name",
   // Proposed wording, for Eric to approve: it must match the privacy page (class summary, not per-student names).
   sheetNameNote: "A nickname is fine. Your teacher only gets a summary of the whole class.",

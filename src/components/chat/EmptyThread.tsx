@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { IconArrowRight, IconArrowsShuffle, IconCalendarEvent, IconCheck, IconPhotoPlus } from "@tabler/icons-react";
+import { IconArrowRight, IconArrowsShuffle, IconCalendarEvent, IconCheck, IconFileTypePdf, IconPhotoPlus } from "@tabler/icons-react";
 import { Spin, Bone } from "@/components/Skeleton";
 import { copy } from "@/lib/copy";
 import { PackUpload } from "@/components/pack/PackUpload";
@@ -37,6 +37,7 @@ export function EmptyThread({ onStarter, onSurprise, progress, onPackUploaded, r
       {review && review.due > 0 && <button type="button" className={styles.chip} onClick={onReviewChip}>
         {review.examTomorrow ? copy.homeReviewChipExam(review.subject, review.due) : copy.homeReviewChip(review.due)}
       </button>}
+      <Link className={styles.examChip} href="/exams"><IconFileTypePdf size={18} aria-hidden="true" />{copy.examHomeChip}</Link>
       <div className={styles.tiles}>
         {progress ? <NextStep {...progress} /> : <Sample onOpen={() => onStarter("derivative")} />}
         <Surprise onOpen={onSurprise} />

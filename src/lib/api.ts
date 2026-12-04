@@ -171,7 +171,7 @@ export type ExamItem = {
 };
 // A choice's index, a typed value, one entry per row or part (null: left empty), or "unknown".
 export type SheetAnswer = number | string | (boolean | number | string | null)[];
-export type SheetVerdict = "correct" | "wrong" | "unknown";
+export type SheetVerdict = "correct" | "wrong" | "unknown" | "ungraded"; // ungraded: uploaded exams only
 export type SheetGraded = {
   correct: number;
   total: number;
@@ -220,6 +220,75 @@ export async function startSheetReview(id: string): Promise<{ sessionId: string 
   const res = await post(`/api/sheets/${encodeURIComponent(id)}/review`, {});
   if (!res.ok) throw await toApiError(res);
   const body = await res.json();
+  return { sessionId: body.session_id };
+}
+
+// Luyện đề: an exam the student uploaded (documents/exam-sheet/spec-v3.md §7). Wire names, unmapped.
+// results, correct, total and disputed come once graded; answers also while grading.
+export type ExamStatus = "reading" | "ready" | "failed";
+export type ExamRow = {
+  id: string; title: string; status: ExamStatus; created_at: string; started_at: string | null; time_limit_s: number | null;
+  submitted: boolean; grading: boolean; correct: number | null; total: number | null; can_retry: boolean;
+};
+export type Exam = {
+  id: string; title: string; status: ExamStatus; items: ExamItem[]; has_doc_key: boolean;
+  started_at: string | null; time_limit_s: number | null; key_progress: { settled: number; total: number };
+  submitted: boolean; grading: boolean; can_retry: boolean; dropped: number; pages: { done: number; total: number } | null;
+  results?: SheetGraded["results"] | null; correct?: number | null; total?: number | null; answers?: SheetGraded["answers"] | null;
+  disputed?: number[] | null; // positions the student disputed (the other ungraded ones are the AI's doubt)
+};
+
+const examPath = (id: string) => `/api/exams/${encodeURIComponent(id)}`;
+async function ok(res: Response): Promise<Response> {
+  if (!res.ok) throw await toApiError(res);
+  return res;
+}
+
+export async function listExams(): Promise<ExamRow[]> {
+  return (await (await ok(await get("/api/exams"))).json()).exams;
+}
+
+// `name` is the title when the PDF has no heading.
+export async function createExam(pdf: string, name: string): Promise<{ id: string }> {
+  const res = await post("/api/exams", { pdf, name });
+  if (!res.ok) {
+    // A 429 says which limit in error.scope.
+    const scope = res.status === 429 ? (await res.clone().json().catch(() => ({})))?.error?.scope : undefined;
+    const error = await toApiError(res);
+    throw scope === "exam_uploads_day" ? new ApiError(429, "exam_uploads_day", error.message, error.retryAfterS) : error;
+  }
+  return res.json();
+}
+
+// `skewMs`: server clock minus this device's, from the response's Date header, so the exam timer ignores a wrong phone clock.
+export async function getExam(id: string): Promise<{ exam: Exam; skewMs: number }> {
+  const res = await ok(await get(examPath(id)));
+  const server = Date.parse(res.headers.get("date") ?? "");
+  return { exam: await res.json(), skewMs: Number.isFinite(server) ? server - Date.now() : 0 };
+}
+
+export async function retryExam(id: string): Promise<void> {
+  await ok(await post(`${examPath(id)}/retry`, {}));
+}
+
+export async function startExam(id: string, timeLimitS: number | null): Promise<void> {
+  await ok(await post(`${examPath(id)}/start`, { time_limit_s: timeLimitS }));
+}
+
+export async function submitExam(id: string, answers: Record<string, SheetAnswer>): Promise<void> {
+  await ok(await post(`${examPath(id)}/submit`, { answers }));
+}
+
+export async function disputeExamItem(id: string, position: number): Promise<void> {
+  await ok(await post(`${examPath(id)}/items/${position}/dispute`, {}));
+}
+
+export async function getExamSolution(id: string, position: number): Promise<{ solution: string | null; answer_text: string | null }> {
+  return (await ok(await get(`${examPath(id)}/items/${position}/solution`))).json();
+}
+
+export async function startExamReview(id: string): Promise<{ sessionId: string }> {
+  const body = await (await ok(await post(`${examPath(id)}/review`, {}))).json();
   return { sessionId: body.session_id };
 }
 

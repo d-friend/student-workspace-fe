@@ -100,14 +100,14 @@ test("a failed auto-submit keeps the answers and retries", async () => {
   expect(screen.getByText(copy.examTimeUpSent)).toBeTruthy();
 });
 
-test("past the grace window with nothing stored, it stops retrying and says so", async () => {
+test("an exam reopened long after its time is submitted once and marked", async () => {
   clockAt();
-  serve(running(-120_000));
-  vi.mocked(api.submitExam).mockRejectedValue(new api.ApiError(409, "time_up", "late"));
+  serve(running(-3_600_000), graded());
+  vi.mocked(api.submitExam).mockResolvedValue(undefined);
   render(<ExamPage />);
   await tick(0);
   await tick(0);
-  expect(screen.getAllByText(copy.examTooLate)).toBeTruthy();
+  expect(screen.getByText(copy.examTimeUpSent)).toBeTruthy();
   await tick(10_000);
   expect(api.submitExam).toHaveBeenCalledTimes(1);
 });

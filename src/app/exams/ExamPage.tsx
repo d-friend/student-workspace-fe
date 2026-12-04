@@ -220,7 +220,6 @@ function ExamContent({ id }: { id: string }) {
   const [error, setError] = useState<"missing" | "failed" | null>(null);
   const [timeUp, setTimeUp] = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
-  const [tooLate, setTooLate] = useState(false);
 
   const load = useCallback(() => getExam(id).then((next) => {
     setData(next);
@@ -249,11 +248,6 @@ function ExamContent({ id }: { id: string }) {
       await submitExam(id, answers);
       await load();
     } catch (err) {
-      // Too late for this request, but an earlier one may have landed.
-      if (err instanceof ApiError && err.code === "time_up") {
-        if ((await load()).submitted) return;
-        setTooLate(true);
-      }
       setSendFailed(true);
       throw err;
     }
@@ -264,8 +258,6 @@ function ExamContent({ id }: { id: string }) {
     if (exam.status === "reading") return <Reading exam={exam} />;
     if (exam.status === "failed") return <Failed exam={exam} reload={load} />;
     if (exam.submitted) return exam.results ? <Graded exam={exam} reload={load} /> : <Grading exam={exam} />;
-    // The draft stays on the device, but the server takes nothing more.
-    if (tooLate) return <div className={styles.card}><p role="alert" className={styles.cardTitle}>{copy.examTooLate}</p></div>;
     if (exam.started_at) return <Doing exam={exam} remaining={remaining} expired={expired} submit={submit} />;
     return <Setup exam={exam} reload={load} />;
   };
@@ -280,7 +272,7 @@ function ExamContent({ id }: { id: string }) {
       {body()}
     </Loading>}
     {timeUp && <TimeUp
-      text={tooLate ? copy.examTooLate : exam?.submitted ? copy.examTimeUpSent : sendFailed ? copy.examTimeUpFailed : copy.examTimeUpSending}
-      action={tooLate ? copy.sheetClose : exam?.submitted ? copy.examSee : undefined} />}
+      text={exam?.submitted ? copy.examTimeUpSent : sendFailed ? copy.examTimeUpFailed : copy.examTimeUpSending}
+      action={exam?.submitted ? copy.examSee : undefined} />}
   </main>;
 }

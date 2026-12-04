@@ -144,3 +144,12 @@ test("a failed read offers retry only when the text is stored", async () => {
   expect(screen.queryByRole("button", { name: copy.sheetRetry })).toBeNull();
   expect(screen.getByRole("button", { name: copy.examChooseAgain })).toBeTruthy();
 });
+
+test("a question not marked as a whole still shows what was entered", async () => {
+  serve(graded({
+    items: [{ position: 1, label: "Bài 1", kind: "essay", figure: null, question: { md: "Cho.", parts: [{ label: "a", prompt: "Tính.", self_report: false }] } }],
+    answers: { "1": ["4"] }, results: { "1": { verdict: "ungraded", parts: null } },
+  }));
+  render(<ExamPage />);
+  expect(await screen.findByText(copy.sheetYouWrote("4"))).toBeTruthy();
+});

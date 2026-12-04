@@ -11,7 +11,7 @@ import { Bone, InPlace, Loading } from "@/components/Skeleton";
 import { ApiError, disputeExamItem, getExam, retryExam, startExam, startExamReview, submitExam, type Exam, type ExamItem, type SheetAnswer, type SheetVerdict } from "@/lib/api";
 import { copy } from "@/lib/copy";
 import { clock, MAX_MINUTES, MIN_MINUTES, POLL_MS, suggestedMinutes, TIME_CHIPS, WARN_MS } from "@/lib/exam";
-import { Md } from "@/workspace/md";
+import { MdInline } from "@/workspace/md";
 import styles from "./Exam.module.css";
 
 export function ExamPage() {
@@ -91,7 +91,7 @@ function Setup({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> })
     </p>
     {exam.dropped > 0 && <p className={styles.warning}>{copy.examDropped(exam.dropped)}</p>}
     {/* The first question, so they see it read the right file. */}
-    {first && <blockquote className={styles.peek}><b>{first.label}.</b> <Md text={first.question.md} /></blockquote>}
+    {first && <blockquote className={styles.peek}><p><b>{first.label}.</b> <MdInline text={first.question.md.split(/\n\s*\n/)[0]} /></p></blockquote>}
     <fieldset className={styles.timing}>
       <legend>{copy.examTimedQuestion}</legend>
       <div className={styles.choice} data-on={timed || undefined}>
@@ -130,7 +130,8 @@ function useRemaining(exam: Exam | null, skewMs: number): number | null {
     document.addEventListener("visibilitychange", update);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", update); };
   }, [deadline]);
-  return deadline === null ? null : deadline - (now + skewMs);
+  // Never more than the limit: the Date header drops the milliseconds.
+  return deadline === null ? null : Math.min(exam!.time_limit_s! * 1000, deadline - (now + skewMs));
 }
 
 function Doing({ exam, remaining, expired, submit }: {

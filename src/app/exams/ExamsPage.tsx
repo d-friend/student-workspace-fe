@@ -82,11 +82,12 @@ function ExamsContent() {
   useEffect(() => { void load(); }, [load]);
   // A row that is being read or graded changes on its own.
   const waiting = rows?.some((row) => row.status === "reading" || (row.submitted && row.grading));
+  const [asked, setAsked] = useState(0); // counted, so a failed ask is simply asked again
   useEffect(() => {
     if (!waiting) return;
-    const timer = setTimeout(() => void load(), POLL_MS);
+    const timer = setTimeout(() => void load().finally(() => setAsked((n) => n + 1)), POLL_MS);
     return () => clearTimeout(timer);
-  }, [waiting, rows, load]);
+  }, [waiting, asked, load]);
 
   const work = <main className={styles.listPage}>
     <div className={styles.content}>

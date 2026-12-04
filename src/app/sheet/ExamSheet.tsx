@@ -168,9 +168,15 @@ export function Result({ items, graded, review, note, onPick }: {
             ? <button type="button" className={styles.pick} aria-label={copy.examDisputeOpen(item.label, result.verdict === "correct" ? copy.sheetMarkCorrect : copy.sheetMarkWrong)} onClick={() => onPick(item, result.verdict)}>
               {mark}<IconChevronRight size={16} aria-hidden="true" />
             </button>
-            : mark}
+            : result.verdict === "ungraded"
+              // A dash alone does not say "not marked".
+              ? <span className={styles.verdict}><span className={styles.own} aria-hidden="true">{copy.examMarkUngraded}</span>{mark}</span>
+              : mark}
         </div>
-        <Question item={item} control={(i) => result.parts && <span className={styles.verdict}>{own(result.parts[i], i)}<Mark verdict={result.parts[i]} /></span>}
+        <Question item={item} control={(i) => result.parts
+          ? <span className={styles.verdict}>{own(result.parts[i], i)}<Mark verdict={result.parts[i]} /></span>
+          // Not marked as a whole: still show what was entered, row by row.
+          : result.verdict === "ungraded" && own("ungraded", i)}
           choice={(i, option) => <span className={styles.shown}><b>{letter(i).toUpperCase()}</b><span><MathInline text={option} /></span></span>} />
         {!result.parts && own(result.verdict)}
       </>;

@@ -15,7 +15,7 @@
 .legend { gap: 4px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-top: 8px; border-top: 1px solid var(--hairline); }
 /* A control or mark that wraps under a long line stays on the right. */
-.row > :last-child { margin-left: auto; }
+.row > :last-child:not(:first-child) { margin-left: auto; }
 .group { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .toggle { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 44px; min-height: 44px; max-width: 100%; padding: 8px 14px; border: 1px solid var(--control-border); border-radius: var(--radius-md); background: var(--panel); color: var(--text); font: 600 15px/1.4 var(--font-sans); cursor: pointer; }

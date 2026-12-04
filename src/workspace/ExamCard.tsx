@@ -23,7 +23,7 @@ export function ExamVerdict({ verdict, said }: { verdict: "wrong" | "unknown" | 
     <Icon size={16} stroke={2.5} role="img" aria-label={label} />
     {/* "chưa chấm" and "Không biết" need their words; a wrong answer is said by what was entered. */}
     {verdict !== "wrong" && <span aria-hidden="true">{label}</span>}
-    {said && <span className={styles.examSaid}>{said}</span>}
+    {said && <span className={styles.examSaid}>{verdict !== "wrong" && "· "}{said}</span>}
   </span>;
 }
 

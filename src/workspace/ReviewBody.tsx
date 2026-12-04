@@ -72,7 +72,7 @@ function PracticeCard({ card, title, tab, done, later, asked, exam, onExamChange
   const kind = item && copy.examKinds[item.kind];
   // A title that already names its section ("Câu 1 · Tự luận") does not need the kind.
   const heading = kind && !title.includes(" · ") ? `${title} · ${kind[0].toUpperCase()}${kind.slice(1)}` : title;
-  return <article className={styles.practice} data-state={done ? "done" : later ? "later" : undefined}>
+  return <article className={styles.practice} data-exam={!!from || undefined} data-state={done ? "done" : later ? "later" : undefined}>
     <header className={styles.practiceHead}>
       <h3 className={styles.practiceTitle}>{heading}</h3>
       {done && <span className={styles.badgeOk}><IconCheck size={16} stroke={2} aria-hidden="true" />{copy.reviewDoneBadge}</span>}

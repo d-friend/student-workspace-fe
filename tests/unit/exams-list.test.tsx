@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import ExamsPage from "@/app/exams/page";
 import * as api from "@/lib/api";
@@ -76,4 +76,16 @@ test("the daily limit is named", async () => {
   await screen.findByRole("button", { name: copy.examChoose });
   pick(new File(["%PDF"], "a.pdf", { type: "application/pdf" }));
   expect((await screen.findByRole("alert")).textContent).toBe(copy.examDailyLimit);
+});
+
+test("a failed refresh does not stop the list from asking again", async () => {
+  vi.useFakeTimers();
+  vi.mocked(api.listExams).mockResolvedValueOnce([row("a", { status: "reading" })]).mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValue([row("a")]);
+  render(<ExamsPage />);
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  expect(screen.getByText(copy.examStatusReady)).toBeTruthy();
+  vi.useRealTimers();
 });

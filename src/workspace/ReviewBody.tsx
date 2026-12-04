@@ -1,10 +1,12 @@
 import { IconArrowDown, IconArrowRight, IconArrowUp, IconCheck, IconNotes, IconRepeat } from "@tabler/icons-react";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePetAnchorRef } from "@/components/pet/PetAnchor";
-import { listProjects, listSessions } from "@/lib/api";
+import { listProjects, listSessions, type Exam } from "@/lib/api";
+import { saidText } from "@/lib/exam";
 import { reviewUrl, examWhen } from "@/lib/review";
 import { track } from "@/lib/track";
 import { renderBlock } from "./blocks";
+import { ExamVerdict, SolutionPanel, SolutionToggle, useReviewExam, useSolution } from "./ExamCard";
 import { Md, MdInline } from "./md";
 import { useCopy } from "./WorkspaceCopy";
 import type { Block, BlockCtx, Workspace } from "./types";
@@ -54,6 +56,45 @@ function CardBody({ card, alt }: { card: Practice; alt: string }) {
     {card.figure && <img className={styles.figure} src={card.figure} alt={alt} />}
     {at < paragraphs.length && <div className={styles.prose}><Md text={paragraphs.slice(at).join("\n\n")} /></div>}
   </>;
+}
+
+function PracticeCard({ card, title, tab, done, later, asked, exam, onExamChanged, onRequest, onActive, onLater }: {
+  card: Practice; title: string; tab?: Workspace; done: boolean; later: boolean; asked: boolean;
+  exam: Exam | null; onExamChanged: () => Promise<unknown>; onRequest: () => void; onActive: (id: string) => void; onLater: () => void;
+}) {
+  const copy = useCopy();
+  const from = card.exam;
+  const solution = useSolution(from?.id ?? "", from?.position ?? 0);
+  const panel = useId();
+  const item = from && exam?.items.find(x => x.position === from.position);
+  const result = from && exam?.results?.[String(from.position)];
+  const disputed = !!from && !!exam?.disputed?.includes(from.position);
+  const kind = item && copy.examKinds[item.kind];
+  // A title that already names its section ("Câu 1 · Tự luận") does not need the kind.
+  const heading = kind && !title.includes(" · ") ? `${title} · ${kind[0].toUpperCase()}${kind.slice(1)}` : title;
+  return <article className={styles.practice} data-state={done ? "done" : later ? "later" : undefined}>
+    <header className={styles.practiceHead}>
+      <h3 className={styles.practiceTitle}>{heading}</h3>
+      {done && <span className={styles.badgeOk}><IconCheck size={16} stroke={2} aria-hidden="true" />{copy.reviewDoneBadge}</span>}
+      {later && <span className={styles.badgeMuted}>{copy.reviewLaterBadge}</span>}
+      {item && result && <ExamVerdict verdict={result.verdict} said={saidText(item, exam!.answers?.[String(from!.position)], copy)} />}
+    </header>
+    <CardBody card={card} alt={copy.sheetFigureAlt(card.title)} />
+    {result?.verdict === "ungraded" && <p className={styles.unsure}>{disputed ? copy.examYouDisputed : copy.examUnsure}</p>}
+    <div className={styles.actions}>
+      {tab
+        ? <button type="button" className={done ? styles.secondary : styles.primary} onClick={() => onActive(tab.id)}>
+          {done ? copy.workspaceOpen : copy.reviewPracticeContinue}{!done && <IconArrowRight size={18} aria-hidden="true" />}
+        </button>
+        : <button type="button" className={styles.primary} disabled={asked} onClick={onRequest}>
+          {from ? copy.examRedo : copy.reviewPractice}<IconArrowRight size={18} aria-hidden="true" />
+        </button>}
+      {item && result && <SolutionToggle solution={solution} controls={panel} />}
+      {/* An exam's card offers its two ways on only. */}
+      {!from && !tab && !later && <button type="button" className={styles.text} onClick={onLater}>{copy.reviewLater}</button>}
+    </div>
+    {from && <SolutionPanel id={panel} solution={solution} examId={from.id} position={from.position} disputed={disputed} onDisputed={onExamChanged} />}
+  </article>;
 }
 
 export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onLeave }: {
@@ -116,6 +157,7 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
   const practiceSettled = practices.filter(p => practiceDone(p.id) || skipped(p.id)).length;
   const practiceDoneCount = practices.filter(p => practiceDone(p.id)).length;
   const cardsOnly = isCardsOnly(blocks);
+  const review = useReviewExam(practices.find(p => p.exam)?.exam!.id);
   const ended = (cardsOnly || (quizzes.length > 0 && finished.length === quizzes.length)) && practiceSettled === practices.length;
 
   const needsSubject = lessons.some(l => l.note?.source_block) || ended;
@@ -202,29 +244,10 @@ export function ReviewBody({ w, ctx, tabs, taskDone, hidden, busy, onActive, onL
 
     {practices.length > 0 && <section ref={el => { sections.current.practice = el; }} data-section="practice" className={styles.section} aria-labelledby={`${w.id}-practice-h`}>
       <h2 id={`${w.id}-practice-h`} className={styles.sectionTitle}>{cardsOnly ? lessons[0]?.heading.text ?? copy.reviewSegPractice : copy.reviewSegPractice}</h2>
-      {practices.map((p, i) => {
-        const tab = practiceTab(p.id);
-        const done = practiceDone(p.id);
-        const later = !done && skipped(p.id);
-        return <article key={p.id} className={styles.practice} data-state={done ? "done" : later ? "later" : undefined}>
-          <header className={styles.practiceHead}>
-            <h3 className={styles.practiceTitle}>{cardsOnly ? p.title : copy.reviewPracticeTitle(i + 1, p.title)}</h3>
-            {done && <span className={styles.badgeOk}><IconCheck size={16} stroke={2} aria-hidden="true" />{copy.reviewDoneBadge}</span>}
-            {later && <span className={styles.badgeMuted}>{copy.reviewLaterBadge}</span>}
-          </header>
-          <CardBody card={p} alt={copy.sheetFigureAlt(p.title)} />
-          <div className={styles.actions}>
-            {tab
-              ? <button type="button" className={done ? styles.secondary : styles.primary} onClick={() => onActive(tab.id)}>
-                {done ? copy.workspaceOpen : copy.reviewPracticeContinue}{!done && <IconArrowRight size={18} aria-hidden="true" />}
-              </button>
-              : <button type="button" className={styles.primary} disabled={requested.includes(p.id)} onClick={() => request(p.id)}>
-                {copy.reviewPractice}<IconArrowRight size={18} aria-hidden="true" />
-              </button>}
-            {!tab && !later && <button type="button" className={styles.text} onClick={() => ctx.saveBlock?.(p.id, { type: "practice", skipped: true })}>{copy.reviewLater}</button>}
-          </div>
-        </article>;
-      })}
+      {practices.map((p, i) => <PracticeCard key={p.id} card={p} title={cardsOnly ? p.title : copy.reviewPracticeTitle(i + 1, p.title)}
+        tab={practiceTab(p.id)} done={practiceDone(p.id)} later={!practiceDone(p.id) && skipped(p.id)} asked={requested.includes(p.id)}
+        exam={review.exam} onExamChanged={review.reload} onRequest={() => request(p.id)} onActive={onActive}
+        onLater={() => ctx.saveBlock?.(p.id, { type: "practice", skipped: true })} />)}
     </section>}
 
     {ended && <Fragment>

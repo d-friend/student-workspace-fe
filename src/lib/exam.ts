@@ -36,14 +36,14 @@ export function clock(ms: number): string {
 const letter = (index: number) => "abcdefghij"[index];
 
 /** What the student entered, for a review card. Null when there is nothing to show. */
-export function saidText(item: ExamItem, answer: SheetAnswer | undefined): string | null {
+export function saidText(item: ExamItem, answer: SheetAnswer | undefined, words: typeof copy = copy): string | null {
   const entries = (Array.isArray(answer) ? answer : []).map((value, i) => ({ value, i }))
     .filter(({ value }) => value !== null && value !== "unknown" && value !== "done");
-  if (item.kind === "choice") return typeof answer === "number" ? copy.examYouChose(letter(answer).toUpperCase()) : null;
-  if (item.kind === "short") return typeof answer === "string" && answer !== "unknown" ? copy.examYouWrote(answer) : null;
+  if (item.kind === "choice") return typeof answer === "number" ? words.examYouChose(letter(answer).toUpperCase()) : null;
+  if (item.kind === "short") return typeof answer === "string" && answer !== "unknown" ? words.examYouWrote(answer) : null;
   if (!entries.length) return null;
-  if (item.kind === "true_false") return copy.examYouChose(entries.map(({ value, i }) => `${letter(i)}) ${value ? copy.sheetTrue : copy.sheetFalse}`).join(", "));
-  if (item.kind === "match") return copy.examYouChose(entries.map(({ value, i }) => `${i + 1}-${letter(value as number)}`).join(", "));
+  if (item.kind === "true_false") return words.examYouChose(entries.map(({ value, i }) => `${letter(i)}) ${value ? words.sheetTrue : words.sheetFalse}`).join(", "));
+  if (item.kind === "match") return words.examYouChose(entries.map(({ value, i }) => `${i + 1}-${letter(value as number)}`).join(", "));
   const parts = item.question.parts ?? [];
-  return copy.examYouWrote(entries.map(({ value, i }) => parts.length > 1 ? `${parts[i]?.label}) ${value}` : String(value)).join("; "));
+  return words.examYouWrote(entries.map(({ value, i }) => parts.length > 1 ? `${parts[i]?.label}) ${value}` : String(value)).join("; "));
 }

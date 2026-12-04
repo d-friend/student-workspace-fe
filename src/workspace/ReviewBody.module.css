@@ -70,8 +70,27 @@
   .endHead { padding: 16px; font-size: 20px; }
   .endText, .endButtons { padding-inline: 16px; }
   .endButtons > button { flex: 1 1 100%; }
+  .practice[data-exam] .actions > button { flex: 1 1 auto; }
 }
+/* A card from an uploaded exam: what was entered, and the AI's solution under it. */
+.examVerdict { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-left: auto; font: 600 14px/1.4 var(--font-sans); color: var(--muted); overflow-wrap: anywhere; }
+.examVerdict > svg { flex: none; }
+.examVerdict[data-verdict="wrong"] { color: var(--error-text); }
+.examVerdict[data-verdict="unknown"] { color: var(--review-text); }
+.examSaid { min-width: 0; font-weight: 400; }
+.unsure { margin: 0; padding: 8px 12px; border: 1px dashed var(--control-border); border-radius: var(--radius-md); font: 400 14px/1.4 var(--font-sans); color: var(--muted); }
+.chevron { transition: transform 150ms; }
+[aria-expanded="true"] > .chevron { transform: rotate(180deg); }
+.solution { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--hairline); }
+.solution .prose { font-size: 16px; overflow-x: auto; overflow-y: hidden; }
+.solution > .secondary { align-self: flex-start; }
+.answer { margin: 0; font: 400 16px/1.5 var(--font-sans); overflow-wrap: anywhere; }
+.solutionFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.solutionNote { margin: 0; font: 400 14px/1.4 var(--font-sans); color: var(--muted); }
+.solutionFoot .text { padding: 0; }
+
 @media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
   .end, .lesson[data-flash] { animation: none; }
   .primary:active, .secondary:active { transform: none; }
 }

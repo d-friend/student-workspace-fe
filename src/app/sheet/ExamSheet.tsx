@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconQuestionMark, IconX } from "@tabler/icons-react";
+import { IconCheck, IconChevronRight, IconMinus, IconQuestionMark, IconX } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, createGuest, resumeSession, startSheetReview, submitSheet, type ExamItem, type SheetAnswer, type SheetGraded, type SheetVerdict, type SheetView } from "@/lib/api";
 import { copy } from "@/lib/copy";
@@ -42,7 +42,10 @@ function Toggle({ on, onClick, children, label, className }: { on: boolean; onCl
 }
 
 function Mark({ verdict }: { verdict: SheetVerdict }) {
-  const [Icon, label] = verdict === "correct" ? [IconCheck, copy.sheetMarkCorrect] : verdict === "wrong" ? [IconX, copy.sheetMarkWrong] : [IconQuestionMark, copy.sheetMarkUnknown];
+  const [Icon, label] = {
+    correct: [IconCheck, copy.sheetMarkCorrect], wrong: [IconX, copy.sheetMarkWrong],
+    unknown: [IconQuestionMark, copy.sheetMarkUnknown], ungraded: [IconMinus, copy.examMarkUngraded],
+  }[verdict] as [typeof IconCheck, string];
   return <span role="img" aria-label={label} className={styles.mark} data-verdict={verdict}><Icon size={16} stroke={2.5} aria-hidden="true" /></span>;
 }
 
@@ -67,13 +70,13 @@ function Question({ item, control, choice }: { item: ExamItem; control: (index: 
   </>;
 }
 
-function Answering({ item, answer, onChange }: { item: ExamItem; answer: SheetAnswer | undefined; onChange: (answer: SheetAnswer | undefined) => void }) {
+function Answering({ item, answer, onChange, essayHint }: { item: ExamItem; answer: SheetAnswer | undefined; onChange: (answer: SheetAnswer | undefined) => void; essayHint?: string }) {
   const rows = rowsOf(item, answer);
   const setRow = (index: number, value: Row[number]) => onChange(rows.map((old, i) => i === index ? value : old));
   const pick = (index: number, value: boolean | number | string) => setRow(index, rows[index] === value ? null : value);
   // The hint sits under every typed answer: on some only, it would say which questions have several values.
-  const typed = (value: string, onValue: (value: string) => void, label: string) => <span className={styles.typed}>
-    <input type="text" aria-label={label} maxLength={MAX_ANSWER} autoComplete="off" autoCapitalize="none" spellCheck={false} value={value} onChange={(event) => onValue(event.target.value)} />
+  const typed = (value: string, onValue: (value: string) => void, label: string, placeholder?: string) => <span className={styles.typed}>
+    <input type="text" aria-label={label} placeholder={placeholder} maxLength={MAX_ANSWER} autoComplete="off" autoCapitalize="none" spellCheck={false} value={value} onChange={(event) => onValue(event.target.value)} />
     <span className={styles.hint}>{copy.sheetMulti}</span>
   </span>;
   const control = (index: number) => {
@@ -90,7 +93,7 @@ function Answering({ item, answer, onChange }: { item: ExamItem; answer: SheetAn
       <Toggle on={rows[index] === UNKNOWN} onClick={() => pick(index, UNKNOWN)}>{copy.sheetCannot}</Toggle>
     </span>;
     const value = rows[index];
-    return typed(typeof value === "string" ? value : "", (next) => setRow(index, next), `${copy.sheetAnswer} ${part.label}`);
+    return typed(typeof value === "string" ? value : "", (next) => setRow(index, next), `${copy.sheetAnswer} ${part.label}`, essayHint);
   };
   return <>
     <Question item={item} control={control} choice={(i, option) => <Toggle className={styles.option} on={answer === i} onClick={() => onChange(answer === i ? undefined : i)}>
@@ -122,15 +125,21 @@ function said(item: ExamItem, answer: SheetAnswer | undefined, index?: number) {
   return typeof value === "string" && value !== UNKNOWN && value !== DONE ? copy.sheetYouWrote(value) : null;
 }
 
-function Result({ sheet, graded }: { sheet: SheetView; graded: SheetGraded }) {
+export function Result({ items, graded, review, note, onPick }: {
+  items: ExamItem[];
+  graded: SheetGraded;
+  review: () => Promise<{ sessionId: string }>;
+  note?: React.ReactNode; // under the score
+  onPick?: (item: ExamItem, verdict: SheetVerdict) => void; // a right or wrong mark can be tapped
+}) {
   const [opening, setOpening] = useState(false);
   const [failed, setFailed] = useState(false);
   const missed = Object.values(graded.results).filter((result) => result.verdict !== "correct").length;
-  const review = async () => {
+  const open = async () => {
     setOpening(true);
     setFailed(false);
     try {
-      const { sessionId } = await startSheetReview(sheet.id);
+      const { sessionId } = await review();
       await resumeSession(sessionId);
       // Resume selects the server's current session; home restores it.
       window.location.replace("/");
@@ -141,17 +150,33 @@ function Result({ sheet, graded }: { sheet: SheetView; graded: SheetGraded }) {
   };
   return <>
     <p className={styles.score}>{copy.sheetScore(graded.correct, graded.total)}</p>
-    <Questions items={sheet.exam!} render={(item, head) => {
+    {note}
+    <Questions items={items} render={(item, head) => {
       const result = graded.results[String(item.position)];
       if (!result) return head;
       const answer = graded.answers[String(item.position)];
       const own = (verdict: SheetVerdict, index?: number) => {
-        const text = verdict === "wrong" ? said(item, answer, index) : null;
+        const text = verdict === "wrong" || verdict === "ungraded" ? said(item, answer, index) : null;
         return text && <span className={styles.own}>{text}</span>;
       };
+      const mark = <Mark verdict={result.verdict} />;
+      const tappable = onPick && (result.verdict === "correct" || result.verdict === "wrong");
       return <>
-        <div className={styles.head}>{head}<Mark verdict={result.verdict} /></div>
-        <Question item={item} control={(i) => result.parts && <span className={styles.verdict}>{own(result.parts[i], i)}<Mark verdict={result.parts[i]} /></span>}
+        <div className={styles.head}>
+          {head}
+          {tappable
+            ? <button type="button" className={styles.pick} aria-label={copy.examDisputeOpen(item.label, result.verdict === "correct" ? copy.sheetMarkCorrect : copy.sheetMarkWrong)} onClick={() => onPick(item, result.verdict)}>
+              {mark}<IconChevronRight size={16} aria-hidden="true" />
+            </button>
+            : result.verdict === "ungraded"
+              // A dash alone does not say "not marked".
+              ? <span className={styles.verdict}><span className={styles.own} aria-hidden="true">{copy.examMarkUngraded}</span>{mark}</span>
+              : mark}
+        </div>
+        <Question item={item} control={(i) => result.parts
+          ? <span className={styles.verdict}>{own(result.parts[i], i)}<Mark verdict={result.parts[i]} /></span>
+          // Not marked as a whole: still show what was entered, row by row.
+          : result.verdict === "ungraded" && own("ungraded", i)}
           choice={(i, option) => <span className={styles.shown}><b>{letter(i).toUpperCase()}</b><span><MathInline text={option} /></span></span>} />
         {!result.parts && own(result.verdict)}
       </>;
@@ -161,13 +186,20 @@ function Result({ sheet, graded }: { sheet: SheetView; graded: SheetGraded }) {
       <span className={styles.count}>{copy.sheetScore(graded.correct, graded.total)}</span>
       {missed === 0
         ? <span className={styles.allRight}>{copy.sheetAllRight}</span>
-        : <button type="button" className={styles.primary} disabled={opening} onClick={() => void review()}>{copy.sheetReview(missed)}</button>}
+        : <button type="button" className={styles.primary} disabled={opening} onClick={() => void open()}>{copy.sheetReview(missed)}</button>}
     </div>
   </>;
 }
 
-function Form({ sheet, onGraded, onNameLost }: { sheet: SheetView; onGraded: (graded: SheetGraded) => void; onNameLost: () => void }) {
-  const items = sheet.exam!;
+// The answer entry page, for a teacher's sheet and for an uploaded exam. The draft is kept on this device until `submit` resolves.
+export function Form({ id, items, submit, topBar, expired = false, essayHint }: {
+  id: string;
+  items: ExamItem[];
+  submit: (answers: Record<string, SheetAnswer>) => Promise<void>; // throws: nothing was stored
+  topBar?: { before: React.ReactNode; warn: boolean }; // an exam: the bar sticks to the top, with the timer first
+  expired?: boolean; // time is up: submit now, and keep trying
+  essayHint?: string;
+}) {
   // null until the saved draft is read, so a reload never writes an empty one over it.
   const [draft, setDraft] = useState<Draft | null>(null);
   const key = useRef("");
@@ -182,17 +214,41 @@ function Form({ sheet, onGraded, onNameLost }: { sheet: SheetView; onGraded: (gr
       // The draft is one guest's: a shared classroom computer must not show it to the next one.
       const guest = await createGuest().then((g) => g.guestId, () => "");
       if (!active) return;
-      key.current = `df-sheet-draft:${sheet.id}:${guest}`;
+      key.current = `df-sheet-draft:${id}:${guest}`;
       let saved: Draft = {};
       try { saved = JSON.parse(localStorage.getItem(key.current) ?? "{}"); } catch { /* storage is optional */ }
       setDraft(saved);
     })();
     return () => { active = false; };
-  }, [sheet.id]);
+  }, [id]);
 
   useEffect(() => {
     if (unfilled !== null) confirm.current?.showModal();
   }, [unfilled]);
+
+  const send = async () => {
+    if (!draft) return;
+    setUnfilled(null);
+    setSending(true);
+    setFailed(false);
+    try {
+      await submit(Object.fromEntries(items.map((item) => [String(item.position), toSubmit(item, draft[item.position])])));
+      try { localStorage.removeItem(key.current); } catch { /* storage is optional */ }
+      window.scrollTo?.({ top: 0 });
+    } catch {
+      setSending(false);
+      setFailed(true);
+    }
+  };
+  const auto = useRef(send);
+  useEffect(() => { auto.current = send; });
+  const ready = draft !== null;
+  useEffect(() => {
+    if (!expired || !ready || sending) return;
+    // First try at once; after a failure, again every few seconds while the server still accepts it.
+    const timer = setTimeout(() => void auto.current(), failed ? 3000 : 0);
+    return () => clearTimeout(timer);
+  }, [expired, ready, sending, failed]);
 
   if (!draft) return <p role="status">{copy.sheetOpening}</p>;
 
@@ -203,31 +259,19 @@ function Form({ sheet, onGraded, onNameLost }: { sheet: SheetView; onGraded: (gr
     try { localStorage.setItem(key.current, JSON.stringify(next)); } catch { /* storage is optional */ }
   };
   const count = items.filter((item) => filled(item, draft[item.position])).length;
-  const send = async () => {
-    setUnfilled(null);
-    setSending(true);
-    setFailed(false);
-    try {
-      const graded = await submitSheet(sheet.id, Object.fromEntries(items.map((item) => [String(item.position), toSubmit(item, draft[item.position])])));
-      try { localStorage.removeItem(key.current); } catch { /* storage is optional */ }
-      onGraded(graded);
-      window.scrollTo?.({ top: 0 });
-    } catch (error) {
-      setSending(false);
-      if (error instanceof ApiError && error.code === "name_required") onNameLost();
-      else setFailed(true);
-    }
-  };
+  const bar = <div className={topBar ? styles.topBar : styles.bar} data-warn={topBar?.warn || undefined}>
+    {topBar?.before}
+    <span className={styles.count}>{copy.sheetFilled(count, items.length)}</span>
+    <button type="button" className={styles.primary} disabled={sending || expired} onClick={() => count < items.length ? setUnfilled(items.length - count) : void send()}>
+      {sending ? copy.sheetSubmitting : copy.sheetSubmit}
+    </button>
+  </div>;
   return <>
-    <Questions items={items} render={(item, head) => <>{head}<Answering item={item} answer={draft[item.position]} onChange={(answer) => change(item.position, answer)} /></>} />
-    {failed && <p role="alert" className={styles.error}>{copy.sheetSubmitFailed}</p>}
-    <div className={styles.bar}>
-      <span className={styles.count}>{copy.sheetFilled(count, items.length)}</span>
-      <button type="button" className={styles.primary} disabled={sending} onClick={() => count < items.length ? setUnfilled(items.length - count) : void send()}>
-        {sending ? copy.sheetSubmitting : copy.sheetSubmit}
-      </button>
-    </div>
-    {unfilled !== null && <dialog ref={confirm} className={styles.confirm} onClose={() => setUnfilled(null)} aria-labelledby="sheet-confirm">
+    {topBar && bar}
+    <Questions items={items} render={(item, head) => <>{head}<Answering item={item} answer={draft[item.position]} essayHint={essayHint} onChange={(answer) => change(item.position, answer)} /></>} />
+    {failed && !expired && <p role="alert" className={styles.error}>{copy.sheetSubmitFailed}</p>}
+    {!topBar && bar}
+    {unfilled !== null && !expired && <dialog ref={confirm} className={styles.confirm} onClose={() => setUnfilled(null)} aria-labelledby="sheet-confirm">
       <p id="sheet-confirm">{copy.sheetConfirm(unfilled)}</p>
       <div className={styles.confirmActions}>
         <button type="button" className={styles.secondary} onClick={() => void send()}>{copy.sheetSubmitNow}</button>
@@ -239,8 +283,18 @@ function Form({ sheet, onGraded, onNameLost }: { sheet: SheetView; onGraded: (gr
 
 export function ExamSheet({ sheet, onNameLost }: { sheet: SheetView; onNameLost: () => void }) {
   const [graded, setGraded] = useState(sheet.graded);
+  const submit = async (answers: Record<string, SheetAnswer>) => {
+    try {
+      setGraded(await submitSheet(sheet.id, answers));
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "name_required") onNameLost();
+      throw error;
+    }
+  };
   return <main className={styles.page}>
     <h1 className={styles.title}>{sheet.title}</h1>
-    {graded ? <Result sheet={sheet} graded={graded} /> : <Form sheet={sheet} onGraded={setGraded} onNameLost={onNameLost} />}
+    {graded
+      ? <Result items={sheet.exam!} graded={graded} review={() => startSheetReview(sheet.id)} />
+      : <Form id={sheet.id} items={sheet.exam!} submit={submit} />}
   </main>;
 }

@@ -225,3 +225,9 @@ test("each home card tap sends home_card_tapped with its card and nothing else",
   expect(sent.mock.calls).toEqual([["home_card_tapped", { card: "starter" }]]);
   sent.mockRestore();
 });
+
+test("the test-prep tile also leads to practising from a PDF exam", () => {
+  render(setup({ onReview: vi.fn() }).ui);
+  const tile = screen.getByRole("region", { name: copy.reviewHomeLabel });
+  expect(within(tile).getByRole("link", { name: copy.examHomeLink }).getAttribute("href")).toBe("/exams");
+});

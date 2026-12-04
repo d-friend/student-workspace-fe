@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { IconArrowRight, IconArrowsShuffle, IconCalendarEvent, IconCheck, IconPhotoPlus } from "@tabler/icons-react";
+import { IconArrowRight, IconArrowsShuffle, IconCalendarEvent, IconCheck, IconFileTypePdf, IconPhotoPlus } from "@tabler/icons-react";
 import { Spin, Bone } from "@/components/Skeleton";
 import { copy } from "@/lib/copy";
 import { PackUpload } from "@/components/pack/PackUpload";
@@ -53,11 +53,17 @@ export function EmptyThread({ onStarter, onSurprise, progress, onPackUploaded, r
         }} />}
         {onReview && <section className={styles.tile} aria-label={copy.reviewHomeLabel}>
           <div className={styles.head}><h2>{copy.reviewHomeLabel}</h2></div>
-          <button type="button" className={styles.main} onClick={() => { tap("review"); onReview(); }}>
+          <button type="button" className={`${styles.main} ${styles.pair}`} onClick={() => { tap("review"); onReview(); }}>
             <IconCalendarEvent size={24} aria-hidden="true" className={styles.lead} />
             <span className={styles.text}><span className={styles.name}>{copy.reviewHomeMain}</span></span>
             <IconArrowRight size={20} aria-hidden="true" className={styles.arrow} />
           </button>
+          {/* One door for test prep: the second way in is the student's own paper. */}
+          <Link className={styles.also} href="/exams">
+            <IconFileTypePdf size={24} aria-hidden="true" className={styles.lead} />
+            <span className={styles.text}><span className={styles.name}>{copy.examHomeLink}</span></span>
+            <IconArrowRight size={20} aria-hidden="true" className={styles.arrow} />
+          </Link>
         </section>}
       </div>
       <p className={styles.foot}>{copy.entryFoot}</p>

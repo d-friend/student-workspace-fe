@@ -110,6 +110,8 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   const share = {
     sessionId, workspaceCount, sessionUnready, workspaceId: w.id, title: w.doc.title,
     disabled: w.doc.blocks.some((block) => block.type === "custom" && block.html == null),
+    // A review of the student's uploaded paper, and every tab opened from it, would copy that paper.
+    blocked: tabs.some((tab) => tab.doc.blocks.some((block) => block.type === "practice" && !!block.exam)),
   };
   // Accepting the last scaffold item completes the block (the check's contract), also when the master's
   // mark_line accepted it without complete_task; otherwise Steps falls through to an empty free line.
@@ -277,7 +279,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
           <h1 className={styles.title}><MdInline text={w.doc.title} /></h1>
           <div className={styles.headerActions}>
             {canReset && <button ref={resetButton} type="button" className={styles.headerButton} data-busy={resetDisabled || undefined} disabled={resetDisabled || pristine} aria-expanded={confirmReset} onClick={() => setConfirmReset(true)}><IconRefresh size={18} stroke={1.8} aria-hidden="true" /><span className={styles.resetLabel}>{copy.workspaceReset}</span></button>}
-            <ShareButton {...share} />
+            {!share.blocked && <ShareButton {...share} />}
           </div>
         </>}
         {confirmReset && <div className={styles.resetConfirm} role="group" aria-label={copy.workspaceResetConfirm} onKeyDown={(event) => {

@@ -7,8 +7,9 @@ import { shareWorkspace } from "@/lib/share";
 import { track } from "@/lib/track";
 import styles from "./ShareButton.module.css";
 
-export function ShareButton({ workspaceId, sessionId, workspaceCount, sessionUnready, title, disabled = false, overflow }: {
+export function ShareButton({ workspaceId, sessionId, workspaceCount, sessionUnready, title, disabled = false, blocked = false, overflow }: {
   workspaceId: string; sessionId?: string | null; workspaceCount: number; sessionUnready: boolean; title: string; disabled?: boolean;
+  blocked?: boolean; // this session is never shared; the overflow menu keeps its other actions
   overflow?: {
     triggerRef: RefObject<HTMLButtonElement | null>;
     reset?: { label: string; disabled: boolean; onClick: () => void };
@@ -68,6 +69,8 @@ export function ShareButton({ workspaceId, sessionId, workspaceCount, sessionUnr
     }
   };
 
+  if (blocked && !reset) return null;
+
   return (
     <div className={styles.wrap} ref={wrap} data-overflow={!!overflow || undefined} onBlur={(event) => {
       // A null relatedTarget (Safari clicks on buttons, window blur) must not close: pointerdown handles outside clicks.
@@ -101,10 +104,10 @@ export function ShareButton({ workspaceId, sessionId, workspaceCount, sessionUnr
       {open && <div id={menuId} ref={menu} role="menu" aria-label={open === "actions" ? labels.workspaceActions : labels.workspaceShare} className={styles.menu}>
         {open === "actions" ? <>
           {reset && <button type="button" role="menuitem" tabIndex={-1} disabled={reset.disabled} onClick={() => { close(); reset.onClick(); }}>{reset.label}</button>}
-          <button type="button" role="menuitem" tabIndex={-1} disabled={!hasScopes && disabled} title={!hasScopes && disabled ? labels.workspaceShareUnready : undefined} onClick={() => {
+          {!blocked && <button type="button" role="menuitem" tabIndex={-1} disabled={!hasScopes && disabled} title={!hasScopes && disabled ? labels.workspaceShareUnready : undefined} onClick={() => {
             if (hasScopes) setOpen("share");
             else void share("workspace");
-          }}>{labels.workspaceShare}</button>
+          }}>{labels.workspaceShare}</button>}
         </> : <>
           <button type="button" role="menuitem" tabIndex={overflow ? -1 : undefined} disabled={disabled} title={disabled ? labels.workspaceShareUnready : undefined} onClick={() => void share("workspace")}>{labels.workspaceShareOne}</button>
           <span role="presentation" title={sessionUnready ? labels.workspaceShareUnready : undefined}><button type="button" role="menuitem" tabIndex={overflow ? -1 : undefined} disabled={sessionUnready} onClick={() => void share("session")}>{labels.workspaceShareSession(workspaceCount)}</button></span>

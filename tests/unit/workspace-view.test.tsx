@@ -256,3 +256,13 @@ test("no notice without a broken tab", () => {
   render(view({ learn: ws(fixtures["learn-derivative.json"]) }, "learn"));
   expect(screen.queryByText(copy.pageBroken)).toBeNull();
 });
+
+test("a review of an uploaded exam is never shared, from any of its tabs", () => {
+  const card = { type: "practice" as const, id: "c", title: "Câu 1", md: "?", exam: { id: "e", position: 1 } };
+  const tabs = [
+    { id: "r", phase: "review" as const, doc: { ...fixtures["solve-tangent.json"], phase: "review" as const, blocks: [card] } },
+    { id: "s", phase: "solve" as const, doc: fixtures["solve-tangent.json"] },
+  ];
+  render(<WorkspaceView tabs={tabs} activeId="s" onActive={vi.fn()} makeCtx={() => mk()} />);
+  expect(screen.queryByRole("button", { name: "Chia sẻ" })).toBeNull();
+});

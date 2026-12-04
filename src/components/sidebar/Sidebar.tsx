@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import logoMark from "../../../assets/logo-mark.png";
-import { IconChartLine, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconMenu2, IconPlus, IconX } from "@tabler/icons-react";
+import { IconChartLine, IconClipboardCheck, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconMenu2, IconPlus, IconX } from "@tabler/icons-react";
 import { useDesktop } from "@/hooks/useDesktop";
 import { useProjects } from "@/hooks/useProjects";
 import { useReviewCounts } from "@/hooks/useReviewCounts";
@@ -31,7 +31,7 @@ function HistorySkeleton() {
 // Once for this page load, even if the sidebar remounts.
 let historyLoaded = false;
 
-export function Sidebar({ side, onNewProblem, refreshKey, onOpenSession, progress, busy = false, menuTarget, activeProjectId, awayFromHome = false, preload, reviewTick = 0 }: {
+export function Sidebar({ side, onNewProblem, refreshKey, onOpenSession, progress, busy = false, menuTarget, activeProjectId, awayFromHome = false, preload, reviewTick = 0, examsActive = false }: {
   side: ReturnType<typeof useSidebar>;
   onNewProblem: () => void;
   refreshKey: string;
@@ -43,6 +43,7 @@ export function Sidebar({ side, onNewProblem, refreshKey, onOpenSession, progres
   awayFromHome?: boolean; // not on home: even the current session needs a navigation back to its workspace (progress.active implies it)
   preload?: { projects: ProjectSummary[]; sessions: SessionSummary[]; due?: Record<string, number> }; // fixture pages: show this and make no requests
   reviewTick?: number; // the page bumps it after a review answer, so the badges count what is still due
+  examsActive?: boolean; // on /exams
 }) {
   const desktop = useDesktop();
   const visible = desktop ? side.mode === "open" : side.drawerOpen;
@@ -213,6 +214,10 @@ export function Sidebar({ side, onNewProblem, refreshKey, onOpenSession, progres
         {progress && <Link href="/progress" className={styles.progress} aria-label={copy.progressNav} aria-current={progress.active ? "page" : undefined} onClick={() => { if (!desktop) closeDrawer(); }}>
           <IconChartLine size={18} aria-hidden="true" />{!rail && copy.progressNav}
         </Link>}
+        {/* Always there, unlike Tiến bộ: a first visit can start from an exam file. */}
+        <Link href="/exams" className={styles.progress} aria-label={copy.examTitle} aria-current={examsActive ? "page" : undefined} onClick={() => { if (!desktop) closeDrawer(); }}>
+          <IconClipboardCheck size={18} aria-hidden="true" />{!rail && copy.examTitle}
+        </Link>
         {visible && <div className={styles.list} aria-busy={loading}>
           <ProjectList projects={projects} activeId={activeProjectId} onOpen={project => {
             track("project_opened", { project_id: project.id, via: "sidebar" });

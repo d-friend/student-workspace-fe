@@ -27,7 +27,7 @@ export function ExamRowLink({ row, via }: { row: ExamRow; via: "list" | "project
   const { tone, text } = status(row);
   // A subject is only missing once the exam is read; while reading or after a failure there is nothing to file yet.
   const chip = row.subject ? row.subject.name : row.status === "ready" ? copy.examNoSubject : null;
-  return <Link className={styles.row} href={`/exams/${row.id}`} onClick={() => track("exam_opened", { via })}>
+  return <Link className={styles.row} href={`/exams/${row.id}`} onClick={() => track("exam_opened", { sheet_id: row.id, via })}>
     <span className={styles.rowText}>
       <span className={styles.rowTitle}>{row.title}</span>
       <span className={styles.rowSub}>

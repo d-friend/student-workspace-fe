@@ -16,7 +16,7 @@ export type TrackEvents = {
   node_source_viewed: { node_id: string; pack_id: string };
   learn_more_tapped: { node_id: string; pack_id: string };
   pack_retry_clicked: { pack_id: string; stage: "extract" | "subject" | "concepts" | "merge" };
-  exam_opened: { via: "list" | "project" };
+  exam_opened: { sheet_id: string; via: "list" | "project" };
   project_opened: { project_id: string; via: "sidebar" | "pack_sheet" };
   project_tab_viewed: { project_id: string; tab: "map" | "sessions" | "sources" };
   review_finished: { workspace_id: string; correct: number; total: number; kept_cards: number; practices_done: number };

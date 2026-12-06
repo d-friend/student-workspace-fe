@@ -50,7 +50,7 @@ test("each row says where its exam stands", async () => {
   expect(within(rows[5]).getByRole("button", { name: copy.sheetRetry })).toBeTruthy();
   expect(within(rows[0]).getByRole("link").getAttribute("href")).toBe("/exams/a");
   fireEvent.click(within(rows[0]).getByRole("link"));
-  expect(track).toHaveBeenCalledWith("exam_opened", { via: "list" });
+  expect(track).toHaveBeenCalledWith("exam_opened", { sheet_id: "a", via: "list" });
 });
 
 test("a row names its subject; a read exam with none says so, one still being read says nothing", async () => {

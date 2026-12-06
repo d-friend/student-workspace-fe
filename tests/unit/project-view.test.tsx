@@ -300,3 +300,15 @@ test("on a phone, tapping an outline row opens the node panel under that row", (
   fireEvent.click(within(notes).getByRole("button", { name: copy.treeClear }));
   expect(screen.queryByRole("region", { name: copy.packFromNotes })).toBeNull();
 });
+
+test("the Đề section lists the subject's exams as links to them, and is absent without any", () => {
+  const row = (id: string, title: string) => ({ id, title, status: "ready" as const, created_at: "2026-12-06T08:00:00Z", started_at: null, time_limit_s: null, submitted: false, grading: false, correct: null, total: null, can_retry: false, subject: { node_id: MATH, name: "Toán" } });
+  const { rerender } = overview({ project: { ...mathProject, exams: [row("e1", "Đề cuối kì 1"), row("e2", "Đề 15 phút")] } });
+  const list = screen.getByRole("list", { name: copy.projectExams });
+  const links = within(list).getAllByRole("link");
+  expect(links.map(l => l.getAttribute("href"))).toEqual(["/exams/e1", "/exams/e2"]);
+  expect(links[0].textContent).toContain("Đề cuối kì 1");
+  expect(within(list).queryByText("Toán")).toBeNull(); // the page is the subject: no chip
+  rerender(<ProjectView {...props({ screen: "overview", project: { ...mathProject, exams: [] } })} />);
+  expect(screen.queryByRole("heading", { name: copy.projectExams })).toBeNull();
+});

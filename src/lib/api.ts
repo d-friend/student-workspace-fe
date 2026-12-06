@@ -229,9 +229,13 @@ export type ExamStatus = "reading" | "ready" | "failed";
 export type ExamRow = {
   id: string; title: string; status: ExamStatus; created_at: string; started_at: string | null; time_limit_s: number | null;
   submitted: boolean; grading: boolean; correct: number | null; total: number | null; can_retry: boolean;
+  // Optional: the frontend is live a few minutes before the backend that sends them. null = not filed under a subject.
+  subject?: ExamSubject | null; subject_guesses?: string[];
 };
+export type ExamSubject = { node_id: string; name: string };
 export type Exam = {
   id: string; title: string; status: ExamStatus; items: ExamItem[]; has_doc_key: boolean;
+  subject?: ExamSubject | null; subject_guesses?: string[];
   started_at: string | null; time_limit_s: number | null; key_progress: { settled: number; total: number };
   submitted: boolean; grading: boolean; can_retry: boolean; dropped: number; pages: { done: number; total: number } | null;
   results?: SheetGraded["results"] | null; correct?: number | null; total?: number | null; answers?: SheetGraded["answers"] | null;
@@ -290,6 +294,11 @@ export async function getExamSolution(id: string, position: number): Promise<{ s
 export async function startExamReview(id: string): Promise<{ sessionId: string }> {
   const body = await (await ok(await post(`${examPath(id)}/review`, {}))).json();
   return { sessionId: body.session_id };
+}
+
+// Files the exam under this subject (a name: the backend matches or creates the node). The student's word, so it replaces an automatic one.
+export async function setExamSubject(id: string, subject: string): Promise<void> {
+  await ok(await withGuest(() => fetch(examPath(id), { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ subject }) })));
 }
 
 export async function nameSheet(id: string, name: string): Promise<void> {
@@ -655,6 +664,7 @@ export type ProjectSummary = {
   sessions: number;
   packs: number;
   map_nodes: number;
+  exams?: number; // the same: absent until the backend ships it
   last_active_at: string;
 };
 // One node of a project's free-depth map. mastery is the node's own global link, else its nearest linked ancestor's; mastery_node_id says which.
@@ -670,7 +680,7 @@ export type MapItem = {
   mastery: Mastery | null;
   mastery_node_id: string | null;
 };
-export type Project = { id: string; name: string; subject_node_id: string; map: MapItem[]; packs: PackSummary[] };
+export type Project = { id: string; name: string; subject_node_id: string; map: MapItem[]; packs: PackSummary[]; exams?: ExamRow[] };
 // The Nguồn reader: the project's blocks in order, one entry per photo.
 export type ReaderPage = { pack_id: string; file_id: string; ordinal: number; created_at: string; blocks: PackBlock[] };
 export type MapNodeView = { node: MapItem; project_id: string; blocks: PackBlock[]; pack_ids: string[] };

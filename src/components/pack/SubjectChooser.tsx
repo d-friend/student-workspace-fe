@@ -3,7 +3,7 @@ import { copy } from "@/lib/copy";
 import styles from "./Pack.module.css";
 
 // One tap on a guess, or "Môn khác" and a typed name. The caller starts the pipeline again with the answer.
-export function SubjectChooser({ options, busy, onChoose }: { options: string[]; busy: boolean; onChoose: (subject: string) => void }) {
+export function SubjectChooser({ options, busy, onChoose, ask = copy.packAskSubject }: { options: string[]; busy: boolean; onChoose: (subject: string) => void; ask?: string }) {
   const [other, setOther] = useState(false);
   const [name, setName] = useState("");
   const submit = (e: FormEvent) => {
@@ -11,7 +11,7 @@ export function SubjectChooser({ options, busy, onChoose }: { options: string[];
     if (name.trim()) onChoose(name.trim());
   };
   return <div className={styles.chooser}>
-    <p className={styles.ask}>{copy.packAskSubject}</p>
+    <p className={styles.ask}>{ask}</p>
     <div className={styles.chips}>
       {options.slice(0, 3).map(option => <button key={option} type="button" className={styles.chip} disabled={busy} onClick={() => onChoose(option)}>{option}</button>)}
       <button type="button" className={styles.chip} data-other aria-expanded={other} disabled={busy} onClick={() => setOther(v => !v)}>{copy.packSubjectOther}</button>

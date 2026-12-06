@@ -1,4 +1,5 @@
 import { type ChangeEvent, useRef, useState } from "react";
+import { ExamRowLink } from "@/components/exam/ExamRowLink";
 import { PackUpload } from "@/components/pack/PackUpload";
 import { Composer } from "@/components/rail/Composer";
 import type { ProjectSessions } from "@/hooks/useProjectSessions";
@@ -6,6 +7,7 @@ import type { Pack, Project } from "@/lib/api";
 import { copy } from "@/lib/copy";
 import { JPEG_PREFIX, MAX_PHOTOS, readPhoto } from "@/lib/photo";
 import { ProjectSessionList } from "./ProjectSessionList";
+import examStyles from "@/app/exams/Exam.module.css";
 import styles from "./Project.module.css";
 
 export type OverviewProps = {
@@ -34,6 +36,7 @@ export function ProjectOverview({ project, sessions, onOpenSession, openFailed, 
   const camera = useRef<HTMLInputElement>(null);
   const notePhotos = project.packs.reduce((sum, pack) => sum + (pack.photos ?? 0), 0);
   const nodes = project.map.length;
+  const exams = project.exams ?? [];
 
   // The same rules as home: up to MAX_PHOTOS, each downscaled to a JPEG; one that cannot be read is skipped with a note.
   const addPhotos = async (picked: File[]) => {
@@ -100,6 +103,12 @@ export function ProjectOverview({ project, sessions, onOpenSession, openFailed, 
     </div>
 
     <section className={styles.areaRecent}>
+      {exams.length > 0 && <div className={styles.exams}>
+        <h2 id="project-exams" className={styles.label}>{copy.projectExams}</h2>
+        <ul className={examStyles.list} aria-labelledby="project-exams">
+          {exams.map(row => <li key={row.id} className={examStyles.item}><ExamRowLink row={row} /></li>)}
+        </ul>
+      </div>}
       <h2 className={styles.label}>{copy.projectRecent}</h2>
       <ProjectSessionList sessions={sessions} onOpen={onOpenSession} openFailed={openFailed} />
     </section>

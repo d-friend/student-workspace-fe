@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ useParams: () => params, useRouter: () => ({
 vi.mock("@/lib/api", async (original) => ({
   ...await original<typeof import("@/lib/api")>(),
   createGuest: vi.fn(), getMe: vi.fn(), getExam: vi.fn(), startExam: vi.fn(), submitExam: vi.fn(),
-  disputeExamItem: vi.fn(), retryExam: vi.fn(), createExam: vi.fn(),
+  disputeExamItem: vi.fn(), retryExam: vi.fn(), createExam: vi.fn(), setExamSubject: vi.fn(),
 }));
 
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
@@ -152,4 +152,51 @@ test("a question not marked as a whole still shows what was entered", async () =
   }));
   render(<ExamPage />);
   expect(await screen.findByText(copy.sheetYouWrote("4"))).toBeTruthy();
+});
+
+test("an unfiled exam asks for its subject with the guesses as chips; the answer is sent and the page reloads", async () => {
+  serve(exam({ subject: null, subject_guesses: ["Vật lí", "Toán"] }), exam({ subject: { node_id: "n1", name: "Vật lí" }, subject_guesses: [] }));
+  vi.mocked(api.setExamSubject).mockResolvedValue();
+  render(<ExamPage />);
+  await screen.findByText(copy.examAskSubject);
+  expect(screen.getByRole("button", { name: copy.examStart })).toBeTruthy(); // never blocks the exam
+  fireEvent.click(screen.getByRole("button", { name: "Vật lí" }));
+  await waitFor(() => expect(api.setExamSubject).toHaveBeenCalledWith(params.id, "Vật lí"));
+  expect(await screen.findByText(copy.examSubjectLine("Vật lí"))).toBeTruthy();
+  expect(screen.queryByText(copy.examAskSubject)).toBeNull();
+});
+
+test("a free-typed subject is sent as typed; a failed save says so and keeps the question", async () => {
+  serve(exam({ subject: null, subject_guesses: [] }));
+  vi.mocked(api.setExamSubject).mockRejectedValue(new Error("x"));
+  render(<ExamPage />);
+  fireEvent.click(await screen.findByRole("button", { name: copy.packSubjectOther }));
+  fireEvent.change(screen.getByRole("textbox", { name: copy.packSubjectName }), { target: { value: " Công nghệ " } });
+  fireEvent.click(screen.getByRole("button", { name: copy.packSubjectConfirm }));
+  await waitFor(() => expect(api.setExamSubject).toHaveBeenCalledWith(params.id, "Công nghệ"));
+  expect((await screen.findByRole("alert")).textContent).toBe(copy.examSubjectFailed);
+  expect(screen.getByText(copy.examAskSubject)).toBeTruthy();
+});
+
+test("a filed exam shows its subject and Đổi môn opens the same chips without the current one", async () => {
+  serve(exam({ subject: { node_id: "n1", name: "Toán" }, subject_guesses: ["Toán", "Vật lí"] }));
+  render(<ExamPage />);
+  expect(await screen.findByText(copy.examSubjectLine("Toán"))).toBeTruthy();
+  expect(screen.queryByText(copy.examAskSubject)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: copy.packChangeSubject }));
+  expect(screen.getByText(copy.examAskSubject)).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Vật lí" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Toán" })).toBeNull();
+});
+
+test("no subject line while the exam is being read or while it is running", async () => {
+  serve(exam({ status: "reading", subject: null }));
+  const { unmount } = render(<ExamPage />);
+  await screen.findByRole("heading", { name: "Bài tập cuối chương 2" });
+  expect(screen.queryByText(copy.examAskSubject)).toBeNull();
+  unmount();
+  serve(running(300_000));
+  render(<ExamPage />);
+  await screen.findByRole("timer");
+  expect(screen.queryByText(copy.examAskSubject)).toBeNull();
 });

@@ -50,6 +50,21 @@ test("each row says where its exam stands", async () => {
   expect(within(rows[0]).getByRole("link").getAttribute("href")).toBe("/exams/a");
 });
 
+test("a row names its subject; a read exam with none says so, one still being read says nothing", async () => {
+  vi.mocked(api.listExams).mockResolvedValue([
+    row("a", { subject: { node_id: "n1", name: "Toán" }, subject_guesses: [] }),
+    row("b", { subject: null, subject_guesses: ["Vật lí"] }),
+    row("c", { status: "reading", subject: null }),
+    row("d"), // an older backend sends neither field
+  ]);
+  render(<ExamsPage />);
+  const rows = within(await screen.findByRole("list", { name: copy.examYours })).getAllByRole("listitem");
+  expect(within(rows[0]).getByText("Toán")).toBeTruthy();
+  expect(within(rows[1]).getByText(copy.examNoSubject)).toBeTruthy();
+  expect(within(rows[2]).queryByText(copy.examNoSubject)).toBeNull();
+  expect(within(rows[3]).getByText(copy.examNoSubject)).toBeTruthy();
+});
+
 const pick = (file: File) => fireEvent.change(document.querySelector<HTMLInputElement>('input[type="file"]')!, { target: { files: [file] } });
 
 test("a wrong file is refused under the button without an upload", async () => {

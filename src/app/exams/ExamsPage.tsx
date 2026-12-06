@@ -1,8 +1,7 @@
 "use client";
 
-import { IconChevronRight } from "@tabler/icons-react";
-import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { ExamRowLink } from "@/components/exam/ExamRowLink";
 import { ExamUpload } from "@/components/exam/ExamUpload";
 import { ProfileGate } from "@/components/ProfileGate";
 import { Shell } from "@/components/Shell";
@@ -14,33 +13,15 @@ import { useLeaveSession } from "@/hooks/useLeaveSession";
 import { ApiError, listExams, resumeSession, retryExam, type ExamRow } from "@/lib/api";
 import { copy } from "@/lib/copy";
 import { POLL_MS } from "@/lib/exam";
-import { progressDateLabel } from "@/lib/progress";
 import styles from "./Exam.module.css";
 
 export function ExamsPage() {
   return <ProfileGate><ExamsContent /></ProfileGate>;
 }
 
-const when = (iso: string) => {
-  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000);
-  return minutes >= 0 && minutes < 60 ? copy.examMinutesAgo(minutes) : progressDateLabel(iso);
-};
-
-function status(row: ExamRow): { tone: string; text: string } {
-  if (row.status === "failed") return { tone: "failed", text: copy.examStatusFailed };
-  if (row.status === "reading") return { tone: "busy", text: copy.examStatusReading };
-  if (row.submitted) {
-    return row.grading || row.correct === null || row.total === null
-      ? { tone: "busy", text: copy.examStatusGrading }
-      : { tone: "score", text: copy.examScoreShort(row.correct, row.total) };
-  }
-  return row.started_at ? { tone: "doing", text: copy.examStatusDoing } : { tone: "ready", text: copy.examStatusReady };
-}
-
 function Row({ row, onChanged }: { row: ExamRow; onChanged: () => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const [gone, setGone] = useState(false);
-  const { tone, text } = status(row);
   const retry = async () => {
     setBusy(true);
     try {
@@ -52,14 +33,7 @@ function Row({ row, onChanged }: { row: ExamRow; onChanged: () => Promise<void> 
     setBusy(false);
   };
   return <li className={styles.item}>
-    <Link className={styles.row} href={`/exams/${row.id}`}>
-      <span className={styles.rowText}>
-        <span className={styles.rowTitle}>{row.title}</span>
-        <time className={styles.rowWhen} dateTime={row.created_at}>{when(row.created_at)}</time>
-      </span>
-      <span className={styles.status} data-tone={tone}>{text}</span>
-      <IconChevronRight size={18} className={styles.chevron} aria-hidden="true" />
-    </Link>
+    <ExamRowLink row={row} showSubject />
     {row.status === "failed" && <div className={styles.rowAction}>
       {row.can_retry && !gone
         ? <button type="button" className={styles.secondary} disabled={busy} onClick={() => void retry()}><InPlace busy={busy}>{copy.sheetRetry}</InPlace></button>

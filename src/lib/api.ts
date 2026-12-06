@@ -146,6 +146,13 @@ export async function openSharedSession(sessionId: string): Promise<{ sessionId:
   return { sessionId: body.session_id };
 }
 
+// A friend's shared exam: the visitor gets their own copy (200 or 201), or 404 gone / 409 not read yet.
+export async function openSharedExam(sheetId: string): Promise<{ examId: string }> {
+  const res = await post(`/api/shared/exam/${encodeURIComponent(sheetId)}`, {});
+  if (!res.ok) throw await toApiError(res);
+  return { examId: (await res.json()).exam_id };
+}
+
 export type SheetItem = {
   position: number;
   label: string;

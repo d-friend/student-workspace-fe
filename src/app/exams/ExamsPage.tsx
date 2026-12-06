@@ -33,7 +33,7 @@ function Row({ row, onChanged }: { row: ExamRow; onChanged: () => Promise<void> 
     setBusy(false);
   };
   return <li className={styles.item}>
-    <ExamRowLink row={row} showSubject />
+    <ExamRowLink row={row} via="list" />
     {row.status === "failed" && <div className={styles.rowAction}>
       {row.can_retry && !gone
         ? <button type="button" className={styles.secondary} disabled={busy} onClick={() => void retry()}><InPlace busy={busy}>{copy.sheetRetry}</InPlace></button>

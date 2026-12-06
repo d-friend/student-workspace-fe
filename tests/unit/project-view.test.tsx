@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ProjectView, type ProjectViewProps } from "@/components/project/ProjectView";
 import { copy, setLocale } from "@/lib/copy";
 import { readPhoto } from "@/lib/photo";
+import { track } from "@/lib/track";
 import { mathProject, mathReader, sessionsFixture, MATH } from "../../src/app/dev/fixtures/projects/projectsFixture";
 
 vi.mock("@/lib/track", () => ({ track: vi.fn() }));
@@ -308,6 +309,8 @@ test("the Đề section lists the subject's exams as links to them, and is absen
   const links = within(list).getAllByRole("link");
   expect(links.map(l => l.getAttribute("href"))).toEqual(["/exams/e1", "/exams/e2"]);
   expect(links[0].textContent).toContain("Đề cuối kì 1");
+  fireEvent.click(links[1]);
+  expect(track).toHaveBeenCalledWith("exam_opened", { via: "project" });
   expect(within(list).queryByText("Toán")).toBeNull(); // the page is the subject: no chip
   rerender(<ProjectView {...props({ screen: "overview", project: { ...mathProject, exams: [] } })} />);
   expect(screen.queryByRole("heading", { name: copy.projectExams })).toBeNull();

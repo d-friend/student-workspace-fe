@@ -106,7 +106,7 @@ export function ProjectOverview({ project, sessions, onOpenSession, openFailed, 
       {exams.length > 0 && <div className={styles.exams}>
         <h2 id="project-exams" className={styles.label}>{copy.projectExams}</h2>
         <ul className={examStyles.list} aria-labelledby="project-exams">
-          {exams.map(row => <li key={row.id} className={examStyles.item}><ExamRowLink row={row} /></li>)}
+          {exams.map(row => <li key={row.id} className={examStyles.item}><ExamRowLink row={row} via="project" /></li>)}
         </ul>
       </div>}
       <h2 className={styles.label}>{copy.projectRecent}</h2>

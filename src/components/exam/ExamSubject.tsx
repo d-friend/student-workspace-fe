@@ -9,7 +9,7 @@ export function ExamSubject({ exam, reload }: { exam: Exam; reload: () => Promis
   const [changing, setChanging] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  if (exam.status !== "ready") return null; // nothing to file until it is read
+  if (exam.status !== "ready" || exam.subject_pending) return null; // nothing to file until it is read and named
   const current = exam.subject?.name;
   const choose = async (subject: string) => {
     setBusy(true);
@@ -24,17 +24,17 @@ export function ExamSubject({ exam, reload }: { exam: Exam; reload: () => Promis
       setBusy(false);
     }
   };
-  const chooser = <div className={styles.card}>
-    <SubjectChooser ask={copy.examAskSubject} busy={busy} onChoose={(subject) => void choose(subject)}
-      options={(exam.subject_guesses?.length ? exam.subject_guesses : copy.packSubjectStandard).filter((s) => s !== current)} />
-    {failed && <p role="alert" className={styles.fieldError}>{copy.examSubjectFailed}</p>}
-  </div>;
-  if (!current) return chooser;
+  const guesses = exam.subject_guesses ?? [];
+  const asking = !current; // unfiled: D-Friend was unsure (guesses as chips) or its call failed (only "Môn khác")
   return <>
-    <div className={styles.subjectBar}>
+    {!asking && <div className={styles.subjectBar}>
       <p>{copy.examSubjectLine(current)}</p>
       <button type="button" className={styles.linkButton} aria-expanded={changing} onClick={() => setChanging((v) => !v)}>{copy.packChangeSubject}</button>
-    </div>
-    {changing && chooser}
+    </div>}
+    {(asking || changing) && <div className={styles.card}>
+      <SubjectChooser ask={copy.examAskSubject} busy={busy} onChoose={(subject) => void choose(subject)}
+        options={(asking || guesses.length ? guesses : copy.packSubjectStandard).filter((s) => s !== current)} />
+      {failed && <p role="alert" className={styles.fieldError}>{copy.examSubjectFailed}</p>}
+    </div>}
   </>;
 }

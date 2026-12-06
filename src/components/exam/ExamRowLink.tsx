@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { ExamRow } from "@/lib/api";
 import { copy } from "@/lib/copy";
 import { progressDateLabel } from "@/lib/progress";
+import { track } from "@/lib/track";
 import styles from "@/app/exams/Exam.module.css";
 
 const when = (iso: string) => {
@@ -21,17 +22,17 @@ function status(row: ExamRow): { tone: string; text: string } {
   return row.started_at ? { tone: "doing", text: copy.examStatusDoing } : { tone: "ready", text: copy.examStatusReady };
 }
 
-// One exam as a row that opens it: shared by /exams and the subject's page. showSubject: the chip, left out where the page is already the subject.
-export function ExamRowLink({ row, showSubject = false }: { row: ExamRow; showSubject?: boolean }) {
+// One exam as a row that opens it: shared by /exams (via "list") and the subject's page (via "project", where the chip would repeat the page).
+export function ExamRowLink({ row, via }: { row: ExamRow; via: "list" | "project" }) {
   const { tone, text } = status(row);
   // A subject is only missing once the exam is read; while reading or after a failure there is nothing to file yet.
   const chip = row.subject ? row.subject.name : row.status === "ready" ? copy.examNoSubject : null;
-  return <Link className={styles.row} href={`/exams/${row.id}`}>
+  return <Link className={styles.row} href={`/exams/${row.id}`} onClick={() => track("exam_opened", { via })}>
     <span className={styles.rowText}>
       <span className={styles.rowTitle}>{row.title}</span>
       <span className={styles.rowSub}>
         <time className={styles.rowWhen} dateTime={row.created_at}>{when(row.created_at)}</time>
-        {showSubject && chip && <span className={styles.subject} data-unfiled={!row.subject || undefined}>{chip}</span>}
+        {via === "list" && chip && <span className={styles.subject} data-unfiled={!row.subject || undefined}>{chip}</span>}
       </span>
     </span>
     <span className={styles.status} data-tone={tone}>{text}</span>

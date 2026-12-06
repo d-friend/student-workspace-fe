@@ -231,8 +231,9 @@ function ExamContent({ id }: { id: string }) {
   useEffect(() => { load().catch(fail); }, [load, fail]);
 
   const exam = data?.exam ?? null;
-  const waiting = !!exam && (exam.status === "reading" || (exam.submitted && !exam.results));
-  // While reading or marking, ask again every 2 s; a failed ask is simply asked again.
+  // subject_pending: the subject is being named right after the read; it always ends, filed or not.
+  const waiting = !!exam && (exam.status === "reading" || (exam.submitted && !exam.results) || !!exam.subject_pending);
+  // While reading, naming or marking, ask again every 2 s; a failed ask is simply asked again.
   const [asked, setAsked] = useState(0);
   useEffect(() => {
     if (!waiting) return;

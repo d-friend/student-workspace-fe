@@ -189,6 +189,23 @@ test("a filed exam shows its subject and Đổi môn opens the same chips withou
   expect(screen.queryByRole("button", { name: "Toán" })).toBeNull();
 });
 
+test("while the subject is being named there is no prompt or line; the page asks again until it is filed", async () => {
+  serve(exam({ subject: null, subject_pending: true }), exam({ subject: { node_id: "n1", name: "Toán" }, subject_pending: false }));
+  render(<ExamPage />);
+  await screen.findByRole("heading", { name: "Bài tập cuối chương 2" });
+  expect(screen.queryByText(copy.examAskSubject)).toBeNull();
+  expect(screen.queryByRole("button", { name: copy.packChangeSubject })).toBeNull();
+  expect(await screen.findByText(copy.examSubjectLine("Toán"), {}, { timeout: 5000 })).toBeTruthy();
+  expect(api.getExam).toHaveBeenCalledTimes(2);
+});
+
+test("when naming failed (no subject, no guesses) the prompt offers only another subject", async () => {
+  serve(exam({ subject: null, subject_guesses: [], subject_pending: false }));
+  render(<ExamPage />);
+  await screen.findByText(copy.examAskSubject);
+  expect(screen.getAllByRole("button").filter((b) => b.className.includes("chip")).map((b) => b.textContent)).toEqual([copy.packSubjectOther]);
+});
+
 test("no subject line while the exam is being read or while it is running", async () => {
   serve(exam({ status: "reading", subject: null }));
   const { unmount } = render(<ExamPage />);

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Form, Result } from "@/app/sheet/ExamSheet";
+import { ExamShare } from "@/components/exam/ExamShare";
 import { ExamSubject } from "@/components/exam/ExamSubject";
 import { ExamUpload } from "@/components/exam/ExamUpload";
 import { ProfileGate } from "@/components/ProfileGate";
@@ -269,6 +270,7 @@ function ExamContent({ id }: { id: string }) {
     {exam && <h1 className={styles.title}>{exam.title}</h1>}
     {/* Out of the way of a running exam; the student can file it before or after. */}
     {exam && !(exam.started_at && !exam.submitted) && <ExamSubject exam={exam} reload={load} />}
+    {exam?.status === "ready" && !(exam.started_at && !exam.submitted) && <ExamShare id={exam.id} />}
     {error && !exam ? <div className={styles.card}>
       <p role="alert" className={styles.cardTitle}>{error === "missing" ? copy.examMissing : copy.examLoadFailed}</p>
       {error === "failed" && <button type="button" className={styles.secondary} onClick={() => void load().catch(fail)}>{copy.sheetRetry}</button>}

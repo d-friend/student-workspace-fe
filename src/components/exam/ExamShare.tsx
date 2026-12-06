@@ -27,7 +27,7 @@ export function ExamShare({ id }: { id: string }) {
     }
   };
   return <div className={styles.shareRow}>
-    <button type="button" className={styles.linkButton} disabled={busy} onClick={() => void share()}><IconShare size={16} stroke={1.8} aria-hidden="true" /> {copy.examShare}</button>
+    <button type="button" className={styles.secondary} disabled={busy} onClick={() => void share()}><IconShare size={18} stroke={1.8} aria-hidden="true" /> {copy.examShare}</button>
     <span role="status" className={styles.muted}>{feedback}</span>
   </div>;
 }

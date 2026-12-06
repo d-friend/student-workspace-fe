@@ -5,6 +5,7 @@
 .label { margin: 0 0 8px; color: var(--muted); font: 600 13px/1.3 var(--font-sans); }
 .overview { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .areaCompose, .areaRecent { min-width: 0; }
+.exams { margin-bottom: 20px; }
 .areaCompose { display: flex; flex-direction: column; gap: 8px; }
 .areaSide { display: flex; flex-direction: column; min-width: 0; border-top: 1px solid var(--hairline); }
 .compose { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel); }

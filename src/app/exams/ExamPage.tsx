@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Form, Result } from "@/app/sheet/ExamSheet";
+import { ExamSubject } from "@/components/exam/ExamSubject";
 import { ExamUpload } from "@/components/exam/ExamUpload";
 import { ProfileGate } from "@/components/ProfileGate";
 import { Bone, InPlace, Loading } from "@/components/Skeleton";
@@ -230,8 +231,9 @@ function ExamContent({ id }: { id: string }) {
   useEffect(() => { load().catch(fail); }, [load, fail]);
 
   const exam = data?.exam ?? null;
-  const waiting = !!exam && (exam.status === "reading" || (exam.submitted && !exam.results));
-  // While reading or marking, ask again every 2 s; a failed ask is simply asked again.
+  // subject_pending: the subject is being named right after the read; it always ends, filed or not.
+  const waiting = !!exam && (exam.status === "reading" || (exam.submitted && !exam.results) || !!exam.subject_pending);
+  // While reading, naming or marking, ask again every 2 s; a failed ask is simply asked again.
   const [asked, setAsked] = useState(0);
   useEffect(() => {
     if (!waiting) return;
@@ -265,6 +267,8 @@ function ExamContent({ id }: { id: string }) {
   return <main className={styles.page}>
     <Link className={styles.back} href="/exams"><IconArrowLeft size={18} aria-hidden="true" />{copy.examBack}</Link>
     {exam && <h1 className={styles.title}>{exam.title}</h1>}
+    {/* Out of the way of a running exam; the student can file it before or after. */}
+    {exam && !(exam.started_at && !exam.submitted) && <ExamSubject exam={exam} reload={load} />}
     {error && !exam ? <div className={styles.card}>
       <p role="alert" className={styles.cardTitle}>{error === "missing" ? copy.examMissing : copy.examLoadFailed}</p>
       {error === "failed" && <button type="button" className={styles.secondary} onClick={() => void load().catch(fail)}>{copy.sheetRetry}</button>}

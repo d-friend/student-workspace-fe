@@ -40,7 +40,7 @@ test("Chia sẻ đề opens the share sheet with the exam link and tracks it", a
   serve(exam());
   render(<ExamPage />);
   fireEvent.click(await screen.findByRole("button", { name: copy.examShare }));
-  await waitFor(() => expect(share).toHaveBeenCalledWith({ url: `${window.location.origin}/s/exam/${params.id}`, title: copy.examShareText }));
+  await waitFor(() => expect(share).toHaveBeenCalledWith({ url: `${window.location.origin}/s/exam/${params.id}`, title: copy.examShareText, text: copy.examShareText }));
   expect(track).toHaveBeenCalledWith("exam_shared", { sheet_id: params.id });
 });
 

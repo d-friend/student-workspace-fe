@@ -19,7 +19,7 @@ export function ExamShare({ id }: { id: string }) {
     setFeedback("");
     track("exam_shared", { sheet_id: id });
     try {
-      if (await shareWorkspace(window.location.origin, `/s/exam/${encodeURIComponent(id)}`, copy.examShareText, navigator) === "copied") setFeedback(copy.examShareCopied);
+      if (await shareWorkspace(window.location.origin, `/s/exam/${encodeURIComponent(id)}`, copy.examShareText, navigator, copy.examShareText) === "copied") setFeedback(copy.examShareCopied);
     } catch {
       setFeedback(copy.workspaceShareFailed);
     } finally {

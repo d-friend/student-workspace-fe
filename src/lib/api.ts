@@ -259,9 +259,12 @@ export async function listExams(): Promise<ExamRow[]> {
   return (await (await ok(await get("/api/exams"))).json()).exams;
 }
 
-// `name` is the title when the PDF has no heading.
-export async function createExam(pdf: string, name: string): Promise<{ id: string }> {
-  const res = await post("/api/exams", { pdf, name });
+// A PDF, or the photos of a paper in page order (readPhoto's JPEGs). `name` is the title when a PDF has no heading;
+// photos send none: a camera's file name says nothing.
+export async function createExam(source: string | string[], name?: string): Promise<{ id: string }> {
+  const res = await post("/api/exams", Array.isArray(source)
+    ? { images: source.map((data) => ({ media_type: "image/jpeg", data })) }
+    : { pdf: source, name });
   if (!res.ok) {
     // A 429 says which limit in error.scope.
     const scope = res.status === 429 ? (await res.clone().json().catch(() => ({})))?.error?.scope : undefined;

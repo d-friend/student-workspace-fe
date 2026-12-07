@@ -9,6 +9,11 @@ export const MAX_MINUTES = 180;
 export const WARN_MS = 5 * 60_000;
 export const POLL_MS = 2000;
 
+export const MAX_EXAM_PHOTOS = 20; // Mirrors backend exam_max_pages.
+
+// HEIC from a phone can arrive without a type.
+export const isPhoto = (file: File) => file.type.startsWith("image/") || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+
 export function pdfError(file: File): string | null {
   if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) return copy.examNotPdf;
   return file.size > MAX_PDF_BYTES ? copy.examTooBig : null;

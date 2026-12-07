@@ -8,6 +8,8 @@ const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useParams: () => ({}), useRouter: () => ({ push }) }));
 const track = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/track", () => ({ track }));
+const readPhoto = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/photo", async (original) => ({ ...await original<typeof import("@/lib/photo")>(), readPhoto }));
 vi.mock("@/lib/api", async (original) => ({
   ...await original<typeof import("@/lib/api")>(),
   createGuest: vi.fn(), getMe: vi.fn(), authMethods: vi.fn(), listSessions: vi.fn(), listProjects: vi.fn(),
@@ -68,15 +70,70 @@ test("a row names its subject; a read exam with none says so, one still being re
   expect(within(rows[3]).getByText(copy.examNoSubject)).toBeTruthy();
 });
 
-const pick = (file: File) => fireEvent.change(document.querySelector<HTMLInputElement>('input[type="file"]')!, { target: { files: [file] } });
+const pick = (...files: File[]) => fireEvent.change(document.querySelector<HTMLInputElement>('input[type="file"]')!, { target: { files } });
+const photo = (name: string) => new File([name], name, { type: "image/jpeg" });
+// A photo's "resized" bytes are its name, so a test can read the order back.
+const asRead = () => readPhoto.mockImplementation(async (file: File) => ({ data: btoa(file.name) }));
 
 test("a wrong file is refused under the button without an upload", async () => {
   render(<ExamsPage />);
   await screen.findByRole("button", { name: copy.examChoose });
-  expect(document.querySelector('input[type="file"]')!.getAttribute("accept")).toBe("application/pdf");
-  pick(new File(["x"], "a.png", { type: "image/png" }));
+  const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+  expect([input.getAttribute("accept"), input.multiple, input.hasAttribute("capture")]).toEqual(["application/pdf,image/*", true, false]);
+  pick(new File(["x"], "a.docx", { type: "application/msword" }));
   expect(screen.getByRole("alert").textContent).toBe(copy.examNotPdf);
+  pick(new File(["%PDF"], "a.pdf", { type: "application/pdf" }), photo("1.jpg"));
+  expect(screen.getByRole("alert").textContent).toBe(copy.examOneKind);
   expect(api.createExam).not.toHaveBeenCalled();
+});
+
+test("photos are listed in the order picked, can be removed and added to, and are sent together", async () => {
+  asRead();
+  vi.mocked(api.createExam).mockResolvedValue({ id: "from-photos" });
+  render(<ExamsPage />);
+  await screen.findByRole("button", { name: copy.examChoose });
+  pick(photo("1.jpg"), photo("2.jpg"));
+  await screen.findByRole("img", { name: copy.examPhotoPage(2) });
+  expect(api.createExam).not.toHaveBeenCalled();
+  pick(photo("3.jpg")); // a camera gives one photo at a time
+  await screen.findByRole("img", { name: copy.examPhotoPage(3) });
+  fireEvent.click(screen.getByRole("button", { name: copy.examPhotoRemove(2) }));
+  fireEvent.click(screen.getByRole("button", { name: copy.examSendPhotos(2) }));
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/exams/from-photos"));
+  expect(api.createExam).toHaveBeenCalledWith([btoa("1.jpg"), btoa("3.jpg")]);
+});
+
+test("more than 20 photos are refused and the ones already picked stay", async () => {
+  asRead();
+  render(<ExamsPage />);
+  await screen.findByRole("button", { name: copy.examChoose });
+  pick(photo("1.jpg"));
+  await screen.findByRole("img", { name: copy.examPhotoPage(1) });
+  pick(...Array.from({ length: 20 }, (_, i) => photo(`${i + 2}.jpg`)));
+  expect(screen.getByRole("alert").textContent).toBe(copy.examTooManyPhotos);
+  expect(screen.getAllByRole("img", { name: /^Trang/ })).toHaveLength(1);
+});
+
+test.each([
+  ["invalid_image", 400, () => copy.examBadPhoto],
+  ["too_large", 413, () => copy.examPhotosTooBig],
+])("a refused photo upload says why (%s) and keeps the photos", async (code, status, said) => {
+  asRead();
+  vi.mocked(api.createExam).mockRejectedValue(new api.ApiError(status, code, "no"));
+  render(<ExamsPage />);
+  await screen.findByRole("button", { name: copy.examChoose });
+  pick(photo("1.jpg"));
+  fireEvent.click(await screen.findByRole("button", { name: copy.examSendPhotos(1) }));
+  expect((await screen.findByRole("alert")).textContent).toBe(said());
+  expect(screen.getByRole("button", { name: copy.examSendPhotos(1) })).toBeTruthy();
+});
+
+test("a photo the browser cannot decode is named", async () => {
+  readPhoto.mockRejectedValue(new Error("not an image"));
+  render(<ExamsPage />);
+  await screen.findByRole("button", { name: copy.examChoose });
+  pick(photo("broken.jpg"));
+  expect((await screen.findByRole("alert")).textContent).toBe(copy.examBadPhoto);
 });
 
 test("a PDF is sent with its name and opens the exam", async () => {

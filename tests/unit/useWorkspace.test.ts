@@ -933,8 +933,24 @@ describe("restore from the server", () => {
     const t = await boot();
     expect(t.state()).toMatchObject({ ready: true, screen: "empty", bubbles: [] });
     expect(t.api.createGuest).toHaveBeenCalledTimes(1);
-    expect(t.api.createGuest.mock.invocationCallOrder[0]).toBeLessThan(t.api.currentSession.mock.invocationCallOrder[0]);
     expect(t.track).toHaveBeenCalledWith("empty_state_shown", {}, null);
+  });
+
+  it("does not wait for the guest call before reading the current session", async () => {
+    const t = setup();
+    t.detach();
+    t.api.createGuest.mockReturnValue(new Promise(() => {}));
+    t.api.currentSession.mockClear();
+    const { ws } = t.make();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(t.api.currentSession).toHaveBeenCalledTimes(1);
+    expect(ws.getState().ready).toBe(true);
+  });
+
+  it("app_opened carries the time to ready", async () => {
+    vi.spyOn(performance, "now").mockReturnValue(812.6);
+    const t = await boot();
+    expect(t.track).toHaveBeenCalledWith("app_opened", expect.objectContaining({ ready_ms: 813 }));
   });
 
   it("starts empty when currentSession fails", async () => {

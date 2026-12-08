@@ -23,7 +23,7 @@ export type TrackEvents = {
   review_finished: { workspace_id: string; correct: number; total: number; kept_cards: number; practices_done: number };
   home_card_tapped: { card: "next_step" | "starter" | "surprise" | "upload_notes" | "review" };
   history_session_viewed: { tabs: number; age_days: number };
-  app_opened: { path: string; referrer_host?: string; viewport_w: number; viewport_h: number; restored: boolean };
+  app_opened: { path: string; referrer_host?: string; viewport_w: number; viewport_h: number; restored: boolean; ready_ms: number };
   empty_state_shown: NoProps;
   starter_clicked: { starter: "derivative" | "geometry" };
   type_problem_clicked: NoProps;

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { ReviewBody } from "@/workspace/ReviewBody";
+import { ReviewBody } from "@/features/review/components/ReviewBody";
 import type { BlockCtx } from "@/workspace/types";
 import type { Workspace } from "@/shared/api/types";
 

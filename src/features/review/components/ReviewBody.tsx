@@ -3,13 +3,13 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePetAnchorRef } from "@/features/pet/components/PetAnchor";
 import { listProjects, listSessions, type Exam } from "@/shared/api/api";
 import { saidText } from "@/lib/exam";
-import { reviewUrl, examWhen } from "@/lib/review";
+import { reviewUrl, examWhen } from "@/features/review/lib/review";
 import { track } from "@/shared/lib/track";
-import { renderBlock } from "./blocks";
-import { ExamVerdict, SolutionPanel, SolutionToggle, useReviewExam, useSolution } from "./ExamCard";
+import { renderBlock } from "@/workspace/blocks";
+import { ExamVerdict, SolutionPanel, SolutionToggle, useReviewExam, useSolution } from "@/workspace/ExamCard";
 import { Md, MdInline } from "@/shared/ui/md";
-import { useCopy } from "./WorkspaceCopy";
-import type { BlockCtx } from "./types";
+import { useCopy } from "@/workspace/WorkspaceCopy";
+import type { BlockCtx } from "@/workspace/types";
 import type { Block, Workspace } from "@/shared/api/types";
 import styles from "./ReviewBody.module.css";
 

@@ -21,7 +21,7 @@ import { MdInline } from "@/shared/ui/md";
 import { ActionBar } from "./ActionBar";
 import { PhaseSwitch, type QueueTabs } from "./PhaseSwitch";
 import { QueuedPanel } from "./QueuedPanel";
-import { isCardsOnly, ReviewBody } from "./ReviewBody";
+import { isCardsOnly, ReviewBody } from "@/features/review/components/ReviewBody";
 import type { BlockCtx } from "./types";
 import type { Block, Phase, SavedBlockState, SolveMode, Workspace } from "@/shared/api/types";
 import { canReturnToProblem, returnTarget } from "./navigation";

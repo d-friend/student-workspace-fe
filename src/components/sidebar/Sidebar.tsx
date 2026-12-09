@@ -8,7 +8,7 @@ import logoMark from "../../../assets/logo-mark.png";
 import { IconChartLine, IconClipboardCheck, IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand, IconMenu2, IconPlus, IconX } from "@tabler/icons-react";
 import { useDesktop } from "@/shared/hooks/useDesktop";
 import { useProjects } from "@/hooks/useProjects";
-import { useReviewCounts } from "@/hooks/useReviewCounts";
+import { useReviewCounts } from "@/features/review/hooks/useReviewCounts";
 import { ApiError, deleteSession, listSessions, resumeSession, type ProjectSummary, type SessionList as SessionPage, type SessionSummary } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { readCache, writeCache } from "@/shared/lib/sideCache";

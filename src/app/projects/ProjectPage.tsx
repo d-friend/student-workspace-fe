@@ -18,7 +18,7 @@ import { type Pack, resumeSession } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { discardHandoffPhotos, stashHandoffPhotos } from "@/shared/lib/photo";
 import { screenOf, trackedTab, type ProjectScreen } from "@/lib/projectMap";
-import { reviewUrl } from "@/lib/review";
+import { reviewUrl } from "@/features/review/lib/review";
 import { track } from "@/shared/lib/track";
 import styles from "@/components/project/Project.module.css";
 

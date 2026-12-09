@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { copy, setLocale } from "@/shared/copy/copy";
-import { dayLabel, examWhen, reviewUrl } from "@/lib/review";
+import { dayLabel, examWhen, reviewUrl } from "@/features/review/lib/review";
 
 beforeEach(() => setLocale("vi"));
 afterEach(() => setLocale("vi"));

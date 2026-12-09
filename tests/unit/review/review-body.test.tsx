@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { copy } from "@/shared/copy/copy";
 import { track } from "@/shared/lib/track";
-import { ReviewBody } from "@/workspace/ReviewBody";
+import { ReviewBody } from "@/features/review/components/ReviewBody";
 import type { BlockCtx } from "@/workspace/types";
 import type { SavedBlockState, StudentWork, Workspace, WorkspaceDoc } from "@/shared/api/types";
 import * as api from "@/shared/api/api";

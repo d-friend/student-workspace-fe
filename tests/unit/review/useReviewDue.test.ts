@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { getReviewCount, listProjects } from "@/shared/api/api";
-import { useReviewDue } from "@/hooks/useReviewDue";
+import { useReviewDue } from "@/features/review/hooks/useReviewDue";
 
 vi.mock("@/shared/api/api", () => ({ getReviewCount: vi.fn(), listProjects: vi.fn() }));
 beforeEach(() => {

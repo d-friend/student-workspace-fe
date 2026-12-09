@@ -19,7 +19,7 @@ import { useDesktop } from "@/shared/hooks/useDesktop";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useProgress } from "@/hooks/useProgress";
 import { useLeaveSession } from "@/shared/hooks/useLeaveSession";
-import { useReviewDue } from "@/hooks/useReviewDue";
+import { useReviewDue } from "@/features/review/hooks/useReviewDue";
 import type { Pack } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { clearOpening, releaseStartScreen, setSessionHint, useExpectingSession } from "@/lib/opening";

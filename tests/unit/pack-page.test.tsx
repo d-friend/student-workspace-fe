@@ -45,7 +45,8 @@ test("shows each photo with the text read from it, highlights the block it was o
   expect(container.querySelector("#block-b2")?.hasAttribute("data-highlight")).toBe(true);
   expect(container.querySelector("#block-b1")?.hasAttribute("data-highlight")).toBe(false);
   expect(container.querySelectorAll(".katex").length).toBeGreaterThan(0);
-  expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+  // The scroll and the tracking run in effects after the commit that shows the heading, so wait for them.
+  await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1));
   expect(track).toHaveBeenCalledExactlyOnceWith("pack_opened", { pack_id: "p1", via: "node_source" });
 });
 

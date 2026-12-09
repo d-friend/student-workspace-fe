@@ -1,0 +1,18 @@
+/* A wide table scrolls inside its own box instead of widening a phone screen. The right edge is shaded while there is
+   more to scroll: the first layer moves with the content and covers the shade at the end. */
+.table {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 8px;
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, transparent, var(--panel) 60%) right / 48px 100% no-repeat local,
+    linear-gradient(to right, transparent, color-mix(in srgb, var(--text) 22%, transparent)) right / 24px 100% no-repeat scroll,
+    var(--panel);
+}
+.table:last-child { margin-bottom: 0; }
+.table table { border-collapse: collapse; }
+.table th, .table td { padding: 6px 10px; border: 1px solid var(--control-border); text-align: left; vertical-align: top; }
+.table th { font-weight: 600; }
+/* A cell is as wide as its text, so the table scrolls instead of squeezing every column. Only long prose wraps. */
+.table th > div, .table td > div { width: max-content; max-width: 18em; }

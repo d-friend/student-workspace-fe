@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { ApiError } from "@/shared/api/api";
-import { adminGet, adminPost, adminPut, type Cost, type Features, type FeedbackRow, type GuestDetail, type GuestRow, type Health, type LearnerNode, type Latency, type Pct, type SheetReport, type SheetRow, type Thesis, type Users } from "@/lib/admin";
+import { adminGet, adminPost, adminPut, type Cost, type Features, type FeedbackRow, type GuestDetail, type GuestRow, type Health, type LearnerNode, type Latency, type Pct, type SheetReport, type SheetRow, type Thesis, type Users } from "@/features/admin/lib/admin";
 import { LineChart, countsByDay, windowDays } from "./LineChart";
 import styles from "./admin.module.css";
 

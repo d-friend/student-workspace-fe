@@ -1,6 +1,6 @@
 "use client";
 
-import type { FeaturePanel } from "@/lib/admin";
+import type { FeaturePanel } from "@/features/admin/lib/admin";
 import { Empty, Failure, Section, useAdmin } from "./sections";
 import { countPercent } from "./BusinessSection";
 import styles from "./admin.module.css";

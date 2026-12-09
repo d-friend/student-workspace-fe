@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { SheetsSection } from "@/app/admin/sections";
-import { adminGet, type SheetReport, type SheetRow } from "@/lib/admin";
+import { SheetsSection } from "@/features/admin/sections";
+import { adminGet, type SheetReport, type SheetRow } from "@/features/admin/lib/admin";
 
-vi.mock("@/lib/admin", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/admin")>()), adminGet: vi.fn(), adminPost: vi.fn() }));
+vi.mock("@/features/admin/lib/admin", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/features/admin/lib/admin")>()), adminGet: vi.fn(), adminPost: vi.fn() }));
 const mockedGet = vi.mocked(adminGet);
 
 const sheets: SheetRow[] = [

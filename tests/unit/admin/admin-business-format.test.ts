@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { change, changeMoney, changePts, countPercent, daysAgo } from "@/app/admin/BusinessSection";
+import { change, changeMoney, changePts, countPercent, daysAgo } from "@/features/admin/BusinessSection";
 
 test("count changes include signed whole percentages and handle zero baselines", () => {
   expect(change(15, 12)).toBe("+3 (+25%) vs prev");

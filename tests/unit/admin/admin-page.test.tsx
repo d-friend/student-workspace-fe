@@ -1,17 +1,17 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import AdminPage from "@/app/admin/page";
-import { adminGet, clearToken, readToken, saveToken } from "@/lib/admin";
+import { adminGet, clearToken, readToken, saveToken } from "@/features/admin/lib/admin";
 import { ApiError } from "@/shared/api/api";
 
-vi.mock("@/lib/admin", () => ({
+vi.mock("@/features/admin/lib/admin", () => ({
   adminGet: vi.fn(),
   clearToken: vi.fn(),
   readToken: vi.fn(),
   saveToken: vi.fn(),
 }));
 
-vi.mock("@/app/admin/sections", () => ({
+vi.mock("@/features/admin/sections", () => ({
   HealthSection: () => <div>HealthSection</div>,
   CostSection: () => <div>CostSection</div>,
   LatencySection: () => <div>LatencySection</div>,
@@ -24,7 +24,7 @@ vi.mock("@/app/admin/sections", () => ({
   GuestTimeline: () => <div>GuestTimeline</div>,
 }));
 
-vi.mock("@/app/admin/BusinessSection", () => ({ BusinessSection: () => <div /> }));
+vi.mock("@/features/admin/BusinessSection", () => ({ BusinessSection: () => <div /> }));
 
 const mockedAdminGet = vi.mocked(adminGet);
 const mockedClearToken = vi.mocked(clearToken);

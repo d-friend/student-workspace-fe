@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import type { Business } from "@/lib/admin";
+import type { Business } from "@/features/admin/lib/admin";
 import { Empty, Failure, Metric, Section, money, percent, useAdmin, when } from "./sections";
 import { LineChart } from "./LineChart";
 import { FeaturesPanel } from "./FeaturesPanel";

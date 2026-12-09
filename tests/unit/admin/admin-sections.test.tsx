@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { CostSection, FeaturesSection, HealthSection, LatencySection, ThesisSection, UsersSection } from "@/app/admin/sections";
-import { adminGet, type Cost, type Features, type Health, type Latency, type Thesis, type Users } from "@/lib/admin";
+import { CostSection, FeaturesSection, HealthSection, LatencySection, ThesisSection, UsersSection } from "@/features/admin/sections";
+import { adminGet, type Cost, type Features, type Health, type Latency, type Thesis, type Users } from "@/features/admin/lib/admin";
 
-vi.mock("@/lib/admin", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/admin")>()), adminGet: vi.fn() }));
+vi.mock("@/features/admin/lib/admin", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/features/admin/lib/admin")>()), adminGet: vi.fn() }));
 const mockedAdminGet = vi.mocked(adminGet);
 
 const health: Health = {

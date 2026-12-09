@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { LineChart, labelIndices } from "@/app/admin/LineChart";
+import { LineChart, labelIndices } from "@/features/admin/LineChart";
 
 afterEach(cleanup);
 

@@ -1,11 +1,11 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { ReactNode } from "react";
-import { BusinessSection } from "@/app/admin/BusinessSection";
-import { useAdmin } from "@/app/admin/sections";
-import type { Business, FeaturePanel } from "@/lib/admin";
+import { BusinessSection } from "@/features/admin/BusinessSection";
+import { useAdmin } from "@/features/admin/sections";
+import type { Business, FeaturePanel } from "@/features/admin/lib/admin";
 
-vi.mock("@/app/admin/sections", () => ({
+vi.mock("@/features/admin/sections", () => ({
   Section: ({ title, children }: { title: string; children: ReactNode }) => <section><h2>{title}</h2>{children}</section>,
   Empty: () => <p>No data</p>,
   Failure: () => <p>Failure</p>,

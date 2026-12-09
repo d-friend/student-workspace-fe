@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { PetAnchorProvider } from "@/components/pet/PetAnchor";
+import { PetAnchorProvider } from "@/features/pet/components/PetAnchor";
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
 import { createWorkspace } from "@/hooks/useWorkspace";
 import type { Preview, TurnEvent } from "@/shared/api/api";

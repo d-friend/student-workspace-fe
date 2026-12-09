@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { petMood, type PetInputs } from "@/lib/pet";
+import { petMood, type PetInputs } from "@/features/pet/lib/pet";
 
 const none: PetInputs = { celebrating: false, composing: false, talking: false, doubting: false, working: false, typing: false };
 

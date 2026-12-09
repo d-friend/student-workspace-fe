@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import Page from "@/app/page";
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
-import { PetAnchorProvider, usePetAnchor } from "@/components/pet/PetAnchor";
+import { PetAnchorProvider, usePetAnchor } from "@/features/pet/components/PetAnchor";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import * as api from "@/shared/api/api";
 import type { Preview, TurnEvent } from "@/shared/api/api";

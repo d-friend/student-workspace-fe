@@ -1,7 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { Pet } from "@/components/pet/Pet";
-import type { PetMood } from "@/lib/pet";
+import { Pet } from "@/features/pet/components/Pet";
+import type { PetMood } from "@/features/pet/lib/pet";
 
 const moods: PetMood[] = ["idle", "listening", "thinking", "working", "talking", "happy", "doubt"];
 

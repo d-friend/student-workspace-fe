@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import type { Bubble, WorkspaceState } from "@/hooks/useWorkspace";
-import { petMood, type PetMood } from "@/lib/pet";
+import { petMood, type PetMood } from "@/features/pet/lib/pet";
 
 const OK_MS = 1300;
 const DONE_MS = 2400;

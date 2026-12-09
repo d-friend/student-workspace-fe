@@ -1,6 +1,6 @@
 import { IconArrowDown, IconArrowRight, IconArrowUp, IconCheck, IconNotes, IconRepeat } from "@tabler/icons-react";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
-import { usePetAnchorRef } from "@/components/pet/PetAnchor";
+import { usePetAnchorRef } from "@/features/pet/components/PetAnchor";
 import { listProjects, listSessions, type Exam } from "@/shared/api/api";
 import { saidText } from "@/lib/exam";
 import { reviewUrl, examWhen } from "@/lib/review";

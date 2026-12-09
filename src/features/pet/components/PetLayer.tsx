@@ -6,7 +6,7 @@ import type { ChatActions, ChatState } from "@/components/chat/ChatView";
 import { OfferChips } from "@/components/rail/OfferChips";
 import { OptChips } from "@/components/rail/OptChips";
 import { RestateChips } from "@/components/rail/RestateChips";
-import { usePet } from "@/hooks/usePet";
+import { usePet } from "@/features/pet/hooks/usePet";
 import type { Bubble, WorkspaceState } from "@/hooks/useWorkspace";
 import { copy } from "@/shared/copy/copy";
 import { usePetAnchor } from "./PetAnchor";

@@ -1,4 +1,4 @@
-import type { PetMood } from "@/lib/pet";
+import type { PetMood } from "@/features/pet/lib/pet";
 import styles from "./Pet.module.css";
 
 // PATCH, concept 1 of design-source/pets/pet_v1.html: a folded scratch note clipped to a blue card, held by washi tape.

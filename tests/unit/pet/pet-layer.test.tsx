@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PetAnchorProvider, usePetAnchorRef } from "@/components/pet/PetAnchor";
-import { PetLayer } from "@/components/pet/PetLayer";
+import { PetAnchorProvider, usePetAnchorRef } from "@/features/pet/components/PetAnchor";
+import { PetLayer } from "@/features/pet/components/PetLayer";
 import type { Bubble } from "@/hooks/useWorkspace";
 import { copy } from "@/shared/copy/copy";
 

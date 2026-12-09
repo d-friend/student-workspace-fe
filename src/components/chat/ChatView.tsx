@@ -2,7 +2,7 @@ import type { Ref } from "react";
 import { IconLayoutSidebarRightCollapse, IconLoader2, IconX } from "@tabler/icons-react";
 import type { Bubble as ChatBubble, WorkspaceState } from "@/hooks/useWorkspace";
 import { copy } from "@/shared/copy/copy";
-import { Pet } from "@/components/pet/Pet";
+import { Pet } from "@/features/pet/components/Pet";
 import { FeedbackButton } from "@/shared/ui/FeedbackButton";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 import { Bubble } from "@/components/rail/Bubble";

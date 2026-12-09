@@ -1,6 +1,6 @@
 import { IconAlertCircle, IconCheck } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { usePetAnchorRef } from "@/components/pet/PetAnchor";
+import { usePetAnchorRef } from "@/features/pet/components/PetAnchor";
 import { track } from "@/shared/lib/track";
 import { useCopy } from "../WorkspaceCopy";
 import { HelpBar } from "../HelpBar";

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconRefresh } from "@tabler/icons-react";
-import { usePetAnchorRef } from "@/components/pet/PetAnchor";
+import { usePetAnchorRef } from "@/features/pet/components/PetAnchor";
 import { copy, copyFor } from "@/shared/copy/copy";
 import { WorkspaceCopy, useCopy } from "./WorkspaceCopy";
 import { workspaceLocale } from "./workspaceLocale";

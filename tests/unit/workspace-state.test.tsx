@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { usePet } from "@/hooks/usePet";
+import { usePet } from "@/features/pet/hooks/usePet";
 import { createWorkspace } from "@/hooks/useWorkspace";
 import { currentSession, putWorkspaceState } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";

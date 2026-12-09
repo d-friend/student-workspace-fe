@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
-import { PetAnchorProvider } from "@/components/pet/PetAnchor";
+import { PetAnchorProvider } from "@/features/pet/components/PetAnchor";
 import { copy } from "@/shared/copy/copy";
 import { fixtures } from "@/workspace/fixtures";
 import type { BlockCtx } from "@/workspace/types";

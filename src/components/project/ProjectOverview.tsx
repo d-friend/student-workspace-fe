@@ -7,7 +7,7 @@ import type { Pack, Project } from "@/lib/api";
 import { copy } from "@/lib/copy";
 import { JPEG_PREFIX, MAX_PHOTOS, readPhoto } from "@/lib/photo";
 import { ProjectSessionList } from "./ProjectSessionList";
-import examStyles from "@/app/exams/Exam.module.css";
+import examStyles from "@/features/exams/Exam.module.css";
 import styles from "./Project.module.css";
 
 export type OverviewProps = {

@@ -13,7 +13,7 @@ import { useLeaveSession } from "@/hooks/useLeaveSession";
 import { ApiError, listExams, resumeSession, retryExam, type ExamRow } from "@/lib/api";
 import { copy } from "@/lib/copy";
 import { POLL_MS } from "@/lib/exam";
-import styles from "./Exam.module.css";
+import styles from "@/features/exams/Exam.module.css";
 
 export function ExamsPage() {
   return <ProfileGate><ExamsContent /></ProfileGate>;

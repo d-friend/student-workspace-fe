@@ -14,7 +14,7 @@ import { ApiError, disputeExamItem, getExam, retryExam, startExam, startExamRevi
 import { copy } from "@/lib/copy";
 import { clock, MAX_MINUTES, MIN_MINUTES, POLL_MS, suggestedMinutes, TIME_CHIPS, WARN_MS } from "@/lib/exam";
 import { MdInline } from "@/workspace/md";
-import styles from "./Exam.module.css";
+import styles from "@/features/exams/Exam.module.css";
 
 export function ExamPage() {
   const { id } = useParams<{ id: string }>();

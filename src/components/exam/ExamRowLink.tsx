@@ -4,7 +4,7 @@ import type { ExamRow } from "@/lib/api";
 import { copy } from "@/lib/copy";
 import { progressDateLabel } from "@/lib/progress";
 import { track } from "@/lib/track";
-import styles from "@/app/exams/Exam.module.css";
+import styles from "@/features/exams/Exam.module.css";
 
 const when = (iso: string) => {
   const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000);

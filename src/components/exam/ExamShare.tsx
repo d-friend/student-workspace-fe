@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { copy } from "@/lib/copy";
 import { shareWorkspace } from "@/lib/share";
 import { track } from "@/lib/track";
-import styles from "@/app/exams/Exam.module.css";
+import styles from "@/features/exams/Exam.module.css";
 
 // Opens the phone's share sheet with the link, or copies it. The friend gets their own copy to take: nothing of the sharer's goes with it.
 export function ExamShare({ id }: { id: string }) {

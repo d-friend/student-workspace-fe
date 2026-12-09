@@ -2,7 +2,7 @@ import { useState } from "react";
 import { SubjectChooser } from "@/components/pack/SubjectChooser";
 import { setExamSubject, type Exam } from "@/lib/api";
 import { copy } from "@/lib/copy";
-import styles from "@/app/exams/Exam.module.css";
+import styles from "@/features/exams/Exam.module.css";
 
 // The subject the exam is filed under, with "Đổi môn"; while it is unfiled, the question instead. Never blocks the exam: the page below works either way.
 export function ExamSubject({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) {

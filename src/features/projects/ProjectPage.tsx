@@ -2,7 +2,7 @@
 
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { PackSheet } from "@/components/pack/PackSheet";
+import { PackSheet } from "@/features/packs/components/PackSheet";
 import { ProjectView } from "@/features/projects/components/ProjectView";
 import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { Shell } from "@/shared/ui/Shell";

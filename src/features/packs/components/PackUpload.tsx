@@ -3,7 +3,7 @@ import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
 import { createPack, type Pack } from "@/shared/api/api";
 import { InPlace } from "@/shared/ui/Skeleton";
 import { copy } from "@/shared/copy/copy";
-import { MAX_PACK_PHOTOS, uploadError } from "@/lib/pack";
+import { MAX_PACK_PHOTOS, uploadError } from "@/features/packs/lib/pack";
 import { readPhoto } from "@/shared/lib/photo";
 import styles from "./Pack.module.css";
 

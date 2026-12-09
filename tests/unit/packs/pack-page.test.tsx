@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { PackPage } from "@/app/packs/PackPage";
+import { PackPage } from "@/features/packs/PackPage";
 import * as api from "@/shared/api/api";
 import { copy, setLocale } from "@/shared/copy/copy";
 import { track } from "@/shared/lib/track";

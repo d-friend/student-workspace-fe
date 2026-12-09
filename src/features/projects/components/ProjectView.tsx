@@ -4,7 +4,7 @@ import { PanelActions } from "@/shared/ui/Shell";
 import { Loading } from "@/shared/ui/Skeleton";
 import { useDesktop, useNarrow } from "@/shared/hooks/useDesktop";
 import type { ProjectSessions } from "@/features/projects/hooks/useProjectSessions";
-import { NodePanel } from "@/components/pack/NodePanel";
+import { NodePanel } from "@/features/packs/components/NodePanel";
 import type { Pack, Project, ReaderPage } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { mapAsTree, type ProjectScreen } from "@/features/projects/lib/projectMap";

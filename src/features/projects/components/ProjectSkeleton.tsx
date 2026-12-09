@@ -1,4 +1,4 @@
-import { PackList } from "@/components/pack/PackList";
+import { PackList } from "@/features/packs/components/PackList";
 import { PanelActions } from "@/shared/ui/Shell";
 import { Bone } from "@/shared/ui/Skeleton";
 import { useDesktop } from "@/shared/hooks/useDesktop";

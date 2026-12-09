@@ -4,7 +4,7 @@ import { type ChangeEvent, useCallback, useEffect, useImperativeHandle, useLayou
 import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { AskStrip, pendingAsk } from "@/components/chat/AskStrip";
 import { ChatView } from "@/components/chat/ChatView";
-import { PackSheet } from "@/components/pack/PackSheet";
+import { PackSheet } from "@/features/packs/components/PackSheet";
 import { PanelActions, Shell } from "@/shared/ui/Shell";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { useSidebar } from "@/components/sidebar/useSidebar";

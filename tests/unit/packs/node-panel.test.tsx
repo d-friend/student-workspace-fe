@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { NodePanel } from "@/components/pack/NodePanel";
+import { NodePanel } from "@/features/packs/components/NodePanel";
 import { ProjectView, type ProjectViewProps } from "@/features/projects/components/ProjectView";
 import * as api from "@/shared/api/api";
 import { copy, setLocale } from "@/shared/copy/copy";
 import { track } from "@/shared/lib/track";
-import { mapNodeView, mathMap, mathProject, mathReader, sessionsFixture, MATH } from "../../src/app/dev/fixtures/projects/projectsFixture";
+import { mapNodeView, mathMap, mathProject, mathReader, sessionsFixture, MATH } from "../../../src/app/dev/fixtures/projects/projectsFixture";
 
 vi.mock("@/shared/api/api", async original => ({ ...await original<typeof import("@/shared/api/api")>(), getMapNode: vi.fn() }));
 vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));

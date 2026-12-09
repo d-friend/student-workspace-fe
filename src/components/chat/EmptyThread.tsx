@@ -3,7 +3,7 @@ import Link from "next/link";
 import { IconArrowRight, IconArrowsShuffle, IconCalendarEvent, IconCheck, IconFileTypePdf, IconPhotoPlus } from "@tabler/icons-react";
 import { Spin, Bone } from "@/shared/ui/Skeleton";
 import { copy } from "@/shared/copy/copy";
-import { PackUpload } from "@/components/pack/PackUpload";
+import { PackUpload } from "@/features/packs/components/PackUpload";
 import { getSurpriseCard, type Pack, type ProgressItem, type SurpriseCard } from "@/shared/api/api";
 import { progressDateLabel } from "@/features/progress/lib/progress";
 import { track, type TrackEvents } from "@/shared/lib/track";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SubjectChooser } from "@/components/pack/SubjectChooser";
+import { SubjectChooser } from "@/features/packs/components/SubjectChooser";
 import { setExamSubject, type Exam } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import styles from "@/features/exams/Exam.module.css";

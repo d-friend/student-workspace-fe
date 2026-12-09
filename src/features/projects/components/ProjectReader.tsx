@@ -1,8 +1,8 @@
 import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { PackList } from "@/components/pack/PackList";
+import { PackList } from "@/features/packs/components/PackList";
 import { packPhotoUrl, type PackBlock, type PackSummary, type ReaderPage } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { learnMoreMessage } from "@/lib/pack";
+import { learnMoreMessage } from "@/features/packs/lib/pack";
 import { findBlock, headingAbove, pageNumbers } from "@/features/projects/lib/projectMap";
 import { Md, MdInline } from "@/shared/ui/md";
 import styles from "./Project.module.css";

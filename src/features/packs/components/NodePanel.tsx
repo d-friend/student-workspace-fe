@@ -2,7 +2,7 @@ import { IconX } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { getMapNode, type MapItem, type MapNodeView, type PackBlock } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { learnMoreMessage } from "@/lib/pack";
+import { learnMoreMessage } from "@/features/packs/lib/pack";
 import { track } from "@/shared/lib/track";
 import { MdInline } from "@/shared/ui/md";
 import styles from "./Pack.module.css";

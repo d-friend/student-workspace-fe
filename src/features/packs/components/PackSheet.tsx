@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { usePack } from "@/hooks/usePack";
+import { usePack } from "@/features/packs/hooks/usePack";
 import { retryPack, setPackSubject, type Pack } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { badPages, packStage, retryStage } from "@/lib/pack";
+import { badPages, packStage, retryStage } from "@/features/packs/lib/pack";
 import { track } from "@/shared/lib/track";
 import { SubjectChooser } from "./SubjectChooser";
 import styles from "./Pack.module.css";

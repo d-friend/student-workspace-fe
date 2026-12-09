@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import { KIT_CSS } from "@/lib/workspace-kit";
+import { KIT_CSS } from "@/features/tutor/lib/workspace-kit";
 
 // pnpm test runs from the frontend root.
 const appCss = readFileSync(resolve("src/styles/tokens.css"), "utf8");

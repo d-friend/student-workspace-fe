@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { frameDoc } from "@/lib/frame";
+import { frameDoc } from "@/features/tutor/lib/frame";
 
 test("manifest identifies and hashes every versioned vendor file", () => {
   const root = resolve("public/vendor");

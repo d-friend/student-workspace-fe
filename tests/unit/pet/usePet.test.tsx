@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePet } from "@/features/pet/hooks/usePet";
-import type { Bubble, WorkspaceState } from "@/hooks/useWorkspace";
+import type { Bubble, WorkspaceState } from "@/features/tutor/hooks/useWorkspace";
 
 type S = Parameters<typeof usePet>[0];
 

@@ -2,7 +2,7 @@
 // checks); this hook owns what is only about feel: the short windows after an event, and the typing signal.
 import { useCallback, useEffect, useState } from "react";
 
-import type { Bubble, WorkspaceState } from "@/hooks/useWorkspace";
+import type { Bubble, WorkspaceState } from "@/features/tutor/hooks/useWorkspace";
 import { petMood, type PetMood } from "@/features/pet/lib/pet";
 
 const OK_MS = 1300;

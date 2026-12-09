@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { ProjectView } from "@/features/projects/components/ProjectView";
 import { Shell } from "@/shared/ui/Shell";
-import { Sidebar } from "@/components/sidebar/Sidebar";
-import { useSidebar } from "@/components/sidebar/useSidebar";
+import { Sidebar } from "@/features/tutor/components/sidebar/Sidebar";
+import { useSidebar } from "@/features/tutor/components/sidebar/useSidebar";
 import { useDesktop } from "@/shared/hooks/useDesktop";
 import { screenOf, type ProjectScreen } from "@/features/projects/lib/projectMap";
 import { MATH, projectsFixture, projectViews, readers, sessionsFixture } from "../projectsFixture";

@@ -3,10 +3,10 @@ import { useEffect } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { PetAnchorProvider, usePetAnchor } from "@/features/pet/components/PetAnchor";
 import { copy } from "@/shared/copy/copy";
-import { renderBlock } from "@/workspace/blocks";
-import type { BlockCtx } from "@/workspace/types";
+import { renderBlock } from "@/features/tutor/workspace/blocks";
+import type { BlockCtx } from "@/features/tutor/workspace/types";
 import type { Block, Phase, Workspace } from "@/shared/api/types";
-import { WorkspaceView } from "@/workspace/WorkspaceView";
+import { WorkspaceView } from "@/features/tutor/workspace/WorkspaceView";
 
 afterEach(cleanup);
 

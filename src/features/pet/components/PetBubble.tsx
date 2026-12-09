@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { IconLoader2, IconX } from "@tabler/icons-react";
-import type { Bubble } from "@/hooks/useWorkspace";
+import type { Bubble } from "@/features/tutor/hooks/useWorkspace";
 import { copy } from "@/shared/copy/copy";
 import styles from "./PetBubble.module.css";
 

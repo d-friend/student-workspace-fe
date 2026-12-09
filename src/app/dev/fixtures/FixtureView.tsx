@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { PanelActions, Shell } from "@/shared/ui/Shell";
 import { useDesktop } from "@/shared/hooks/useDesktop";
-import type { BlockCtx } from "@/workspace/types";
+import type { BlockCtx } from "@/features/tutor/workspace/types";
 import type { WorkspaceDoc } from "@/shared/api/types";
-import { WorkspaceView } from "@/workspace/WorkspaceView";
+import { WorkspaceView } from "@/features/tutor/workspace/WorkspaceView";
 import styles from "../../page.module.css";
 
 const noop = () => {};

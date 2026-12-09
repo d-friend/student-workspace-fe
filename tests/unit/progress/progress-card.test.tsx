@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { copy, copyFor } from "@/shared/copy/copy";
 import { ProgressCard } from "@/features/progress/components/ProgressCard";
-import { WorkspaceCopy } from "@/workspace/WorkspaceCopy";
+import { WorkspaceCopy } from "@/features/tutor/workspace/WorkspaceCopy";
 import type { StageResult } from "@/features/progress/lib/stageResults";
 import styles from "@/features/progress/components/ProgressCard.module.css";
 

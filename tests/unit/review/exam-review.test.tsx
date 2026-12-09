@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { ReviewBody } from "@/features/review/components/ReviewBody";
-import type { BlockCtx } from "@/workspace/types";
+import type { BlockCtx } from "@/features/tutor/workspace/types";
 import type { Workspace } from "@/shared/api/types";
 
 vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));

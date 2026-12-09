@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { fixtures } from "@/workspace/fixtures";
+import { fixtures } from "@/features/tutor/workspace/fixtures";
 import { FixtureView } from "./FixtureView";
 
 // Visual-test harness: a fixture doc in the real shell. Only reachable when the server was built with NEXT_PUBLIC_FIXTURES=1.

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Bone, InPlace } from "@/shared/ui/Skeleton";
 import { disputeExamItem, getExam, getExamSolution, type Exam } from "@/shared/api/api";
 import { Md, MathInline } from "@/shared/ui/md";
-import { useCopy } from "@/workspace/WorkspaceCopy";
+import { useCopy } from "@/features/tutor/workspace/WorkspaceCopy";
 import styles from "@/features/review/components/ReviewBody.module.css";
 
 /** The exam behind a review: the student's answers and verdicts. Null until loaded, and for someone else's copy. */

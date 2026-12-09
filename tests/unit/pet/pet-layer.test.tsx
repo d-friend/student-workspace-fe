@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PetAnchorProvider, usePetAnchorRef } from "@/features/pet/components/PetAnchor";
 import { PetLayer } from "@/features/pet/components/PetLayer";
-import type { Bubble } from "@/hooks/useWorkspace";
+import type { Bubble } from "@/features/tutor/hooks/useWorkspace";
 import { copy } from "@/shared/copy/copy";
 
 afterEach(() => {

@@ -1,7 +1,7 @@
 import { type ChangeEvent, useRef, useState } from "react";
 import { ExamRowLink } from "@/features/exams/components/ExamRowLink";
 import { PackUpload } from "@/features/packs/components/PackUpload";
-import { Composer } from "@/components/rail/Composer";
+import { Composer } from "@/features/tutor/components/rail/Composer";
 import type { ProjectSessions } from "@/features/projects/hooks/useProjectSessions";
 import type { Pack, Project } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";

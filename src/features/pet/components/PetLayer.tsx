@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import type { ChatActions, ChatState } from "@/components/chat/ChatView";
-import { OfferChips } from "@/components/rail/OfferChips";
-import { OptChips } from "@/components/rail/OptChips";
-import { RestateChips } from "@/components/rail/RestateChips";
+import type { ChatActions, ChatState } from "@/features/tutor/components/chat/ChatView";
+import { OfferChips } from "@/features/tutor/components/rail/OfferChips";
+import { OptChips } from "@/features/tutor/components/rail/OptChips";
+import { RestateChips } from "@/features/tutor/components/rail/RestateChips";
 import { usePet } from "@/features/pet/hooks/usePet";
-import type { Bubble, WorkspaceState } from "@/hooks/useWorkspace";
+import type { Bubble, WorkspaceState } from "@/features/tutor/hooks/useWorkspace";
 import { copy } from "@/shared/copy/copy";
 import { usePetAnchor } from "./PetAnchor";
 import { Pet } from "./Pet";

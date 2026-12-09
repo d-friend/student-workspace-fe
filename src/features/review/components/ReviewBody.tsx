@@ -5,11 +5,11 @@ import { listProjects, listSessions, type Exam } from "@/shared/api/api";
 import { saidText } from "@/features/exams/lib/exam";
 import { reviewUrl, examWhen } from "@/features/review/lib/review";
 import { track } from "@/shared/lib/track";
-import { renderBlock } from "@/workspace/blocks";
+import { renderBlock } from "@/features/tutor/workspace/blocks";
 import { ExamVerdict, SolutionPanel, SolutionToggle, useReviewExam, useSolution } from "@/features/exams/components/ExamCard";
 import { Md, MdInline } from "@/shared/ui/md";
-import { useCopy } from "@/workspace/WorkspaceCopy";
-import type { BlockCtx } from "@/workspace/types";
+import { useCopy } from "@/features/tutor/workspace/WorkspaceCopy";
+import type { BlockCtx } from "@/features/tutor/workspace/types";
 import type { Block, Workspace } from "@/shared/api/types";
 import styles from "./ReviewBody.module.css";
 

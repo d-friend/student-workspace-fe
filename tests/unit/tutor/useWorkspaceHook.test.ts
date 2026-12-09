@@ -84,7 +84,7 @@ it("keeps input across phase switch", async () => {
   expect(screen.getByRole("textbox", { name: copy.lineLabel(1) })).toBe(line);
   expect((line as HTMLInputElement).value).toBe("y' = 3x^2");
   expect((screen.getByRole("textbox", { name: copy.inputLabel }) as HTMLTextAreaElement).value).toBe("đang gõ");
-});
+}, 15_000); // renders two full fixture docs: ~0.3 s idle, but over 4 s when the machine is saturated, against the default 5 s
 
 it("a failed build with nothing to show offers Thử lại, which asks for a rebuild", async () => {
   vi.mocked(api.turn).mockImplementation(async (_s, _m, onDelta, onEvent) => {

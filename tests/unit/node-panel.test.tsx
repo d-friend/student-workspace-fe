@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NodePanel } from "@/components/pack/NodePanel";
-import { ProjectView, type ProjectViewProps } from "@/components/project/ProjectView";
+import { ProjectView, type ProjectViewProps } from "@/features/projects/components/ProjectView";
 import * as api from "@/shared/api/api";
 import { copy, setLocale } from "@/shared/copy/copy";
 import { track } from "@/shared/lib/track";

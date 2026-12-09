@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ProjectView } from "@/components/project/ProjectView";
+import { ProjectView } from "@/features/projects/components/ProjectView";
 import { Shell } from "@/shared/ui/Shell";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { useSidebar } from "@/components/sidebar/useSidebar";
 import { useDesktop } from "@/shared/hooks/useDesktop";
-import { screenOf, type ProjectScreen } from "@/lib/projectMap";
+import { screenOf, type ProjectScreen } from "@/features/projects/lib/projectMap";
 import { MATH, projectsFixture, projectViews, readers, sessionsFixture } from "../projectsFixture";
 
 const noop = () => {};

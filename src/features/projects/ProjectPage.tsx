@@ -3,24 +3,24 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { PackSheet } from "@/components/pack/PackSheet";
-import { ProjectView } from "@/components/project/ProjectView";
+import { ProjectView } from "@/features/projects/components/ProjectView";
 import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { Shell } from "@/shared/ui/Shell";
 import { Sidebar } from "@/components/sidebar/Sidebar";
-import { ProjectSkeleton } from "@/components/project/ProjectSkeleton";
+import { ProjectSkeleton } from "@/features/projects/components/ProjectSkeleton";
 import { Loading } from "@/shared/ui/Skeleton";
 import { useSidebar } from "@/components/sidebar/useSidebar";
 import { useDesktop } from "@/shared/hooks/useDesktop";
 import { useLeaveSession } from "@/shared/hooks/useLeaveSession";
-import { useProject, useReader, useReviewDue } from "@/hooks/useProject";
-import { useProjectSessions } from "@/hooks/useProjectSessions";
+import { useProject, useReader, useReviewDue } from "@/features/projects/hooks/useProject";
+import { useProjectSessions } from "@/features/projects/hooks/useProjectSessions";
 import { type Pack, resumeSession } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { discardHandoffPhotos, stashHandoffPhotos } from "@/shared/lib/photo";
-import { screenOf, trackedTab, type ProjectScreen } from "@/lib/projectMap";
+import { screenOf, trackedTab, type ProjectScreen } from "@/features/projects/lib/projectMap";
 import { reviewUrl } from "@/features/review/lib/review";
 import { track } from "@/shared/lib/track";
-import styles from "@/components/project/Project.module.css";
+import styles from "@/features/projects/components/Project.module.css";
 
 export function ProjectPage() {
   const { id } = useParams<{ id: string }>();

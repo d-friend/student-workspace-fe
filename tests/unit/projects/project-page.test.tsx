@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ProjectPage } from "@/app/projects/ProjectPage";
+import { ProjectPage } from "@/features/projects/ProjectPage";
 import * as api from "@/shared/api/api";
 import { copy, setLocale } from "@/shared/copy/copy";
 import { readPhoto } from "@/shared/lib/photo";
 import { track } from "@/shared/lib/track";
-import { MATH, mapNodeView, mathProject, mathReader, projectsFixture, sessionsFixture } from "../../src/app/dev/fixtures/projects/projectsFixture";
+import { MATH, mapNodeView, mathProject, mathReader, projectsFixture, sessionsFixture } from "../../../src/app/dev/fixtures/projects/projectsFixture";
 
 // Next keeps useSearchParams in step with pushState and the back gesture; the mock does the same from the real jsdom history.
 const nav = vi.hoisted(() => ({ search: "", listeners: new Set<() => void>() }));

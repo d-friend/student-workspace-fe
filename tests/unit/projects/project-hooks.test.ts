@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
-import { useProject, useReader } from "@/hooks/useProject";
-import { useProjectSessions } from "@/hooks/useProjectSessions";
+import { useProject, useReader } from "@/features/projects/hooks/useProject";
+import { useProjectSessions } from "@/features/projects/hooks/useProjectSessions";
 import * as api from "@/shared/api/api";
 
 vi.mock("@/shared/api/api", async original => ({ ...await original<typeof import("@/shared/api/api")>(), getProject: vi.fn(), getReader: vi.fn(), listSessions: vi.fn() }));

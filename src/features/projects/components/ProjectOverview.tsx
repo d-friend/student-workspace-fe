@@ -2,7 +2,7 @@ import { type ChangeEvent, useRef, useState } from "react";
 import { ExamRowLink } from "@/components/exam/ExamRowLink";
 import { PackUpload } from "@/components/pack/PackUpload";
 import { Composer } from "@/components/rail/Composer";
-import type { ProjectSessions } from "@/hooks/useProjectSessions";
+import type { ProjectSessions } from "@/features/projects/hooks/useProjectSessions";
 import type { Pack, Project } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { JPEG_PREFIX, MAX_PHOTOS, readPhoto } from "@/shared/lib/photo";

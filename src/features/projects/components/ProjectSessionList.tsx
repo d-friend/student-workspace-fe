@@ -1,5 +1,5 @@
 import { IconCheck } from "@tabler/icons-react";
-import type { ProjectSessions } from "@/hooks/useProjectSessions";
+import type { ProjectSessions } from "@/features/projects/hooks/useProjectSessions";
 import { Loading } from "@/shared/ui/Skeleton";
 import { copy } from "@/shared/copy/copy";
 import { progressDateLabel } from "@/features/progress/lib/progress";

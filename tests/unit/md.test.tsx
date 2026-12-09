@@ -89,3 +89,47 @@ test("hostile tex produces no links or javascript:", () => {
   expect(c.querySelector('[href], [src], [onclick]')).toBeNull();
   expect(c.innerHTML).not.toMatch(/(href|src)=/);
 });
+
+const cells = (c: HTMLElement) => [...c.querySelectorAll("tr")].map((row) => [...row.children].map((cell) => cell.textContent));
+
+test("pipe table with a header, a separator and body rows, text around it", () => {
+  const c = r("Cho bảng:\n| a | $x^2$ |\n|:--|--:|\n| 1 | **b** |\nTính.");
+  expect(c.querySelectorAll("th")).toHaveLength(2);
+  expect(c.querySelectorAll("td")).toHaveLength(2);
+  expect(c.querySelector("th .katex")).not.toBeNull();
+  expect(c.querySelector("td strong")?.textContent).toBe("b");
+  expect([...c.querySelectorAll("p")].map((p) => p.textContent)).toEqual(["Cho bảng:", "Tính."]);
+});
+
+test("a pipe inside math or escaped does not split a cell", () => {
+  const c = r("| $|x|$ | a\\|b |\n|---|---|\n| $\\|y\\|$ | 2 |");
+  expect(c.querySelectorAll("th")).toHaveLength(2);
+  expect(c.querySelectorAll("th")[1].textContent).toBe("a|b");
+  expect(c.querySelector("td annotation")?.textContent).toBe("|y|");
+  cleanup();
+  expect(r("| 5\\$ | 6\\$ |\n|---|---|").querySelectorAll("th")).toHaveLength(2);
+});
+
+// The two shapes already stored for a table whose rows had no \hline between them.
+test("stored rows glued with \\\\ are shown as rows", () => {
+  const c = r("| Loài | 1 | 2 |\n|---|---|---|\n| Cơ chế | XY | XO \\\\ | G: X, Y \\quad X | G: X, O \\\\ | F | 1 |");
+  expect(cells(c)).toEqual([["Loài", "1", "2"], ["Cơ chế", "XY", "XO"], ["", "G: X, Y \u2003 X", "G: X, O"], ["", "F", "1"]]);
+  cleanup();
+  expect(cells(r("| a | b |\n|---|---|\n| 1 | 2 \\\\\n3 | 4 |"))).toEqual([["a", "b"], ["1", "2"], ["3", "4"]]);
+});
+
+test("text-mode \\\\, \\quad and the sex signs, outside math only", () => {
+  const c = r("a \\\\ b \\qquad c \\male \\female\nd \\\\\ne $\\begin{matrix}1 \\\\ 2\\end{matrix}$");
+  expect(c.querySelectorAll("p > br")).toHaveLength(3);
+  expect(c.querySelector("p")?.textContent).toContain("b \u2003\u2003 c ♂ ♀d");
+  expect(c.querySelector("annotation")?.textContent).toContain("\\\\");
+  cleanup();
+  expect(r("print(\"\\\\n\") \\quadratic").textContent).toBe("print(\"\\\\n\") \\quadratic");
+});
+
+test("\\male and \\female render in math", () => {
+  const c = r("$\\male XY \\times \\female XX$");
+  expect(c.querySelector(".katex-error")).toBeNull();
+  expect(c.querySelector(".katex-html")?.textContent).toContain("♂");
+  expect(c.querySelector(".katex-html")?.textContent).toContain("♀");
+});

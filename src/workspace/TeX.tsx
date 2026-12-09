@@ -21,6 +21,8 @@ export function TeX({ tex, display }: { tex: string; display: boolean }) {
     strict: false,
     trust: false,
     output: "htmlAndMathml",
+    // Not in KaTeX, common in biology papers. A new object each call: KaTeX writes \gdef into it.
+    macros: { "\\male": "\\text{♂}", "\\female": "\\text{♀}" },
   });
   // The only dangerouslySetInnerHTML in the codebase: KaTeX output, trust: false.
   const inner = <span dangerouslySetInnerHTML={{ __html: html }} />;

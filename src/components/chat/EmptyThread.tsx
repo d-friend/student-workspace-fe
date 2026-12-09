@@ -5,7 +5,7 @@ import { Spin, Bone } from "@/shared/ui/Skeleton";
 import { copy } from "@/shared/copy/copy";
 import { PackUpload } from "@/components/pack/PackUpload";
 import { getSurpriseCard, type Pack, type ProgressItem, type SurpriseCard } from "@/shared/api/api";
-import { progressDateLabel } from "@/lib/progress";
+import { progressDateLabel } from "@/features/progress/lib/progress";
 import { track, type TrackEvents } from "@/shared/lib/track";
 import { MdInline } from "@/shared/ui/md";
 import styles from "./EmptyThread.module.css";

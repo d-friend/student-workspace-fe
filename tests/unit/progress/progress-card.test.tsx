@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { copy, copyFor } from "@/shared/copy/copy";
-import { ProgressCard } from "@/workspace/ProgressCard";
+import { ProgressCard } from "@/features/progress/components/ProgressCard";
 import { WorkspaceCopy } from "@/workspace/WorkspaceCopy";
-import type { StageResult } from "@/workspace/stageResults";
-import styles from "@/workspace/ProgressCard.module.css";
+import type { StageResult } from "@/features/progress/lib/stageResults";
+import styles from "@/features/progress/components/ProgressCard.module.css";
 
 afterEach(cleanup);
 const rows: StageResult[] = [

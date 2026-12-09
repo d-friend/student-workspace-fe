@@ -2,10 +2,10 @@ import { useId } from "react";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import type { ProgressItem } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { progressDateLabel, stageLabel, stoppedAt } from "@/lib/progress";
+import { progressDateLabel, stageLabel, stoppedAt } from "@/features/progress/lib/progress";
 import { MdInline } from "@/shared/ui/md";
 import { StagePill } from "./ProgressCard";
-import { stageResults } from "./stageResults";
+import { stageResults } from "@/features/progress/lib/stageResults";
 import styles from "./ProgressCardCompact.module.css";
 
 export function ProgressCardCompact({ item, variant, onOpen }: { item: ProgressItem; variant: "entry" | "page"; onOpen: () => void }) {

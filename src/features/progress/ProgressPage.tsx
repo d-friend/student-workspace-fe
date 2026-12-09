@@ -7,10 +7,10 @@ import { Sidebar } from "@/components/sidebar/Sidebar";
 import { useSidebar } from "@/components/sidebar/useSidebar";
 import { useDesktop } from "@/shared/hooks/useDesktop";
 import { useLeaveSession } from "@/shared/hooks/useLeaveSession";
-import { useProgress } from "@/hooks/useProgress";
-import { useTree } from "@/hooks/useTree";
+import { useProgress } from "@/features/progress/hooks/useProgress";
+import { useTree } from "@/features/progress/hooks/useTree";
 import { resumeSession } from "@/shared/api/api";
-import { progressCards } from "@/lib/progress";
+import { progressCards } from "@/features/progress/lib/progress";
 import { track } from "@/shared/lib/track";
 import { ProgressView } from "./ProgressView";
 

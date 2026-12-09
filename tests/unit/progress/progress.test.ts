@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import type { ProgressItem } from "@/shared/api/api";
 import { setLocale } from "@/shared/copy/copy";
-import { progressCards, progressDateLabel, stoppedAt } from "@/lib/progress";
+import { progressCards, progressDateLabel, stoppedAt } from "@/features/progress/lib/progress";
 
 const item = (extra: Partial<ProgressItem> = {}): ProgressItem => ({
   workspace_id: "w", session_id: "s", phase: "solve", title: "Bài toán", created_at: "2026-11-14T05:00:00Z", tabs: 2,

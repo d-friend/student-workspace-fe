@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import type { TreeNode } from "@/shared/api/api";
-import { defaultCollapsed, mapTree, ROOT_ID, treeRows, visibleOrder } from "@/lib/tree";
-import { edgePath, layoutTree, type LayoutNode, type Placed } from "@/lib/treeLayout";
+import { defaultCollapsed, mapTree, ROOT_ID, treeRows, visibleOrder } from "@/features/progress/lib/tree";
+import { edgePath, layoutTree, type LayoutNode, type Placed } from "@/features/progress/lib/treeLayout";
 
 const leaf = (id: string): LayoutNode => ({ id, children: [] });
 const branch = (id: string, ...children: LayoutNode[]): LayoutNode => ({ id, children });

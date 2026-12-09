@@ -6,7 +6,7 @@ import type { QueueItem } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { fixtures } from "@/workspace/fixtures";
 import { PhaseSwitch } from "@/workspace/PhaseSwitch";
-import { ProgressCard } from "@/workspace/ProgressCard";
+import { ProgressCard } from "@/features/progress/components/ProgressCard";
 import { QueuedPanel } from "@/workspace/QueuedPanel";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });

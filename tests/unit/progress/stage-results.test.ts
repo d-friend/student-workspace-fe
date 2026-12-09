@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { stageResults, type StageEntry, type StageResult } from "@/workspace/stageResults";
+import { stageResults, type StageEntry, type StageResult } from "@/features/progress/lib/stageResults";
 
 const ok = (fields: Partial<StageEntry> = {}): StageEntry => ({ state: "ok", tries: 1, hint: 0, ...fields });
 

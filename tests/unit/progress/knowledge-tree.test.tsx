@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { TreeNode, TreeResponse } from "@/shared/api/api";
 import { copy, setLocale } from "@/shared/copy/copy";
 import { track } from "@/shared/lib/track";
-import { KnowledgeTree } from "@/workspace/KnowledgeTree";
+import { KnowledgeTree } from "@/features/progress/components/KnowledgeTree";
 
 vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 

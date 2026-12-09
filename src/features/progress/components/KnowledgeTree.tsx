@@ -3,8 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import type { TreeResponse } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { track } from "@/shared/lib/track";
-import { defaultCollapsed, mapTree, nodeFill, ROOT_ID, treeRows, visibleOrder, type MapNode } from "@/lib/tree";
-import { edgePath, layoutTree, type Size } from "@/lib/treeLayout";
+import { defaultCollapsed, mapTree, nodeFill, ROOT_ID, treeRows, visibleOrder, type MapNode } from "@/features/progress/lib/tree";
+import { edgePath, layoutTree, type Size } from "@/features/progress/lib/treeLayout";
 import styles from "./KnowledgeTree.module.css";
 
 // rootLabel names the synthetic root (the knowledge tree says its own title; a project map says the subject). trackClicks=false keeps a project map's node ids out of tree_node_clicked.

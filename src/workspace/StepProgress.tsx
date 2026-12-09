@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { IconChevronDown } from "@tabler/icons-react";
 import { track } from "@/shared/lib/track";
-import { lastNamedStage } from "./stageResults";
+import { lastNamedStage } from "@/features/progress/lib/stageResults";
 import { useCopy } from "./WorkspaceCopy";
 import { MdInline } from "@/shared/ui/md";
 import type { Block, StudentWork } from "@/shared/api/types";

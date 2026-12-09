@@ -5,7 +5,7 @@ import { copy } from "@/shared/copy/copy";
 import { renderBlock } from "@/workspace/blocks";
 import type { BlockCtx } from "@/workspace/types";
 import type { Block, CheckResponse, Phase, SavedBlockState, Workspace, WorkspaceDoc } from "@/shared/api/types";
-import { ProgressCard } from "@/workspace/ProgressCard";
+import { ProgressCard } from "@/features/progress/components/ProgressCard";
 import { HelpBar } from "@/workspace/HelpBar";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 import { filledBlank, scaffoldPos } from "@/workspace/blocks/Steps";

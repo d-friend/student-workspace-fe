@@ -2,9 +2,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { ProgressItem } from "@/shared/api/api";
 import { copy, setLocale } from "@/shared/copy/copy";
-import { ProgressCardCompact } from "@/workspace/ProgressCardCompact";
-import pills from "@/workspace/ProgressCard.module.css";
-import styles from "@/workspace/ProgressCardCompact.module.css";
+import { ProgressCardCompact } from "@/features/progress/components/ProgressCardCompact";
+import pills from "@/features/progress/components/ProgressCard.module.css";
+import styles from "@/features/progress/components/ProgressCardCompact.module.css";
 
 const item = (extra: Partial<ProgressItem> = {}): ProgressItem => ({
   workspace_id: "w", session_id: "s", phase: "solve", title: "Chuyển động dòng nước", created_at: "2026-11-14T05:00:00Z", tabs: 2,

@@ -8,7 +8,7 @@ import { NodePanel } from "@/components/pack/NodePanel";
 import type { Pack, Project, ReaderPage } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { mapAsTree, type ProjectScreen } from "@/lib/projectMap";
-import { KnowledgeTree } from "@/workspace/KnowledgeTree";
+import { KnowledgeTree } from "@/features/progress/components/KnowledgeTree";
 import { ProjectOutline } from "./ProjectOutline";
 import { ProjectOverview } from "./ProjectOverview";
 import { ProjectReader } from "./ProjectReader";

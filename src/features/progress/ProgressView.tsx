@@ -6,12 +6,12 @@ import { Bone, Loading } from "@/shared/ui/Skeleton";
 import { useDesktop } from "@/shared/hooks/useDesktop";
 import type { ProgressItem, TreeResponse } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { openProgressSession, progressCards, progressDateLabel } from "@/lib/progress";
+import { openProgressSession, progressCards, progressDateLabel } from "@/features/progress/lib/progress";
 import { track } from "@/shared/lib/track";
-import { nodeCounts, nodeWorkspaces } from "@/lib/tree";
+import { nodeCounts, nodeWorkspaces } from "@/features/progress/lib/tree";
 import { MdInline } from "@/shared/ui/md";
-import { KnowledgeTree } from "@/workspace/KnowledgeTree";
-import { ProgressCardCompact } from "@/workspace/ProgressCardCompact";
+import { KnowledgeTree } from "@/features/progress/components/KnowledgeTree";
+import { ProgressCardCompact } from "@/features/progress/components/ProgressCardCompact";
 import styles from "./ProgressPage.module.css";
 
 type Props = {

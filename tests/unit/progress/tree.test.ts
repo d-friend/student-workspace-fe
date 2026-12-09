@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import type { TreeNode, TreeWorkspace } from "@/shared/api/api";
 import { setLocale } from "@/shared/copy/copy";
-import { nodeCounts, nodeFill, nodeWorkspaces, treeRows } from "@/lib/tree";
+import { nodeCounts, nodeFill, nodeWorkspaces, treeRows } from "@/features/progress/lib/tree";
 
 const node = (id: string, parent_id: string | null, extra: Partial<TreeNode> = {}): TreeNode => ({
   id, level: parent_id === null ? "subject" : "topic", parent_id, name: id, grades: [], attempts: 0, solo: 0, rate: null, unfinished: 0, learned: 0, last_seen: "2026-11-19T08:00:00Z", ...extra,

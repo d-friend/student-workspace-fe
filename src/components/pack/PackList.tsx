@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useId } from "react";
 import type { PackSummary } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { progressDateLabel } from "@/lib/progress";
+import { progressDateLabel } from "@/features/progress/lib/progress";
 import styles from "./Pack.module.css";
 
 // "Vở đã tải": the packs of the subject on screen (or all of them), newest first, each reopens its page.

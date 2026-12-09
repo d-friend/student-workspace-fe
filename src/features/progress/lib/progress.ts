@@ -1,7 +1,7 @@
 import { resumeSession, setActiveWorkspace, type ProgressItem } from "@/shared/api/api";
 import { copy, getLocale } from "@/shared/copy/copy";
 import { track } from "@/shared/lib/track";
-import { lastNamedStage, stageResults } from "@/workspace/stageResults";
+import { lastNamedStage, stageResults } from "@/features/progress/lib/stageResults";
 
 export function progressCards(items: ProgressItem[]): ProgressItem[] {
   return items.filter(item => (item.phase === "solve" || item.phase === "practice") && item.steps?.entries.some(entry => entry.state === "ok"));

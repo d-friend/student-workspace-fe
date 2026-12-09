@@ -2,7 +2,7 @@ import { IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
 import type { ExamRow } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { progressDateLabel } from "@/lib/progress";
+import { progressDateLabel } from "@/features/progress/lib/progress";
 import { track } from "@/shared/lib/track";
 import styles from "@/features/exams/Exam.module.css";
 

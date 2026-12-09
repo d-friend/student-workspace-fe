@@ -2,6 +2,8 @@
 
 Next.js (App Router), TypeScript strict, pnpm. The contract is `../documents/immigration/spec.md`. Build the UI from the design canvas linked in `plan-frontend.md`.
 
+Folder layout, import rules and where new code goes: `docs/architecture.md`. Working conventions: `CLAUDE.md`.
+
 ## Run
 
 ```

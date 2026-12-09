@@ -15,6 +15,19 @@ const eslintConfig = defineConfig([
     // Vendored JSXGraph build (copied by scripts/copy-vendor.mjs).
     "public/vendor/**",
   ]),
+  // Layering (docs/architecture.md): app/ -> features/ -> shared/. Imports only point down.
+  {
+    files: ["src/shared/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["@/features/**", "@/app/**", "**/features/**", "**/app/**"], message: "shared/ must not import from features/ or app/." }] }],
+    },
+  },
+  {
+    files: ["src/features/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [{ group: ["@/app/**", "**/app/**"], message: "features/ must not import from app/: routes import features, never the reverse." }] }],
+    },
+  },
 ]);
 
 export default eslintConfig;

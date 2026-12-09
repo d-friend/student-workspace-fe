@@ -6,7 +6,7 @@ import { type ChangeEvent, useRef, useState } from "react";
 import { InPlace } from "@/shared/ui/Skeleton";
 import { ApiError, createExam } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { isPhoto, MAX_EXAM_PHOTOS, pdfError, readBase64 } from "@/lib/exam";
+import { isPhoto, MAX_EXAM_PHOTOS, pdfError, readBase64 } from "@/features/exams/lib/exam";
 import { JPEG_PREFIX, readPhoto } from "@/shared/lib/photo";
 import styles from "@/features/exams/Exam.module.css";
 

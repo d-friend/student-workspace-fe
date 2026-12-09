@@ -13,7 +13,7 @@ import { Pet } from "@/features/pet/components/Pet";
 import { PetLayer } from "@/features/pet/components/PetLayer";
 import { useLoadingPhase } from "@/shared/ui/Skeleton";
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
-import { SheetSwitcher } from "@/components/work/SheetSwitcher";
+import { SheetSwitcher } from "@/features/exams/components/SheetSwitcher";
 import { WorkspaceFrame } from "@/components/work/WorkspaceFrame";
 import { useDesktop } from "@/shared/hooks/useDesktop";
 import { useWorkspace } from "@/hooks/useWorkspace";

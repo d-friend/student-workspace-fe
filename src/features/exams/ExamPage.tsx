@@ -4,15 +4,15 @@ import { IconArrowLeft, IconClock, IconInfoCircle, IconMinus, IconPlus } from "@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Form, Result } from "@/app/sheet/ExamSheet";
-import { ExamShare } from "@/components/exam/ExamShare";
-import { ExamSubject } from "@/components/exam/ExamSubject";
-import { ExamUpload } from "@/components/exam/ExamUpload";
+import { Form, Result } from "@/features/exams/ExamSheet";
+import { ExamShare } from "@/features/exams/components/ExamShare";
+import { ExamSubject } from "@/features/exams/components/ExamSubject";
+import { ExamUpload } from "@/features/exams/components/ExamUpload";
 import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { Bone, InPlace, Loading } from "@/shared/ui/Skeleton";
 import { ApiError, disputeExamItem, getExam, retryExam, startExam, startExamReview, submitExam, type Exam, type ExamItem, type SheetAnswer, type SheetVerdict } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { clock, MAX_MINUTES, MIN_MINUTES, POLL_MS, suggestedMinutes, TIME_CHIPS, WARN_MS } from "@/lib/exam";
+import { clock, MAX_MINUTES, MIN_MINUTES, POLL_MS, suggestedMinutes, TIME_CHIPS, WARN_MS } from "@/features/exams/lib/exam";
 import { MdInline } from "@/shared/ui/md";
 import styles from "@/features/exams/Exam.module.css";
 

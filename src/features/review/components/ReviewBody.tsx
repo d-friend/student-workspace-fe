@@ -2,11 +2,11 @@ import { IconArrowDown, IconArrowRight, IconArrowUp, IconCheck, IconNotes, IconR
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePetAnchorRef } from "@/features/pet/components/PetAnchor";
 import { listProjects, listSessions, type Exam } from "@/shared/api/api";
-import { saidText } from "@/lib/exam";
+import { saidText } from "@/features/exams/lib/exam";
 import { reviewUrl, examWhen } from "@/features/review/lib/review";
 import { track } from "@/shared/lib/track";
 import { renderBlock } from "@/workspace/blocks";
-import { ExamVerdict, SolutionPanel, SolutionToggle, useReviewExam, useSolution } from "@/workspace/ExamCard";
+import { ExamVerdict, SolutionPanel, SolutionToggle, useReviewExam, useSolution } from "@/features/exams/components/ExamCard";
 import { Md, MdInline } from "@/shared/ui/md";
 import { useCopy } from "@/workspace/WorkspaceCopy";
 import type { BlockCtx } from "@/workspace/types";

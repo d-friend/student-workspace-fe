@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { clock, MAX_PDF_BYTES, pdfError, saidText, suggestedMinutes } from "@/lib/exam";
+import { clock, MAX_PDF_BYTES, pdfError, saidText, suggestedMinutes } from "@/features/exams/lib/exam";
 import { copy } from "@/shared/copy/copy";
 import type { ExamItem } from "@/shared/api/api";
 

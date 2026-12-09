@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { SheetSwitcher } from "@/components/work/SheetSwitcher";
+import { SheetSwitcher } from "@/features/exams/components/SheetSwitcher";
 import { ApiError, getSheet, openSheetItem, resumeSession, type SheetRef, type SheetView } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 

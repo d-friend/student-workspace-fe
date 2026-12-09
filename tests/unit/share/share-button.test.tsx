@@ -1,12 +1,12 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ShareButton } from "@/components/work/ShareButton";
+import { ShareButton } from "@/features/share/components/ShareButton";
 import { copy } from "@/shared/copy/copy";
-import { shareWorkspace } from "@/lib/share";
+import { shareWorkspace } from "@/features/share/lib/share";
 import { track } from "@/shared/lib/track";
 
-vi.mock("@/lib/share", () => ({ shareWorkspace: vi.fn(() => new Promise(() => {})) }));
+vi.mock("@/features/share/lib/share", () => ({ shareWorkspace: vi.fn(() => new Promise(() => {})) }));
 vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 
 const props = { workspaceId: "workspace", sessionId: "session", workspaceCount: 2, sessionUnready: false, title: "Title" };

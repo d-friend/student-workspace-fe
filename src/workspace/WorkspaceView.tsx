@@ -5,7 +5,7 @@ import { usePetAnchorRef } from "@/components/pet/PetAnchor";
 import { copy, copyFor } from "@/shared/copy/copy";
 import { WorkspaceCopy, useCopy } from "./WorkspaceCopy";
 import { workspaceLocale } from "./workspaceLocale";
-import { ShareButton } from "@/components/work/ShareButton";
+import { ShareButton } from "@/features/share/components/ShareButton";
 import { SelectionAsk, type SelectionQuote } from "./SelectionAsk";
 import { BlockBoundary } from "./BlockBoundary";
 import { renderBlock } from "./blocks";

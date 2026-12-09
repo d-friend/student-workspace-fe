@@ -1,7 +1,7 @@
 import { IconShare } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 import { copy } from "@/shared/copy/copy";
-import { shareWorkspace } from "@/lib/share";
+import { shareWorkspace } from "@/features/share/lib/share";
 import { track } from "@/shared/lib/track";
 import styles from "@/features/exams/Exam.module.css";
 

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Bone, Loading } from "@/shared/ui/Skeleton";
 import { ApiError, openSharedExam } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import styles from "./[id]/page.module.css";
+import styles from "./page.module.css";
 
 const requests = new Map<string, Promise<{ examId: string }>>();
 

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { shareUrl, shareWorkspace } from "@/lib/share";
+import { shareUrl, shareWorkspace } from "@/features/share/lib/share";
 
 test("shares the workspace URL and title with native sharing", async () => {
   const share = vi.fn().mockResolvedValue(undefined);

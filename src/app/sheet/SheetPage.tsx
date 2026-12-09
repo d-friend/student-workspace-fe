@@ -7,7 +7,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, getSheet, nameSheet, openSheetItem, resumeSession, type SheetView } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { ExamSheet } from "./ExamSheet";
-import styles from "../s/[id]/page.module.css";
+import styles from "@/features/share/page.module.css";
 import formStyles from "./SheetPage.module.css";
 
 export function SheetPage() {

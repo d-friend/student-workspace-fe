@@ -69,15 +69,38 @@ async function withGuest(send: () => Promise<Response>): Promise<Response> {
   return send();
 }
 
-const post = (path: string, body: unknown, keepalive = false) =>
-  withGuest(() => fetch(path, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body), keepalive }));
 const get = (path: string) => withGuest(() => fetch(path));
+
+// Reads still open, by URL: a second caller gets the same parsed result. Nothing is kept once a read settles.
+const reads = new Map<string, Promise<unknown>>();
+
+function read<T>(path: string, send: (path: string) => Promise<Response> = get): Promise<T> {
+  let open = reads.get(path) as Promise<T> | undefined;
+  if (!open) {
+    const mine: Promise<T> = send(path)
+      .then(async (res) => {
+        if (!res.ok) throw await toApiError(res);
+        return (res.status === 204 ? null : await res.json()) as T;
+      })
+      .finally(() => {
+        if (reads.get(path) === mine) reads.delete(path);
+      });
+    reads.set(path, (open = mine));
+  }
+  return open;
+}
+
+// A write drops the open reads, so a read that follows it never joins one that started before it.
+const write = (path: string, init: RequestInit) => withGuest(() => fetch(path, init)).finally(() => reads.clear());
+const post = (path: string, body: unknown, keepalive = false) =>
+  write(path, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body), keepalive });
 
 export async function hint(sessionId: string, workspaceId: string, blockId: string, item: number, level: number): Promise<string | null> {
   try {
     const res = await fetch(`/api/sessions/${sessionId}/hint`, {
       method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ workspace_id: workspaceId, block_id: blockId, item, level }),
     });
+    reads.clear();
     if (res.status !== 200) return null;
     const body = await res.json();
     return typeof body?.hint === "string" ? body.hint : null;
@@ -127,9 +150,7 @@ export type SurpriseCard = { id: string; title: string; emoji: string; teaser: s
 
 export async function getSurpriseCard(exclude?: string): Promise<SurpriseCard> {
   const query = exclude ? `?${new URLSearchParams({ exclude })}` : "";
-  const res = await get(`/api/starters/surprise${query}`);
-  if (!res.ok) throw await toApiError(res);
-  return res.json();
+  return read(`/api/starters/surprise${query}`);
 }
 
 export async function openStarter(starter: "derivative" | "geometry" | "surprise", id?: string): Promise<{ sessionId: string }> {
@@ -308,7 +329,7 @@ export async function startExamReview(id: string): Promise<{ sessionId: string }
 
 // Files the exam under this subject (a name: the backend matches or creates the node). The student's word, so it replaces an automatic one.
 export async function setExamSubject(id: string, subject: string): Promise<void> {
-  await ok(await withGuest(() => fetch(examPath(id), { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ subject }) })));
+  await ok(await write(examPath(id), { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ subject }) }));
 }
 
 export async function nameSheet(id: string, name: string): Promise<void> {
@@ -332,10 +353,9 @@ export async function currentSession(): Promise<{
   activeId: string | null;
   sheet: SheetRef | null;
 } | null> {
-  const res = await get("/api/sessions/current");
-  if (res.status === 204) return null;
-  if (!res.ok) throw await toApiError(res);
-  const body = await res.json();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const body = await read<any>("/api/sessions/current");
+  if (!body) return null; // 204
   const tabs = (body.tabs ?? []).map((w: { workspace_id: string; phase: Phase; doc: WorkspaceDoc; parent_workspace_id?: string | null; state?: Workspace["state"] }) =>
     ({ id: w.workspace_id, phase: w.phase, doc: w.doc, parent_workspace_id: w.parent_workspace_id, state: w.state }));
   return { sessionId: body.session_id, messages: body.messages, html: body.html ?? null, tabs, activeId: body.active_workspace_id ?? null, sheet: body.sheet ?? null };
@@ -401,7 +421,8 @@ export async function endSession(sessionId: string, reason: "new_problem" | "aba
 export async function sendEvents(
   events: EventPayload[],
 ): Promise<{ accepted: number; rejected: { index: number; reason: string }[] }> {
-  const res = await post("/api/events", { events });
+  // Not post(): events change nothing the shared reads return.
+  const res = await withGuest(() => fetch("/api/events", { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ events }) }));
   if (!res.ok) throw await toApiError(res);
   return res.json();
 }
@@ -479,6 +500,8 @@ export async function turn(
     if (e instanceof TurnError) throw e;
     // The server keeps building after the connection drops (a locked phone), so the caller can wait for it.
     throw new TurnError("stream_lost", e instanceof Error ? e.message : "stream failed");
+  } finally {
+    reads.clear(); // the server writes while it streams
   }
   throw new TurnError("stream_lost", "the reply stream ended before done");
 }
@@ -489,7 +512,7 @@ export type Me = ({ signed_in: false; profile_needed: boolean } | { signed_in: t
 export type Profile = { nickname: string; province: string; grade: number; school: string };
 
 export async function saveProfile(profile: Profile): Promise<void> {
-  const res = await withGuest(() => fetch("/api/guest/profile", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(profile) }));
+  const res = await write("/api/guest/profile", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(profile) });
   if (!res.ok) {
     const error = await toApiError(res);
     throw new ApiError(error.status, error.code, "Profile could not be saved", error.retryAfterS, error.fields);
@@ -498,6 +521,7 @@ export async function saveProfile(profile: Profile): Promise<void> {
 
 export async function setFeatureEmails(on: boolean): Promise<void> {
   const res = await fetch("/api/me/feature-emails", { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ on }) });
+  reads.clear();
   if (!res.ok) throw await toApiError(res);
 }
 
@@ -507,16 +531,12 @@ export async function skipProfile(): Promise<void> {
 }
 
 // Plain fetch, not get(): asking who is signed in must not create a guest.
-export async function authMethods(): Promise<AuthMethods> {
-  const res = await fetch("/api/auth/methods");
-  if (!res.ok) throw await toApiError(res);
-  return res.json();
+export function authMethods(): Promise<AuthMethods> {
+  return read("/api/auth/methods", (path) => fetch(path));
 }
 
-export async function getMe(): Promise<Me> {
-  const res = await fetch("/api/me");
-  if (!res.ok) throw await toApiError(res);
-  return res.json();
+export function getMe(): Promise<Me> {
+  return read("/api/me", (path) => fetch(path));
 }
 
 export async function demoSignIn(email: string, password: string): Promise<Extract<Me, { signed_in: true }>> {
@@ -575,9 +595,7 @@ export type ProgressItem = {
 
 export async function getProgress(limit = 30): Promise<{ items: ProgressItem[] }> {
   const query = new URLSearchParams({ limit: String(limit) });
-  const res = await get(`/api/progress?${query}`);
-  if (!res.ok) throw await toApiError(res);
-  return res.json();
+  return read(`/api/progress?${query}`);
 }
 
 // Knowledge tree (spec §5): only nodes the student touched, plus their ancestors. `rate` is for the fill colour, never printed.
@@ -652,7 +670,7 @@ export async function getPack(id: string): Promise<Pack> {
 }
 
 export async function setPackSubject(id: string, subject: string): Promise<Pack> {
-  const res = await withGuest(() => fetch(`/api/packs/${encodeURIComponent(id)}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ subject }) }));
+  const res = await write(`/api/packs/${encodeURIComponent(id)}`, { method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ subject }) });
   if (!res.ok) throw await toApiError(res);
   return res.json();
 }
@@ -696,9 +714,7 @@ export type ReaderPage = { pack_id: string; file_id: string; ordinal: number; cr
 export type MapNodeView = { node: MapItem; project_id: string; blocks: PackBlock[]; pack_ids: string[] };
 
 export async function listProjects(): Promise<ProjectSummary[]> {
-  const res = await get("/api/projects");
-  if (!res.ok) throw await toApiError(res);
-  return (await res.json()).projects ?? [];
+  return (await read<{ projects?: ProjectSummary[] }>("/api/projects")).projects ?? [];
 }
 
 export async function getProject(id: string): Promise<Project> {
@@ -723,33 +739,29 @@ export async function listSessions(before?: string, limit = 20, projectId?: stri
   const query = new URLSearchParams({ limit: String(limit) });
   if (before !== undefined) query.set("before", before);
   if (projectId !== undefined) query.set("project_id", projectId);
-  const res = await get(`/api/sessions?${query}`);
-  if (!res.ok) throw await toApiError(res);
-  return res.json();
+  return read(`/api/sessions?${query}`);
 }
 
 // Moves a session into a project, or out of every project (null).
 export async function moveSession(sessionId: string, projectId: string | null): Promise<void> {
-  const res = await withGuest(() => fetch(`/api/sessions/${encodeURIComponent(sessionId)}`, {
+  const res = await write(`/api/sessions/${encodeURIComponent(sessionId)}`, {
     method: "PATCH", headers: JSON_HEADERS, body: JSON.stringify({ project_id: projectId }),
-  }));
+  });
   if (!res.ok) throw await toApiError(res);
 }
 
 // The student switched tabs: the server keeps it so the tutor and a reload see the tab they are looking at.
 export async function setActiveWorkspace(sessionId: string, workspaceId: string): Promise<void> {
-  const res = await withGuest(() =>
-    fetch(`/api/sessions/${sessionId}/active`, {
-      method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ workspace_id: workspaceId }), keepalive: true,
-    }),
-  );
+  const res = await write(`/api/sessions/${sessionId}/active`, {
+    method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ workspace_id: workspaceId }), keepalive: true,
+  });
   if (!res.ok) throw await toApiError(res);
 }
 
 export async function deleteSession(sessionId: string): Promise<void> {
-  const res = await withGuest(() => fetch(`/api/sessions/${sessionId}`, {
+  const res = await write(`/api/sessions/${sessionId}`, {
     method: "DELETE", headers: JSON_HEADERS, body: "{}",
-  }));
+  });
   if (!res.ok) throw await toApiError(res);
 }
 
@@ -762,16 +774,14 @@ export async function resumeSession(sessionId: string): Promise<void> {
 
 // Content is saved separately from the content-free event stream.
 export async function putWorkspaceState(id: string, state: NonNullable<Workspace["state"]>): Promise<void> {
-  const res = await withGuest(() => fetch(`/api/workspaces/${id}/state`, {
+  const res = await write(`/api/workspaces/${id}/state`, {
     method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ state }), keepalive: true,
-  }));
+  });
   if (!res.ok) throw await toApiError(res);
 }
 
 // Due cards per project, for the sidebar badge, the project button and the home chip. exam_tomorrow: a review of that project has its test tomorrow.
 export type ReviewCount = { project_id: string; due: number; exam_tomorrow: boolean };
 export async function getReviewCount(): Promise<ReviewCount[]> {
-  const res = await get("/api/review/count");
-  if (!res.ok) throw await toApiError(res);
-  return (await res.json()).projects ?? [];
+  return (await read<{ projects?: ReviewCount[] }>("/api/review/count")).projects ?? [];
 }

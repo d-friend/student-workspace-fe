@@ -1000,11 +1000,10 @@ export function createWorkspace(deps: WorkspaceDeps) {
     }
     const mine = epoch;
     void (async () => {
-      try {
-        await api.createGuest(navigator.language?.slice(0, 20) || undefined);
-      } catch {
+      // Not awaited: a returning visitor already has the cookie. Without one, the read below gets a 401 and joins this call.
+      api.createGuest(navigator.language?.slice(0, 20) || undefined).catch(() => {
         // The first API call retries it (401 no_guest).
-      }
+      });
       let saved: Awaited<ReturnType<typeof api.currentSession>> = null;
       try {
         saved = await api.currentSession();
@@ -1019,7 +1018,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
       } catch {
         // Storage may be unavailable.
       }
-      // The composer is live while the two requests above run: never replace a turn that already started.
+      // The composer is live while the requests above run: never replace a turn that already started.
       let applied: typeof saved = null;
       if (epoch === mine && saved && !busy && messages.length === 0) {
         if (storedHiddenAt !== null && now() - storedHiddenAt >= AWAY_MS) {
@@ -1030,6 +1029,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
         }
       }
       ready = true;
+      const readyMs = Math.round(performance.now()); // since navigation start
       publish();
       let referrerHost: string | undefined;
       try {
@@ -1043,6 +1043,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
         viewport_w: window.innerWidth,
         viewport_h: window.innerHeight,
         restored: applied !== null,
+        ready_ms: readyMs,
       });
       if (applied) {
         track("session_restored", {

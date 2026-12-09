@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 
 import { copy } from "../../src/shared/copy/copy";
-import { fixtures } from "../../src/workspace/fixtures";
+import { fixtures } from "../../src/features/tutor/workspace/fixtures";
 
 // Needs the web server built with NEXT_PUBLIC_FIXTURES=1 (playwright.config.ts).
 // The mobile interaction fixture has its own behavioral spec, not visual baselines.

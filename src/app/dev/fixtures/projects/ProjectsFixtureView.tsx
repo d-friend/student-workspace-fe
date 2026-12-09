@@ -1,8 +1,8 @@
 "use client";
 
 import { Shell } from "@/shared/ui/Shell";
-import { Sidebar } from "@/components/sidebar/Sidebar";
-import { useSidebar } from "@/components/sidebar/useSidebar";
+import { Sidebar } from "@/features/tutor/components/sidebar/Sidebar";
+import { useSidebar } from "@/features/tutor/components/sidebar/useSidebar";
 import { useDesktop } from "@/shared/hooks/useDesktop";
 import { projectsFixture, sessionsFixture } from "./projectsFixture";
 

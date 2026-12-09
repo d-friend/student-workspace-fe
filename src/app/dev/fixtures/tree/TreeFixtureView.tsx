@@ -2,7 +2,7 @@
 
 import { Shell } from "@/shared/ui/Shell";
 import { useDesktop } from "@/shared/hooks/useDesktop";
-import { ProgressView } from "../../../progress/ProgressView";
+import { ProgressView } from "@/features/progress/ProgressView";
 import { progressFixture, treeFixture } from "./treeFixture";
 
 export function TreeFixtureView() {

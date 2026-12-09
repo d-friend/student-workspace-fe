@@ -2,10 +2,10 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { ApiError } from "@/shared/api/api";
-import { adminGet, clearToken, readToken, saveToken } from "@/lib/admin";
-import { CostSection, FeaturesSection, FeedbackSection, GuestsSection, GuestTimeline, HealthSection, LatencySection, SheetsSection, ThesisSection, UsersSection } from "./sections";
-import { BusinessSection } from "./BusinessSection";
-import styles from "./admin.module.css";
+import { adminGet, clearToken, readToken, saveToken } from "@/features/admin/lib/admin";
+import { CostSection, FeaturesSection, FeedbackSection, GuestsSection, GuestTimeline, HealthSection, LatencySection, SheetsSection, ThesisSection, UsersSection } from "@/features/admin/sections";
+import { BusinessSection } from "@/features/admin/BusinessSection";
+import styles from "@/features/admin/admin.module.css";
 
 const DAYS = [
   [1, "Today"],

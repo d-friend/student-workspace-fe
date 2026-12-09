@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "vitest";
-import { frameDoc } from "@/lib/frame";
+import { frameDoc } from "@/features/tutor/lib/frame";
 
 test("manifest identifies and hashes every versioned vendor file", () => {
   const root = resolve("public/vendor");
@@ -22,9 +22,12 @@ test("manifest identifies and hashes every versioned vendor file", () => {
   }
 });
 
-// The prompt lives in the sibling backend repo, which CI does not check out.
-test.skipIf(!existsSync("../backend/app/agent/prompts/simulator.md"))("every library load in the planner table resolves to a vendored file", () => {
-  const prompt = readFileSync("../backend/app/agent/prompts/simulator.md", "utf8");
+// The prompt lives in the sibling backend repo, which CI does not check out. When the checkout is there the file must be too,
+// so moving the prompt fails this test instead of silently skipping it.
+const SIMULATOR_PROMPT = "../backend/app/prompts/simulator/system.md";
+test.skipIf(!existsSync("../backend"))("every library load in the planner table resolves to a vendored file", () => {
+  expect(existsSync(SIMULATOR_PROMPT), `${SIMULATOR_PROMPT} is missing: update this path if the backend moved the simulator prompt`).toBe(true);
+  const prompt = readFileSync(SIMULATOR_PROMPT, "utf8");
   const table = prompt.split("\n").filter((line) => line.startsWith("| ") && line.includes("<script"));
   expect(table).toHaveLength(5);
   const origin = "https://dfriend.test";

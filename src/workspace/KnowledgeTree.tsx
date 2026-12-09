@@ -1,8 +1,8 @@
 import { IconChevronLeft, IconMinus, IconPlus } from "@tabler/icons-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import type { TreeResponse } from "@/lib/api";
-import { copy } from "@/lib/copy";
-import { track } from "@/lib/track";
+import type { TreeResponse } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 import { defaultCollapsed, mapTree, nodeFill, ROOT_ID, treeRows, visibleOrder, type MapNode } from "@/lib/tree";
 import { edgePath, layoutTree, type Size } from "@/lib/treeLayout";
 import styles from "./KnowledgeTree.module.css";

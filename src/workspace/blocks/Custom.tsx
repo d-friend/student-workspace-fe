@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { WorkspaceFrame } from "@/components/work/WorkspaceFrame";
 import { useCopy } from "../WorkspaceCopy";
 import { customFrames, frameDoc } from "@/lib/frame";
-import type { Block, BlockProps } from "../types";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./blocks.module.css";
 
 type CustomBlock = Extract<Block, { type: "custom" }>;

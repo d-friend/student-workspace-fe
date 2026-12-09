@@ -1,6 +1,6 @@
 // Luyện đề (documents/exam-sheet/spec-v3.md): the rules the pages share.
-import type { ExamItem, SheetAnswer } from "./api";
-import { copy } from "./copy";
+import type { ExamItem, SheetAnswer } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
 export const MAX_PDF_BYTES = 10 * 1024 * 1024;
 export const TIME_CHIPS = [15, 45, 60, 90];

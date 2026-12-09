@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { ApiError, saveProfile, skipProfile } from "@/lib/api";
+import { ApiError, saveProfile, skipProfile } from "@/shared/api/api";
 
 const profile = { nickname: "An", province: "Hà Nội", grade: 8, school: "Trường A" };
 afterEach(() => vi.unstubAllGlobals());

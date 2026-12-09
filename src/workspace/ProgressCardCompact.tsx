@@ -1,9 +1,9 @@
 import { useId } from "react";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
-import type { ProgressItem } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import type { ProgressItem } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { progressDateLabel, stageLabel, stoppedAt } from "@/lib/progress";
-import { MdInline } from "./md";
+import { MdInline } from "@/shared/ui/md";
 import { StagePill } from "./ProgressCard";
 import { stageResults } from "./stageResults";
 import styles from "./ProgressCardCompact.module.css";

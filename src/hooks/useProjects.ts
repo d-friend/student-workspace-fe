@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { listProjects, type ProjectSummary } from "@/lib/api";
-import { readCache, writeCache } from "@/lib/sideCache";
+import { listProjects, type ProjectSummary } from "@/shared/api/api";
+import { readCache, writeCache } from "@/shared/lib/sideCache";
 
 // The student's projects, most recently active first. A failed load shows no list: the sidebar's chats do not depend on it.
 // enabled=false skips the request (the sidebar is hidden, or the caller already has the list); a new `refresh` value asks again.

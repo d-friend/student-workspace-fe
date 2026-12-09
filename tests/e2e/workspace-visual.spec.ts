@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "./fixtures";
 
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 import { fixtures } from "../../src/workspace/fixtures";
 
 // Needs the web server built with NEXT_PUBLIC_FIXTURES=1 (playwright.config.ts).

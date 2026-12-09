@@ -1,5 +1,5 @@
 // "Tự giải" (documents/solve-yourself/spec.md): before each gated step the student picks what to do next.
-import type { Block, SavedBlockState, SolveMode, StudentWork } from "./types";
+import type { Block, SavedBlockState, SolveMode, StudentWork } from "@/shared/api/types";
 
 type StepsBlock = Extract<Block, { type: "steps" }>;
 type SavedSteps = Extract<SavedBlockState, { type: "steps" }>;

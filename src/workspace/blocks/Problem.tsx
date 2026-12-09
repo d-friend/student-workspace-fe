@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useCopy } from "../WorkspaceCopy";
-import { Md, MdInline } from "../md";
-import type { Block, BlockProps } from "../types";
+import { Md, MdInline } from "@/shared/ui/md";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./working.module.css";
 
 type Problem = Extract<Block, { type: "problem" }>;

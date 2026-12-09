@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { FeedbackButton } from "./FeedbackButton";
 import { ThemeToggle } from "./ThemeToggle";
 import styles from "./Shell.module.css";

@@ -2,12 +2,12 @@ import { StrictMode } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import SharedPage from "@/app/s/[id]/page";
-import { ApiError, openSharedWorkspace, resumeSession } from "@/lib/api";
+import { ApiError, openSharedWorkspace, resumeSession } from "@/shared/api/api";
 
 const params = vi.hoisted(() => ({ id: "" }));
 vi.mock("next/navigation", () => ({ useParams: () => params }));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@/lib/api")>(),
+vi.mock("@/shared/api/api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/shared/api/api")>(),
   openSharedWorkspace: vi.fn(),
   resumeSession: vi.fn(),
 }));

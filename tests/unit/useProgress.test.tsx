@@ -1,11 +1,11 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import * as api from "@/lib/api";
+import * as api from "@/shared/api/api";
 import { useProgress } from "@/hooks/useProgress";
 
-vi.mock("@/lib/api", async original => ({
-  ...await original<typeof import("@/lib/api")>(), createGuest: vi.fn(), getProgress: vi.fn(),
+vi.mock("@/shared/api/api", async original => ({
+  ...await original<typeof import("@/shared/api/api")>(), createGuest: vi.fn(), getProgress: vi.fn(),
 }));
 beforeEach(() => {
   vi.mocked(api.createGuest).mockResolvedValue({ guestId: "g", created: false });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { listSessions, type SessionSummary } from "@/lib/api";
+import { listSessions, type SessionSummary } from "@/shared/api/api";
 
 export type ProjectSessions = { sessions: SessionSummary[]; ready: boolean; failed: boolean; hasMore: boolean; loadingMore: boolean; more: () => void };
 

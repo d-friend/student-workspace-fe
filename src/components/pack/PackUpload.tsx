@@ -1,10 +1,10 @@
 import { IconPhotoPlus } from "@tabler/icons-react";
 import { type ChangeEvent, type ReactNode, useRef, useState } from "react";
-import { createPack, type Pack } from "@/lib/api";
-import { InPlace } from "@/components/Skeleton";
-import { copy } from "@/lib/copy";
+import { createPack, type Pack } from "@/shared/api/api";
+import { InPlace } from "@/shared/ui/Skeleton";
+import { copy } from "@/shared/copy/copy";
 import { MAX_PACK_PHOTOS, uploadError } from "@/lib/pack";
-import { readPhoto } from "@/lib/photo";
+import { readPhoto } from "@/shared/lib/photo";
 import styles from "./Pack.module.css";
 
 // "Tải vở / sách" on home, "Cập nhật vở" inside a project (projectId set: the server skips the subject stage). Photos of notes, up to 10.

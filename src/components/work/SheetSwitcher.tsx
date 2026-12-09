@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
-import { getSheet, openSheetItem, resumeSession, type SheetRef, type SheetView } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { getSheet, openSheetItem, resumeSession, type SheetRef, type SheetView } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import styles from "./SheetSwitcher.module.css";
 
 export function SheetSwitcher({ sheet, busy, beforeSwitch, onSwitched }: {

@@ -1,4 +1,4 @@
-import type { MapItem, MapNodeView, Mastery, PackBlock, PackSummary, Project, ProjectSummary, ReaderPage, SessionSummary } from "@/lib/api";
+import type { MapItem, MapNodeView, Mastery, PackBlock, PackSummary, Project, ProjectSummary, ReaderPage, SessionSummary } from "@/shared/api/api";
 
 // Rounded to the hour so the server and client renders of this dev page agree on every timestamp.
 const hours = (h: number) => new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - h * 3_600_000).toISOString();

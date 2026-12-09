@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 test("a new student saves their profile once", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });

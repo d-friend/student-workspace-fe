@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { renderBlock } from "@/workspace/blocks";
-import type { Block, BlockCtx, CheckResponse } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block, CheckResponse } from "@/shared/api/types";
 
 afterEach(cleanup);
 

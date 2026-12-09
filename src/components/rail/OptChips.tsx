@@ -1,4 +1,4 @@
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import styles from "./Chips.module.css";
 
 export type OptKind = "why" | "offer" | "answer";

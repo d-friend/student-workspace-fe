@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { IconLoader2, IconX } from "@tabler/icons-react";
 import type { Bubble } from "@/hooks/useWorkspace";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import styles from "./PetBubble.module.css";
 
 export type SpokenBubble = Extract<Bubble, { kind: "agent" | "error" | "note" }>;

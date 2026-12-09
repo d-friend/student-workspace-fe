@@ -2,8 +2,8 @@
 
 import { useSyncExternalStore } from "react";
 import { IconMoon, IconSun } from "@tabler/icons-react";
-import { copy } from "@/lib/copy";
-import { currentTheme, setTheme, subscribeTheme } from "@/lib/theme";
+import { copy } from "@/shared/copy/copy";
+import { currentTheme, setTheme, subscribeTheme } from "@/shared/lib/theme";
 import styles from "./ThemeToggle.module.css";
 
 export function ThemeToggle() {

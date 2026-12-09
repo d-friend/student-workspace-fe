@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createGuest, getProgress, type ProgressItem } from "@/lib/api";
+import { createGuest, getProgress, type ProgressItem } from "@/shared/api/api";
 
 type State = { items: ProgressItem[]; ready: boolean; failed: boolean };
 

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { matchQueued, type QueuedAnswer } from "@/workspace/queued";
-import type { Block } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 
 const choice: QueuedAnswer = { blockId: "s", item: 0, input: "choice", prompt: "Start?", optionText: "Differentiate" };
 const steps = (scaffold: Extract<Block, { type: "steps" }>["scaffold"]): Extract<Block, { type: "steps" }> => ({ type: "steps", id: "s", input: "math", problem_id: "p", scaffold });

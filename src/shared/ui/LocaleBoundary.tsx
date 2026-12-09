@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, type ReactNode, useEffect, useSyncExternalStore } from "react";
-import { detectLocale, setLocale } from "@/lib/copy";
+import { detectLocale, setLocale } from "@/shared/copy/copy";
 
 const subscribe = () => () => {};
 

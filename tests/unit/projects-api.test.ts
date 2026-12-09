@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createPack, createSession, getMapNode, getProject, getReader, listProjects, listSessions, moveSession } from "@/lib/api";
+import { createPack, createSession, getMapNode, getProject, getReader, listProjects, listSessions, moveSession } from "@/shared/api/api";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 // A fresh Response per call: a body can be read once.

@@ -2,9 +2,9 @@
 
 import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import { IconDots, IconShare } from "@tabler/icons-react";
-import { copy, copyFor } from "@/lib/copy";
+import { copy, copyFor } from "@/shared/copy/copy";
 import { shareWorkspace } from "@/lib/share";
-import { track } from "@/lib/track";
+import { track } from "@/shared/lib/track";
 import styles from "./ShareButton.module.css";
 
 export function ShareButton({ workspaceId, sessionId, workspaceCount, sessionUnready, title, disabled = false, blocked = false, overflow }: {

@@ -1,5 +1,5 @@
-import { copy } from "@/lib/copy";
-import { JPEG_PREFIX } from "@/lib/photo";
+import { copy } from "@/shared/copy/copy";
+import { JPEG_PREFIX } from "@/shared/lib/photo";
 import styles from "./PhotoGrid.module.css";
 
 export function PhotoGrid({ photos }: { photos: string[] }) {

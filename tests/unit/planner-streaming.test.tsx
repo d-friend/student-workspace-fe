@@ -5,19 +5,20 @@ import Page from "@/app/page";
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
 import { PetAnchorProvider, usePetAnchor } from "@/components/pet/PetAnchor";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import * as api from "@/lib/api";
-import type { Preview, TurnEvent } from "@/lib/api";
-import { copyFor, setLocale } from "@/lib/copy";
+import * as api from "@/shared/api/api";
+import type { Preview, TurnEvent } from "@/shared/api/api";
+import { copyFor, setLocale } from "@/shared/copy/copy";
 import { Steps } from "@/workspace/blocks/Steps";
-import type { Block, BlockCtx, WorkspaceDoc } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block, WorkspaceDoc } from "@/shared/api/types";
 
-vi.mock("@/lib/api", async (original) => ({
-  ...(await original<typeof import("@/lib/api")>()),
+vi.mock("@/shared/api/api", async (original) => ({
+  ...(await original<typeof import("@/shared/api/api")>()),
   createGuest: vi.fn(), currentSession: vi.fn(), createSession: vi.fn(), endSession: vi.fn(),
   turn: vi.fn(), check: vi.fn(), putWorkspaceState: vi.fn(),
   getProgress: vi.fn().mockResolvedValue({ items: [] }),
 }));
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 
 const en = copyFor("en");
 const viCopy = copyFor("vi");

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 import { MATH, projectsFixture, projectViews, sessionsFixture } from "../../src/app/dev/fixtures/projects/projectsFixture";
 
 // What a student sees while a page waits on the network: a skeleton the size of the content (after a short delay, never for a fast load),

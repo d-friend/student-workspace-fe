@@ -2,9 +2,10 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useEffect } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { PetAnchorProvider, usePetAnchor } from "@/components/pet/PetAnchor";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { renderBlock } from "@/workspace/blocks";
-import type { Block, BlockCtx, Phase, Workspace } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block, Phase, Workspace } from "@/shared/api/types";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 
 afterEach(cleanup);

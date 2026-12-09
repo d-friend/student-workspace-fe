@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 import { MATH, mapNodeView, projectsFixture, projectViews, readers, sessionsFixture } from "../../src/app/dev/fixtures/projects/projectsFixture";
 
 // The project page. The projects API is not on the mock backend yet, so its calls are answered in the browser from the dev fixture.

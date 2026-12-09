@@ -1,5 +1,6 @@
-import { Md } from "../md";
-import type { Block, BlockProps } from "../types";
+import { Md } from "@/shared/ui/md";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./blocks.module.css";
 
 export function Text({ block }: BlockProps<Extract<Block, { type: "text" }>>) {

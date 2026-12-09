@@ -1,8 +1,8 @@
 import { type KeyboardEvent, type Ref, useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { IconCamera, IconPhoto, IconPlus, IconX } from "@tabler/icons-react";
-import { copy } from "@/lib/copy";
-import { MAX_PHOTOS } from "@/lib/photo";
-import { useDesktop } from "@/hooks/useDesktop";
+import { copy } from "@/shared/copy/copy";
+import { MAX_PHOTOS } from "@/shared/lib/photo";
+import { useDesktop } from "@/shared/hooks/useDesktop";
 import styles from "./Composer.module.css";
 
 export type ComposerProps = {

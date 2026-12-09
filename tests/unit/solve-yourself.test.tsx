@@ -3,11 +3,12 @@ import { afterEach, expect, test, vi } from "vitest";
 import { PetAnchorProvider } from "@/components/pet/PetAnchor";
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
 import { createWorkspace } from "@/hooks/useWorkspace";
-import type { Preview, TurnEvent } from "@/lib/api";
-import { check } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import type { Preview, TurnEvent } from "@/shared/api/api";
+import { check } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { fixtures } from "@/workspace/fixtures";
-import type { Block, BlockCtx, StudentWork, Workspace, WorkspaceDoc } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block, StudentWork, Workspace, WorkspaceDoc } from "@/shared/api/types";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });

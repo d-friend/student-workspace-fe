@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { customFrames } from "@/lib/frame";
-import { ApiError, TurnError, type Preview, type TurnEvent } from "@/lib/api";
-import { copy, copyFor } from "@/lib/copy";
-import { MAX_PHOTOS } from "@/lib/photo";
+import { ApiError, TurnError, type Preview, type TurnEvent } from "@/shared/api/api";
+import { copy, copyFor } from "@/shared/copy/copy";
+import { MAX_PHOTOS } from "@/shared/lib/photo";
 import { createWorkspace } from "@/hooks/useWorkspace";
 import { fixtures } from "@/workspace/fixtures";
-import type { Phase, Workspace } from "@/workspace/types";
+import type { Phase, Workspace } from "@/shared/api/types";
 
 const HTML_REPLY = "Mình đọc đề là: x.\n```html\n<p>x</p>\n```";
 const DONE = { turnId: "t", stopReason: "end_turn" };

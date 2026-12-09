@@ -1,7 +1,8 @@
 import { IconAlertTriangle, IconBookmark, IconBulb, IconNotes, IconRepeat } from "@tabler/icons-react";
 import { useCopy } from "../WorkspaceCopy";
-import { Md } from "../md";
-import type { Block, BlockProps } from "../types";
+import { Md } from "@/shared/ui/md";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./blocks.module.css";
 
 const TONES = { idea: IconBulb, remember: IconBookmark, warning: IconAlertTriangle, note: IconNotes, mistake: IconRepeat };

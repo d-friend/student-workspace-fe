@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useDesktop } from "@/hooks/useDesktop";
+import { useDesktop } from "@/shared/hooks/useDesktop";
 
 export function useSidebar() {
   const desktop = useDesktop();

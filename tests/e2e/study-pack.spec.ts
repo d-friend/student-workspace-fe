@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 // Runs against the mock backend (MOCK=true), with no browser mocks for the projects API. Any photo reads as one page on Ôm's law, filed
 // under Vật lí: a chapter (Điện học), a lesson (Định luật Ôm, linked to the global topic) and a concept under it.

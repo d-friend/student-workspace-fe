@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { expect, test, type Page } from "./fixtures";
 
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 // History/login/roadmap spec §4.1: tab labels identify workspace titles, not phases.
 const SOLVE = "Ca nô xuôi và ngược dòng";

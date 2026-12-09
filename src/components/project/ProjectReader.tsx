@@ -1,10 +1,10 @@
 import { type KeyboardEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { PackList } from "@/components/pack/PackList";
-import { packPhotoUrl, type PackBlock, type PackSummary, type ReaderPage } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { packPhotoUrl, type PackBlock, type PackSummary, type ReaderPage } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { learnMoreMessage } from "@/lib/pack";
 import { findBlock, headingAbove, pageNumbers } from "@/lib/projectMap";
-import { Md, MdInline } from "@/workspace/md";
+import { Md, MdInline } from "@/shared/ui/md";
 import styles from "./Project.module.css";
 
 // "Nguồn": every photo of the project's notes in order, each next to the text read from it. Tapping a passage offers Học thêm.

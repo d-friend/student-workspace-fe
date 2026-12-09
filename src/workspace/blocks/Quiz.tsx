@@ -1,8 +1,9 @@
 import { IconAlertTriangle, IconCheck } from "@tabler/icons-react";
 import { useId, useRef, useState } from "react";
 import { useCopy } from "../WorkspaceCopy";
-import { Md } from "../md";
-import type { Block, BlockProps } from "../types";
+import { Md } from "@/shared/ui/md";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./blocks.module.css";
 
 type Quiz = Extract<Block, { type: "quiz" }>;

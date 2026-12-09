@@ -1,5 +1,6 @@
-import { MdInline } from "../md";
-import type { BlockProps, Block } from "../types";
+import { MdInline } from "@/shared/ui/md";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./blocks.module.css";
 
 export function Heading({ block }: BlockProps<Extract<Block, { type: "heading" }>>) {

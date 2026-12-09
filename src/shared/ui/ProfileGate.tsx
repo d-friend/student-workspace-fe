@@ -1,8 +1,8 @@
 "use client";
 
 import { type FormEvent, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { ApiError, getMe, saveProfile, skipProfile } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { ApiError, getMe, saveProfile, skipProfile } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import styles from "./ProfileGate.module.css";
 import { FeatureEmailPrompt } from "./FeatureEmailPrompt";
 

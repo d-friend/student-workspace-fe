@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { SubjectChooser } from "@/components/pack/SubjectChooser";
-import { ProfileGate } from "@/components/ProfileGate";
+import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { usePack } from "@/hooks/usePack";
-import { packPhotoUrl, retryPack, setPackSubject, type Pack } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { packPhotoUrl, retryPack, setPackSubject, type Pack } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { badPages, retryStage } from "@/lib/pack";
-import { track } from "@/lib/track";
-import { Md, MdInline } from "@/workspace/md";
+import { track } from "@/shared/lib/track";
+import { Md, MdInline } from "@/shared/ui/md";
 import styles from "./PackPage.module.css";
 
 const VIA = ["status_sheet", "list", "node_source"] as const;

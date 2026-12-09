@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createTracker, FLUSH_AFTER_MS, MAX_BATCH } from "@/lib/track";
+import { createTracker, FLUSH_AFTER_MS, MAX_BATCH } from "@/shared/lib/track";
 
 const photoProps = { has_photo: false, photo_count: 0, has_text: true, text_len: 4, had_events: false, queued: false };
 

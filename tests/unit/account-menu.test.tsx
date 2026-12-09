@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountMenu } from "@/components/sidebar/AccountMenu";
-import { copy, setLocale } from "@/lib/copy";
+import { copy, setLocale } from "@/shared/copy/copy";
 
 const assign = vi.fn();
 const reload = vi.fn();

@@ -1,5 +1,5 @@
-import { getLocale, type Locale } from "@/lib/copy";
-import type { WorkspaceDoc } from "./types";
+import { getLocale, type Locale } from "@/shared/copy/copy";
+import type { WorkspaceDoc } from "@/shared/api/types";
 
 // shortcut: infer from text and fall back to browser locale for math-only problems.
 export function workspaceLocale(doc: WorkspaceDoc): Locale {

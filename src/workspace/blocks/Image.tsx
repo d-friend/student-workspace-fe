@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { MdInline } from "../md";
-import type { Block, BlockProps } from "../types";
+import { MdInline } from "@/shared/ui/md";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./blocks.module.css";
 
 export function ImageBlock({ block }: BlockProps<Extract<Block, { type: "image" }>>) {

@@ -8,7 +8,7 @@ import { OptChips } from "@/components/rail/OptChips";
 import { RestateChips } from "@/components/rail/RestateChips";
 import { usePet } from "@/hooks/usePet";
 import type { Bubble, WorkspaceState } from "@/hooks/useWorkspace";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { usePetAnchor } from "./PetAnchor";
 import { Pet } from "./Pet";
 import { PetBubble, type SpokenBubble } from "./PetBubble";

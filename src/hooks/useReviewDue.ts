@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getReviewCount, listProjects } from "@/lib/api";
+import { getReviewCount, listProjects } from "@/shared/api/api";
 
 export type ReviewChip = { due: number; projectId: string; subject: string; examTomorrow: boolean };
 

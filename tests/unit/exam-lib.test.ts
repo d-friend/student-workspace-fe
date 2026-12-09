@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { clock, MAX_PDF_BYTES, pdfError, saidText, suggestedMinutes } from "@/lib/exam";
-import { copy } from "@/lib/copy";
-import type { ExamItem } from "@/lib/api";
+import { copy } from "@/shared/copy/copy";
+import type { ExamItem } from "@/shared/api/api";
 
 const item = (kind: ExamItem["kind"], parts = 0): ExamItem => ({
   position: 1, label: "Câu 1", kind, figure: null,

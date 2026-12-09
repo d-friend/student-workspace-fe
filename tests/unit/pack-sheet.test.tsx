@@ -1,12 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { PackSheet } from "@/components/pack/PackSheet";
-import * as api from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
-import { track } from "@/lib/track";
+import * as api from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 
-vi.mock("@/lib/api", async original => ({ ...await original<typeof import("@/lib/api")>(), getPack: vi.fn(), retryPack: vi.fn(), setPackSubject: vi.fn() }));
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/api/api", async original => ({ ...await original<typeof import("@/shared/api/api")>(), getPack: vi.fn(), retryPack: vi.fn(), setPackSubject: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 
 const pack = (extra: Partial<api.Pack> = {}): api.Pack => ({

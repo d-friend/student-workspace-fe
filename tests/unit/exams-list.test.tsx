@@ -1,17 +1,17 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import ExamsPage from "@/app/exams/page";
-import * as api from "@/lib/api";
-import { copy } from "@/lib/copy";
+import * as api from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useParams: () => ({}), useRouter: () => ({ push }) }));
 const track = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/track", () => ({ track }));
+vi.mock("@/shared/lib/track", () => ({ track }));
 const readPhoto = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/photo", async (original) => ({ ...await original<typeof import("@/lib/photo")>(), readPhoto }));
-vi.mock("@/lib/api", async (original) => ({
-  ...await original<typeof import("@/lib/api")>(),
+vi.mock("@/shared/lib/photo", async (original) => ({ ...await original<typeof import("@/shared/lib/photo")>(), readPhoto }));
+vi.mock("@/shared/api/api", async (original) => ({
+  ...await original<typeof import("@/shared/api/api")>(),
   createGuest: vi.fn(), getMe: vi.fn(), authMethods: vi.fn(), listSessions: vi.fn(), listProjects: vi.fn(),
   getReviewCount: vi.fn(), listExams: vi.fn(), createExam: vi.fn(),
 }));

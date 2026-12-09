@@ -1,4 +1,4 @@
-import { copy, getLocale } from "./copy";
+import { copy, getLocale } from "@/shared/copy/copy";
 
 const dayNumber = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
 

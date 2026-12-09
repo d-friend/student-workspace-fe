@@ -1,4 +1,4 @@
-import type { ProgressItem, TreeNode, TreeResponse, TreeWorkspace } from "@/lib/api";
+import type { ProgressItem, TreeNode, TreeResponse, TreeWorkspace } from "@/shared/api/api";
 
 // Rounded to the hour so the server and client renders of this dev page agree on every timestamp.
 const hours = (h: number) => new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000 - h * 3_600_000).toISOString();

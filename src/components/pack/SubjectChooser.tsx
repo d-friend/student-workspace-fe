@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import styles from "./Pack.module.css";
 
 // One tap on a guess, or "Môn khác" and a typed name. The caller starts the pipeline again with the answer.

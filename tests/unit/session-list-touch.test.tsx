@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen, act } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { SessionList } from "@/components/sidebar/SessionList";
-import type { SessionSummary } from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
+import type { SessionSummary } from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
 
 const session: SessionSummary = {
   id: "one", title: "A lesson", created_at: new Date().toISOString(), last_active_at: new Date().toISOString(),

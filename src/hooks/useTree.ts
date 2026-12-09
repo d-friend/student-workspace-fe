@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createGuest, getTree, type TreeResponse } from "@/lib/api";
+import { createGuest, getTree, type TreeResponse } from "@/shared/api/api";
 
 type State = { tree: TreeResponse | null; ready: boolean };
 

@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { copy, copyFor, setLocale } from "@/lib/copy";
+import { copy, copyFor, setLocale } from "@/shared/copy/copy";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 import { blankSides } from "@/workspace/blocks/Steps";
 import { workspaceLocale } from "@/workspace/workspaceLocale";
-import type { BlockCtx, WorkspaceDoc } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { WorkspaceDoc } from "@/shared/api/types";
 
 afterEach(() => { cleanup(); setLocale("vi"); });
 

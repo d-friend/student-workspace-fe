@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { canReturnToProblem, returnTarget } from "@/workspace/navigation";
-import type { Phase, Workspace } from "@/workspace/types";
+import type { Phase, Workspace } from "@/shared/api/types";
 
 const tab = (id: string, phase: Phase, parent_workspace_id?: string | null): Workspace & { phase: Phase } => ({
   id,

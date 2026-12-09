@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getReviewCount } from "@/lib/api";
+import { getReviewCount } from "@/shared/api/api";
 
 // Cards due per project, for the sidebar badges. A new `refresh` value asks again; a failed load keeps the last counts (no badge at all before the first).
 export function useReviewCounts(enabled: boolean, refresh = ""): Record<string, number> {

@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ProjectList } from "@/components/sidebar/ProjectList";
 import { SessionList } from "@/components/sidebar/SessionList";
-import type { ProjectSummary, SessionSummary } from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
+import type { ProjectSummary, SessionSummary } from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
 
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 

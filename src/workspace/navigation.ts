@@ -1,4 +1,4 @@
-import type { Phase, Workspace } from "./types";
+import type { Phase, Workspace } from "@/shared/api/types";
 
 // Live SSE tabs may not carry parent metadata yet; an explicit null always means no parent.
 export function canReturnToProblem(phase: Phase, parentId: string | null | undefined, hasSolve: boolean) {

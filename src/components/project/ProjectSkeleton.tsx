@@ -1,9 +1,9 @@
 import { PackList } from "@/components/pack/PackList";
-import { PanelActions } from "@/components/Shell";
-import { Bone } from "@/components/Skeleton";
-import { useDesktop } from "@/hooks/useDesktop";
-import type { PackSummary } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { PanelActions } from "@/shared/ui/Shell";
+import { Bone } from "@/shared/ui/Skeleton";
+import { useDesktop } from "@/shared/hooks/useDesktop";
+import type { PackSummary } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import styles from "./Project.module.css";
 
 // The recent sessions as the list draws them: one bordered card of rows.

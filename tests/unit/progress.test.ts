@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import type { ProgressItem } from "@/lib/api";
-import { setLocale } from "@/lib/copy";
+import type { ProgressItem } from "@/shared/api/api";
+import { setLocale } from "@/shared/copy/copy";
 import { progressCards, progressDateLabel, stoppedAt } from "@/lib/progress";
 
 const item = (extra: Partial<ProgressItem> = {}): ProgressItem => ({

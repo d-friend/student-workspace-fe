@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "./fixtures";
 
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 const viewports = [{ width: 375, height: 812 }, { width: 1280, height: 800 }];
 const fixtures = ["solve-patrol-boat", "solve-patrol-boat-v4"];

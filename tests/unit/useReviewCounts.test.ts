@@ -1,9 +1,9 @@
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
-import { getReviewCount } from "@/lib/api";
+import { getReviewCount } from "@/shared/api/api";
 import { useReviewCounts } from "@/hooks/useReviewCounts";
 
-vi.mock("@/lib/api", () => ({ getReviewCount: vi.fn() }));
+vi.mock("@/shared/api/api", () => ({ getReviewCount: vi.fn() }));
 beforeEach(() => vi.mocked(getReviewCount).mockReset());
 
 test("counts by project, recounts on a new refresh value, and does nothing while disabled", async () => {

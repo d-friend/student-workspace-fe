@@ -1,4 +1,4 @@
-import type { MapItem, MapRole, Mastery, PackBlock, ReaderPage, TreeNode, TreeResponse } from "./api";
+import type { MapItem, MapRole, Mastery, PackBlock, ReaderPage, TreeNode, TreeResponse } from "@/shared/api/api";
 
 // The project map is drawn by the knowledge-tree component, so each map node is shown as a tree node. Roles stand in for levels:
 // a chapter looks like a subject (bold), a lesson like a topic, a concept or detail like a type (the leaves that fold first).

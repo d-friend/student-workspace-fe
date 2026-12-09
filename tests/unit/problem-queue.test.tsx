@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createWorkspace } from "@/hooks/useWorkspace";
-import type { QueueItem } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import type { QueueItem } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { fixtures } from "@/workspace/fixtures";
 import { PhaseSwitch } from "@/workspace/PhaseSwitch";
 import { ProgressCard } from "@/workspace/ProgressCard";

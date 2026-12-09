@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
-import { currentSession, endSession } from "@/lib/api";
-import { track } from "@/lib/track";
+import { currentSession, endSession } from "@/shared/api/api";
+import { track } from "@/shared/lib/track";
 
 // Ends the open problem, then goes to `destination`. Resolves true when it is navigating, false when it stayed (ending failed, or one is already running). The open session must end first, or home would restore it instead of starting fresh.
 export function useLeaveSession(): { leave: (destination: string, asNewProblem: boolean) => Promise<boolean>; failed: boolean } {

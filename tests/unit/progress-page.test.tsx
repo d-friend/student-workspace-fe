@@ -2,17 +2,17 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testi
 import { StrictMode } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import Page from "@/app/progress/page";
-import * as api from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
-import { track } from "@/lib/track";
+import * as api from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 
-vi.mock("@/lib/api", async original => ({
-  ...await original<typeof import("@/lib/api")>(),
+vi.mock("@/shared/api/api", async original => ({
+  ...await original<typeof import("@/shared/api/api")>(),
   createGuest: vi.fn(), getProgress: vi.fn(), getMe: vi.fn(), authMethods: vi.fn(),
   listSessions: vi.fn(), currentSession: vi.fn(), endSession: vi.fn(), resumeSession: vi.fn(),
   getTree: vi.fn(), setActiveWorkspace: vi.fn(),
 }));
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 
 const item = (id: string, extra: Partial<api.ProgressItem> = {}): api.ProgressItem => ({
   workspace_id: id, session_id: `session-${id}`, phase: "solve", title: `Problem ${id}`,

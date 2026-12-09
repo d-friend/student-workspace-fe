@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { TeX } from "@/workspace/TeX";
+import { TeX } from "@/shared/ui/TeX";
 
 afterEach(() => {
   cleanup();

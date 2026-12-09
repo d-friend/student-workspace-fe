@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createGuest } from "@/lib/api";
+import { createGuest } from "@/shared/api/api";
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { MapItem, ReaderPage } from "@/lib/api";
+import type { MapItem, ReaderPage } from "@/shared/api/api";
 import { headingAbove, mapAsTree, masteryRate, pageNumbers, screenOf, trackedTab } from "@/lib/projectMap";
 
 const item = (id: string, parent_id: string | null, role: MapItem["role"], ordinal: number, over: Partial<MapItem> = {}): MapItem => ({

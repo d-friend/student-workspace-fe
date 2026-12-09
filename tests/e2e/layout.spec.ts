@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "./fixtures";
 
-import { copy } from "../../src/lib/copy";
-import type { Block, WorkspaceDoc } from "../../src/workspace/types";
+import { copy } from "../../src/shared/copy/copy";
+import type { Block, WorkspaceDoc } from "@/shared/api/types";
 
 // Layout checks on a restored session, with the API mocked in the browser so no backend is needed.
 

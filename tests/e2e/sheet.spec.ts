@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
-import { copy } from "../../src/lib/copy";
-import type { WorkspaceDoc } from "../../src/workspace/types";
+import { copy } from "../../src/shared/copy/copy";
+import type { WorkspaceDoc } from "@/shared/api/types";
 
 const TITLE = "Ôn tập học kì 1";
 const COUNT = 3;

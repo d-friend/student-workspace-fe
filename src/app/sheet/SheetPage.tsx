@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { FROM_SHEET } from "@/components/ProfileGate";
+import { FROM_SHEET } from "@/shared/ui/ProfileGate";
 import { useParams } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { ApiError, getSheet, nameSheet, openSheetItem, resumeSession, type SheetView } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { ApiError, getSheet, nameSheet, openSheetItem, resumeSession, type SheetView } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { ExamSheet } from "./ExamSheet";
 import styles from "../s/[id]/page.module.css";
 import formStyles from "./SheetPage.module.css";

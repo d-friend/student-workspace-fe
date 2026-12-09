@@ -1,12 +1,13 @@
 import { IconAlertCircle, IconCheck } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePetAnchorRef } from "@/components/pet/PetAnchor";
-import { track } from "@/lib/track";
+import { track } from "@/shared/lib/track";
 import { useCopy } from "../WorkspaceCopy";
 import { HelpBar } from "../HelpBar";
-import { MathInline, MdInline } from "../md";
+import { MathInline, MdInline } from "@/shared/ui/md";
 import { planOpen, savedSteps, withPlan } from "../solveMode";
-import type { Block, BlockProps } from "../types";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./working.module.css";
 
 type Steps = Extract<Block, { type: "steps" }>;

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { Block, BlockCtx } from "../types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import { Custom } from "./Custom";
 import { Callout } from "./Callout";
 import { Example } from "./Example";

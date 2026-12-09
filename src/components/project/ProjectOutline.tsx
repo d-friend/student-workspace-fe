@@ -1,7 +1,7 @@
 import { IconChevronRight } from "@tabler/icons-react";
 import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
-import type { MapItem } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import type { MapItem } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { masteryRate } from "@/lib/projectMap";
 import { nodeFill } from "@/lib/tree";
 import styles from "./Project.module.css";

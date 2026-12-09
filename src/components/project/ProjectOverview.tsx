@@ -3,11 +3,11 @@ import { ExamRowLink } from "@/components/exam/ExamRowLink";
 import { PackUpload } from "@/components/pack/PackUpload";
 import { Composer } from "@/components/rail/Composer";
 import type { ProjectSessions } from "@/hooks/useProjectSessions";
-import type { Pack, Project } from "@/lib/api";
-import { copy } from "@/lib/copy";
-import { JPEG_PREFIX, MAX_PHOTOS, readPhoto } from "@/lib/photo";
+import type { Pack, Project } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
+import { JPEG_PREFIX, MAX_PHOTOS, readPhoto } from "@/shared/lib/photo";
 import { ProjectSessionList } from "./ProjectSessionList";
-import examStyles from "@/app/exams/Exam.module.css";
+import examStyles from "@/features/exams/Exam.module.css";
 import styles from "./Project.module.css";
 
 export type OverviewProps = {

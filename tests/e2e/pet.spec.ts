@@ -1,6 +1,6 @@
 import { bypassProfile, expect, pickGuidedSolve, test, type Page } from "./fixtures";
 
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 // History/login/roadmap spec §4.1: tabs show their workspace titles.
 const SOLVE = "Ca nô xuôi và ngược dòng";

@@ -3,16 +3,16 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import ExamPage from "@/app/exams/[id]/page";
 import SharedExam from "@/app/s/exam/[id]/page";
-import * as api from "@/lib/api";
-import { copy } from "@/lib/copy";
+import * as api from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
 const params = vi.hoisted(() => ({ id: "" }));
 const replace = vi.hoisted(() => vi.fn());
 const track = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useParams: () => params, useRouter: () => ({ push: vi.fn(), replace }) }));
-vi.mock("@/lib/track", () => ({ track }));
-vi.mock("@/lib/api", async (original) => ({
-  ...await original<typeof import("@/lib/api")>(),
+vi.mock("@/shared/lib/track", () => ({ track }));
+vi.mock("@/shared/api/api", async (original) => ({
+  ...await original<typeof import("@/shared/api/api")>(),
   createGuest: vi.fn(), getMe: vi.fn(), getExam: vi.fn(), openSharedExam: vi.fn(),
 }));
 

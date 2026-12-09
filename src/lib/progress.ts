@@ -1,6 +1,6 @@
-import { resumeSession, setActiveWorkspace, type ProgressItem } from "./api";
-import { copy, getLocale } from "./copy";
-import { track } from "./track";
+import { resumeSession, setActiveWorkspace, type ProgressItem } from "@/shared/api/api";
+import { copy, getLocale } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 import { lastNamedStage, stageResults } from "@/workspace/stageResults";
 
 export function progressCards(items: ProgressItem[]): ProgressItem[] {

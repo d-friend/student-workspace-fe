@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "vitest";
-import type { TreeNode, TreeWorkspace } from "@/lib/api";
-import { setLocale } from "@/lib/copy";
+import type { TreeNode, TreeWorkspace } from "@/shared/api/api";
+import { setLocale } from "@/shared/copy/copy";
 import { nodeCounts, nodeFill, nodeWorkspaces, treeRows } from "@/lib/tree";
 
 const node = (id: string, parent_id: string | null, extra: Partial<TreeNode> = {}): TreeNode => ({

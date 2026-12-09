@@ -3,12 +3,12 @@
 import { IconUpload, IconX } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, useRef, useState } from "react";
-import { InPlace } from "@/components/Skeleton";
-import { ApiError, createExam } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { InPlace } from "@/shared/ui/Skeleton";
+import { ApiError, createExam } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { isPhoto, MAX_EXAM_PHOTOS, pdfError, readBase64 } from "@/lib/exam";
-import { JPEG_PREFIX, readPhoto } from "@/lib/photo";
-import styles from "@/app/exams/Exam.module.css";
+import { JPEG_PREFIX, readPhoto } from "@/shared/lib/photo";
+import styles from "@/features/exams/Exam.module.css";
 
 const failure = (error: unknown, photos: boolean) => {
   const code = error instanceof ApiError ? error.code : "";

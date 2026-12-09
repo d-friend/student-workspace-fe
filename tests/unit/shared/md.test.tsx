@@ -2,7 +2,7 @@
 import { cleanup, render } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, test, vi } from "vitest";
-import { Md } from "@/workspace/md";
+import { Md } from "@/shared/ui/md";
 
 afterEach(cleanup);
 
@@ -78,7 +78,7 @@ test("display math inside text and lists has no div inside p or li", () => {
 });
 
 test("display math is left-aligned in the CSS module", () => {
-  const css = readFileSync("src/workspace/TeX.module.css", "utf8");
+  const css = readFileSync("src/shared/ui/TeX.module.css", "utf8");
   expect(css).toMatch(/\.katex-display\)\s*\{[^}]*text-align:\s*left/);
 });
 

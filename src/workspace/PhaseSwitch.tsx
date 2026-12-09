@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconAlertCircle, IconBook, IconChecklist, IconCircleCheck, IconCircleDashed, IconPencil, IconSchool } from "@tabler/icons-react";
-import { Spin } from "@/components/Skeleton";
-import type { QueueItem, QueueStatus } from "@/lib/api";
-import { copy } from "@/lib/copy";
-import type { Phase, Workspace } from "./types";
+import { Spin } from "@/shared/ui/Skeleton";
+import type { QueueItem, QueueStatus } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
+import type { Phase, Workspace } from "@/shared/api/types";
 import styles from "./PhaseSwitch.module.css";
 
 const icons = { learn: IconBook, solve: IconPencil, practice: IconSchool, review: IconChecklist };

@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ProjectPage } from "@/app/projects/ProjectPage";
-import * as api from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
-import { readPhoto } from "@/lib/photo";
-import { track } from "@/lib/track";
+import * as api from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
+import { readPhoto } from "@/shared/lib/photo";
+import { track } from "@/shared/lib/track";
 import { MATH, mapNodeView, mathProject, mathReader, projectsFixture, sessionsFixture } from "../../src/app/dev/fixtures/projects/projectsFixture";
 
 // Next keeps useSearchParams in step with pushState and the back gesture; the mock does the same from the real jsdom history.
@@ -21,14 +21,14 @@ vi.mock("next/navigation", async () => {
   };
 });
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
-vi.mock("@/lib/api", async original => ({
-  ...await original<typeof import("@/lib/api")>(),
+vi.mock("@/shared/api/api", async original => ({
+  ...await original<typeof import("@/shared/api/api")>(),
   createGuest: vi.fn(), getMe: vi.fn(), authMethods: vi.fn(), listSessions: vi.fn(), listProjects: vi.fn(), currentSession: vi.fn(),
   endSession: vi.fn(), resumeSession: vi.fn(), getProject: vi.fn(), getReader: vi.fn(), createPack: vi.fn(), getPack: vi.fn(),
   retryPack: vi.fn(), setPackSubject: vi.fn(), getMapNode: vi.fn(), getReview: vi.fn(), getReviewCount: vi.fn(), answerReview: vi.fn(),
 }));
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
-vi.mock("@/lib/photo", async original => ({ ...await original<typeof import("@/lib/photo")>(), readPhoto: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/photo", async original => ({ ...await original<typeof import("@/shared/lib/photo")>(), readPhoto: vi.fn() }));
 
 const realWindow = window;
 const realPush = realWindow.history.pushState.bind(realWindow.history);

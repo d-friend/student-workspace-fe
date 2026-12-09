@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { bypassProfile, expect, test, type APIRequestContext, type Page } from "./fixtures";
 
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 // Uses the real mock backend, SSE, persistence and Next rewrite from playwright.config.ts.
 const SOLVE = "Ca nô xuôi và ngược dòng";

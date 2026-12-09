@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "./fixtures";
 
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 // Chat-first UI (documents/chat-mode/spec.md §4), on a phone with the mock backend (MOCK=true):
 // plain text gets a text-only reply, "__build" builds the solve workspace, "__opts" asks a question with chips.

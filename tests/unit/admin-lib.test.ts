@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@/shared/api/api";
 import { adminGet, adminPost, clearToken, readToken, saveToken } from "@/lib/admin";
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });

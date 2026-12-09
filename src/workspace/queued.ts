@@ -1,11 +1,9 @@
-import type { Block } from "./types";
+import type { Block, QueuedAttempt } from "@/shared/api/types";
 
 export type QueuedAnswer = { blockId: string; item: 0 } & (
   | { input: "choice"; prompt: string; optionText: string }
   | { input: "blank"; template: string; value: string }
 );
-
-export type QueuedAttempt = { blockId: string; answer: string; text: string; input: "choice" | "blank"; item: 0 };
 
 export function matchQueued(queued: QueuedAnswer, steps: Pick<Extract<Block, { type: "steps" }>, "id" | "scaffold">): Omit<QueuedAttempt, "blockId"> | null {
   if (queued.blockId !== steps.id) return null;

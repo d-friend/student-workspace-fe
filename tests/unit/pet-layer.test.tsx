@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PetAnchorProvider, usePetAnchorRef } from "@/components/pet/PetAnchor";
 import { PetLayer } from "@/components/pet/PetLayer";
 import type { Bubble } from "@/hooks/useWorkspace";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 
 afterEach(() => {
   cleanup();

@@ -22,7 +22,7 @@ test("keeps children mounted and inert while needed, then restores them after sa
   const wrapper = child.parentElement!;
   expect(wrapper.hasAttribute("inert")).toBe(false);
   const name = await screen.findByLabelText(copy.profileNickname);
-  expect(document.activeElement).toBe(name);
+  await waitFor(() => expect(document.activeElement).toBe(name)); // focus lands in an effect, a tick after the dialog renders
   expect(screen.getByText("Child")).toBe(child);
   expect(wrapper.hasAttribute("inert")).toBe(true);
   expect(wrapper.getAttribute("aria-hidden")).toBe("true");

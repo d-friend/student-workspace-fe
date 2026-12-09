@@ -3,9 +3,9 @@
 // no stale closures in the async callbacks; `useWorkspace` wraps it with useSyncExternalStore.
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import * as realApi from "@/lib/api";
-import { ApiError, TurnError, type Message, type Preview, type QueueItem, type SheetRef, type StartedVia, type TurnEvent } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import * as realApi from "@/shared/api/api";
+import { ApiError, TurnError, type Message, type Preview, type QueueItem, type SheetRef, type StartedVia, type TurnEvent } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import {
   customFrames,
   eventMessage,
@@ -18,10 +18,11 @@ import {
   type WorkspaceEvent,
 } from "@/lib/frame";
 import { isRestate, parse, type Parsed } from "@/lib/parse";
-import { MAX_PHOTOS, readPhoto as realReadPhoto, takeHandoffPhotos, type PhotoResult } from "@/lib/photo";
-import { track as realTrack, type TrackEvents, type TrackFn } from "@/lib/track";
+import { MAX_PHOTOS, readPhoto as realReadPhoto, takeHandoffPhotos, type PhotoResult } from "@/shared/lib/photo";
+import { track as realTrack, type TrackEvents, type TrackFn } from "@/shared/lib/track";
 import { matchQueued, type QueuedAnswer } from "@/workspace/queued";
-import type { BlockCtx, CheckResponse, Phase, SavedBlockState, SolveMode, Workspace } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { CheckResponse, Phase, SavedBlockState, SolveMode, Workspace } from "@/shared/api/types";
 import { hasPlans } from "@/workspace/solveMode";
 
 // Read per call: copy follows the browser language, which is only known after the module loads.

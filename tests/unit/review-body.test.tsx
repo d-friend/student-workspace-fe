@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { copy } from "@/lib/copy";
-import { track } from "@/lib/track";
+import { copy } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 import { ReviewBody } from "@/workspace/ReviewBody";
-import type { BlockCtx, SavedBlockState, StudentWork, Workspace, WorkspaceDoc } from "@/workspace/types";
-import * as api from "@/lib/api";
+import type { BlockCtx } from "@/workspace/types";
+import type { SavedBlockState, StudentWork, Workspace, WorkspaceDoc } from "@/shared/api/types";
+import * as api from "@/shared/api/api";
 
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
-vi.mock("@/lib/api", async original => ({ ...await original<typeof import("@/lib/api")>(), listSessions: vi.fn(), listProjects: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/api/api", async original => ({ ...await original<typeof import("@/shared/api/api")>(), listSessions: vi.fn(), listProjects: vi.fn() }));
 
 window.matchMedia ??= (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList;
 Element.prototype.scrollIntoView ??= vi.fn();

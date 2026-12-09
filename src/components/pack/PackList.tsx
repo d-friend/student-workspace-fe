@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useId } from "react";
-import type { PackSummary } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import type { PackSummary } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { progressDateLabel } from "@/lib/progress";
 import styles from "./Pack.module.css";
 

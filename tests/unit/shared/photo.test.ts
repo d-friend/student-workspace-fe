@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { base64Bytes } from "@/lib/photo";
+import { base64Bytes } from "@/shared/lib/photo";
 
 test("base64Bytes counts decoded bytes, padding included", () => {
   expect(base64Bytes("AAAA")).toBe(3);

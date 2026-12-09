@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@/shared/api/api";
 import { adminGet, clearToken, readToken, saveToken } from "@/lib/admin";
 import { CostSection, FeaturesSection, FeedbackSection, GuestsSection, GuestTimeline, HealthSection, LatencySection, SheetsSection, ThesisSection, UsersSection } from "./sections";
 import { BusinessSection } from "./BusinessSection";

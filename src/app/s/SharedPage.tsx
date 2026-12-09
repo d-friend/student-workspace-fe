@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Bone, Loading } from "@/components/Skeleton";
-import { copy } from "@/lib/copy";
-import { ApiError, openSharedSession, openSharedWorkspace, resumeSession } from "@/lib/api";
+import { Bone, Loading } from "@/shared/ui/Skeleton";
+import { copy } from "@/shared/copy/copy";
+import { ApiError, openSharedSession, openSharedWorkspace, resumeSession } from "@/shared/api/api";
 import styles from "./[id]/page.module.css";
 
 const requests = new Map<string, Promise<{ sessionId: string }>>();

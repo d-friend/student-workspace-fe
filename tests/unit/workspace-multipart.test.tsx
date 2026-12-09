@@ -2,9 +2,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, expect, test, vi } from "vitest";
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
 import { PetAnchorProvider } from "@/components/pet/PetAnchor";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { fixtures } from "@/workspace/fixtures";
-import type { BlockCtx, StudentWork, Workspace } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { StudentWork, Workspace } from "@/shared/api/types";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 
 afterEach(cleanup);

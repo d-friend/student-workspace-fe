@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, expect, test, vi } from "vitest";
 import AdminPage from "@/app/admin/page";
 import { adminGet, clearToken, readToken, saveToken } from "@/lib/admin";
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@/shared/api/api";
 
 vi.mock("@/lib/admin", () => ({
   adminGet: vi.fn(),

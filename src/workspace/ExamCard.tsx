@@ -1,9 +1,9 @@
 // The extra parts of a review card that came from an uploaded exam (documents/exam-sheet/spec-v3.md §4.7).
 import { IconChevronDown, IconMinus, IconQuestionMark, IconX } from "@tabler/icons-react";
 import { useCallback, useEffect, useState } from "react";
-import { Bone, InPlace } from "@/components/Skeleton";
-import { disputeExamItem, getExam, getExamSolution, type Exam } from "@/lib/api";
-import { Md, MathInline } from "./md";
+import { Bone, InPlace } from "@/shared/ui/Skeleton";
+import { disputeExamItem, getExam, getExamSolution, type Exam } from "@/shared/api/api";
+import { Md, MathInline } from "@/shared/ui/md";
 import { useCopy } from "./WorkspaceCopy";
 import styles from "./ReviewBody.module.css";
 

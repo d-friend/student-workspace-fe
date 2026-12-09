@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { TreeNode, TreeResponse } from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
-import { track } from "@/lib/track";
+import type { TreeNode, TreeResponse } from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 import { KnowledgeTree } from "@/workspace/KnowledgeTree";
 
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 
 const node = (id: string, level: TreeNode["level"], parent_id: string | null, extra: Partial<TreeNode> = {}): TreeNode => ({
   id, level, parent_id, name: id, grades: [], attempts: 0, solo: 0, rate: null, unfinished: 0, learned: 0, last_seen: "2026-11-19T08:00:00Z", ...extra,

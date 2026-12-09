@@ -2,9 +2,9 @@
 
 import { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { IconUser } from "@tabler/icons-react";
-import { ApiError, authMethods, demoSignIn, emailStart, emailVerify, getMe, logout, type AuthMethods, type Me } from "@/lib/api";
-import { clearCaches } from "@/lib/sideCache";
-import { copy } from "@/lib/copy";
+import { ApiError, authMethods, demoSignIn, emailStart, emailVerify, getMe, logout, type AuthMethods, type Me } from "@/shared/api/api";
+import { clearCaches } from "@/shared/lib/sideCache";
+import { copy } from "@/shared/copy/copy";
 import styles from "./AccountMenu.module.css";
 
 type AuthError = "authInvalidCode" | "authRateLimited" | "authFailed" | "authActionFailed" | "authInvalidCredentials";

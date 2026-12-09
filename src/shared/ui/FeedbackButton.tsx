@@ -2,8 +2,8 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { IconMessageReport } from "@tabler/icons-react";
-import { sendFeedback } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { sendFeedback } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import styles from "./FeedbackButton.module.css";
 
 export function FeedbackButton() {

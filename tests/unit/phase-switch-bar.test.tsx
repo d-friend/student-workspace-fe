@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { PhaseSwitch } from "@/workspace/PhaseSwitch";
-import type { Workspace } from "@/workspace/types";
+import type { Workspace } from "@/shared/api/types";
 
 afterEach(cleanup);
 

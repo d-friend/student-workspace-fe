@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 async function openAccount(page: Page, signedIn = false) {
   if (page.viewportSize()!.width < 800) {

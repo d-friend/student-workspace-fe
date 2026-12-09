@@ -2,9 +2,9 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { useProject, useReader } from "@/hooks/useProject";
 import { useProjectSessions } from "@/hooks/useProjectSessions";
-import * as api from "@/lib/api";
+import * as api from "@/shared/api/api";
 
-vi.mock("@/lib/api", async original => ({ ...await original<typeof import("@/lib/api")>(), getProject: vi.fn(), getReader: vi.fn(), listSessions: vi.fn() }));
+vi.mock("@/shared/api/api", async original => ({ ...await original<typeof import("@/shared/api/api")>(), getProject: vi.fn(), getReader: vi.fn(), listSessions: vi.fn() }));
 
 const session = (id: string): api.SessionSummary => ({ id, title: id, created_at: "", last_active_at: "", tabs: [], done: false, current: false, project_id: "p1" });
 beforeEach(() => vi.resetAllMocks());

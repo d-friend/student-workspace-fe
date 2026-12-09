@@ -35,7 +35,7 @@
 }
 
 .block {
-  composes: block from "../Skeleton.module.css";
+  composes: block from "../../shared/ui/Skeleton.module.css";
 }
 
 .label {

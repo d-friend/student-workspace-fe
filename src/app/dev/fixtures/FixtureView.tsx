@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { PanelActions, Shell } from "@/components/Shell";
-import { useDesktop } from "@/hooks/useDesktop";
-import type { BlockCtx, WorkspaceDoc } from "@/workspace/types";
+import { PanelActions, Shell } from "@/shared/ui/Shell";
+import { useDesktop } from "@/shared/hooks/useDesktop";
+import type { BlockCtx } from "@/workspace/types";
+import type { WorkspaceDoc } from "@/shared/api/types";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 import styles from "../../page.module.css";
 

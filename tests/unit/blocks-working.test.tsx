@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { renderBlock } from "@/workspace/blocks";
-import type { Block, BlockCtx, CheckResponse, Phase, SavedBlockState, Workspace, WorkspaceDoc } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block, CheckResponse, Phase, SavedBlockState, Workspace, WorkspaceDoc } from "@/shared/api/types";
 import { ProgressCard } from "@/workspace/ProgressCard";
 import { HelpBar } from "@/workspace/HelpBar";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 import { filledBlank, scaffoldPos } from "@/workspace/blocks/Steps";
-import { track } from "@/lib/track";
+import { track } from "@/shared/lib/track";
 
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 
 afterEach(cleanup);
 

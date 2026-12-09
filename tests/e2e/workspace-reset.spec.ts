@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "./fixtures";
-import { copy } from "../../src/lib/copy";
-import type { StudentWork, WorkspaceDoc } from "../../src/workspace/types";
+import { copy } from "../../src/shared/copy/copy";
+import type { StudentWork, WorkspaceDoc } from "@/shared/api/types";
 
 const filler = Array.from({ length: 30 }, (_, i) => `Đoạn ${i + 1}: ${"một dòng đề bài khá dài ".repeat(8)}`).join("\n\n");
 const doc: WorkspaceDoc = {

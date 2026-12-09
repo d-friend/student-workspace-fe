@@ -1,5 +1,5 @@
-import type { TreeNode, TreeWorkspace } from "./api";
-import { copy } from "./copy";
+import type { TreeNode, TreeWorkspace } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
 export type TreeRow = { node: TreeNode; children: TreeRow[] };
 

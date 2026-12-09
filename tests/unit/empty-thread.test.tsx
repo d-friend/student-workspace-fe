@@ -1,12 +1,12 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { EmptyThread, type EmptyThreadProps } from "@/components/chat/EmptyThread";
-import { copy } from "@/lib/copy";
-import { ApiError, getSurpriseCard, type ProgressItem } from "@/lib/api";
-import { setLocale } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
+import { ApiError, getSurpriseCard, type ProgressItem } from "@/shared/api/api";
+import { setLocale } from "@/shared/copy/copy";
 
-vi.mock("@/lib/api", async original => ({
-  ...await original<typeof import("@/lib/api")>(), getSurpriseCard: vi.fn(),
+vi.mock("@/shared/api/api", async original => ({
+  ...await original<typeof import("@/shared/api/api")>(), getSurpriseCard: vi.fn(),
 }));
 const surprise = { id: "lesson-1", title: "Vì sao trời xanh?", emoji: "🌤️", teaser: "Tự thử với ánh sáng.", tag: "Bí ẩn đời thường" };
 beforeEach(() => {
@@ -205,7 +205,7 @@ test("the fourth card starts a review", () => {
 });
 
 test("each home card tap sends home_card_tapped with its card and nothing else", async () => {
-  const sent = vi.spyOn(await import("@/lib/track"), "track").mockImplementation(() => {});
+  const sent = vi.spyOn(await import("@/shared/lib/track"), "track").mockImplementation(() => {});
   const onReview = vi.fn(), onOpen = vi.fn();
   const s = setup({ progress: { item: progressItem, onOpen }, onReview, onPackUploaded: vi.fn() });
   render(s.ui);

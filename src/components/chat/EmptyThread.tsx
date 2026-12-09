@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { IconArrowRight, IconArrowsShuffle, IconCalendarEvent, IconCheck, IconFileTypePdf, IconPhotoPlus } from "@tabler/icons-react";
-import { Spin, Bone } from "@/components/Skeleton";
-import { copy } from "@/lib/copy";
+import { Spin, Bone } from "@/shared/ui/Skeleton";
+import { copy } from "@/shared/copy/copy";
 import { PackUpload } from "@/components/pack/PackUpload";
-import { getSurpriseCard, type Pack, type ProgressItem, type SurpriseCard } from "@/lib/api";
+import { getSurpriseCard, type Pack, type ProgressItem, type SurpriseCard } from "@/shared/api/api";
 import { progressDateLabel } from "@/lib/progress";
-import { track, type TrackEvents } from "@/lib/track";
-import { MdInline } from "@/workspace/md";
+import { track, type TrackEvents } from "@/shared/lib/track";
+import { MdInline } from "@/shared/ui/md";
 import styles from "./EmptyThread.module.css";
 
 type Starter = "derivative" | "geometry";

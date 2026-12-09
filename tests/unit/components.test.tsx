@@ -4,8 +4,8 @@ import { Bubble } from "@/components/rail/Bubble";
 import { Composer } from "@/components/rail/Composer";
 import { RestateChips } from "@/components/rail/RestateChips";
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
-import { copy } from "@/lib/copy";
-import { MAX_PHOTOS } from "@/lib/photo";
+import { copy } from "@/shared/copy/copy";
+import { MAX_PHOTOS } from "@/shared/lib/photo";
 
 afterEach(cleanup);
 

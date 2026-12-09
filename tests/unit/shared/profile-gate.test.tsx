@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ProfileGate } from "@/components/ProfileGate";
-import { ApiError, getMe, saveProfile, skipProfile } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { ProfileGate } from "@/shared/ui/ProfileGate";
+import { ApiError, getMe, saveProfile, skipProfile } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
-vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), getMe: vi.fn(), saveProfile: vi.fn(), skipProfile: vi.fn() }));
+vi.mock("@/shared/api/api", async (original) => ({ ...await original<typeof import("@/shared/api/api")>(), getMe: vi.fn(), saveProfile: vi.fn(), skipProfile: vi.fn() }));
 beforeEach(() => { vi.mocked(getMe).mockResolvedValue({ signed_in: false, profile_needed: true }); vi.mocked(saveProfile).mockResolvedValue(); vi.mocked(skipProfile).mockResolvedValue(); });
 afterEach(() => { cleanup(); vi.resetAllMocks(); sessionStorage.clear(); });
 const renderGate = () => render(<ProfileGate><button>Child</button></ProfileGate>);

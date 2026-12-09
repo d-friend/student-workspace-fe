@@ -1,12 +1,12 @@
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PanelActions } from "@/components/Shell";
-import { Loading } from "@/components/Skeleton";
-import { useDesktop, useNarrow } from "@/hooks/useDesktop";
+import { PanelActions } from "@/shared/ui/Shell";
+import { Loading } from "@/shared/ui/Skeleton";
+import { useDesktop, useNarrow } from "@/shared/hooks/useDesktop";
 import type { ProjectSessions } from "@/hooks/useProjectSessions";
 import { NodePanel } from "@/components/pack/NodePanel";
-import type { Pack, Project, ReaderPage } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import type { Pack, Project, ReaderPage } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { mapAsTree, type ProjectScreen } from "@/lib/projectMap";
 import { KnowledgeTree } from "@/workspace/KnowledgeTree";
 import { ProjectOutline } from "./ProjectOutline";

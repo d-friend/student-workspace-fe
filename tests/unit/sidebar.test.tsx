@@ -2,11 +2,11 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { useSidebar } from "@/components/sidebar/useSidebar";
-import { copy, setLocale } from "@/lib/copy";
-import { track } from "@/lib/track";
-import type { SessionList, SessionSummary } from "@/lib/api";
+import { copy, setLocale } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
+import type { SessionList, SessionSummary } from "@/shared/api/api";
 
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 const fetchMock = vi.fn();
 // The Môn học list asks for /api/projects too; these tests count the account and history requests.
 const requests = () => fetchMock.mock.calls.filter(([path]) => !/^\/api\/(projects|review\/count)/.test(String(path))); // the subject list and the review badges are not what these tests count

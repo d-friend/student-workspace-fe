@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { currentSession, getSheet, nameSheet, openSheetItem, startSheetReview, submitSheet } from "@/lib/api";
+import { currentSession, getSheet, nameSheet, openSheetItem, startSheetReview, submitSheet } from "@/shared/api/api";
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });

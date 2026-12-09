@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, type Pack } from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
+import { ApiError, type Pack } from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
 import { badPages, excerpt, learnMoreMessage, packStage, retryStage, uploadError } from "@/lib/pack";
 
 const file = (status: Pack["files"][number]["status"]) => ({ id: status, ordinal: 0, status, media_type: "image/jpeg" });

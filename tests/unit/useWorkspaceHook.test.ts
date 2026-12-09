@@ -3,14 +3,14 @@ import { createElement } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import Page from "@/app/page";
-import { useDesktop } from "@/hooks/useDesktop";
+import { useDesktop } from "@/shared/hooks/useDesktop";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import * as api from "@/lib/api";
-import { copy } from "@/lib/copy";
+import * as api from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { fixtures } from "@/workspace/fixtures";
 
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/api/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api/api")>()),
   createGuest: vi.fn().mockResolvedValue({ guestId: "g", created: true }),
   currentSession: vi.fn().mockResolvedValue(null),
   createSession: vi.fn().mockResolvedValue({ sessionId: "s1" }),
@@ -19,9 +19,9 @@ vi.mock("@/lib/api", async (importOriginal) => ({
   turn: vi.fn(),
   check: vi.fn(),
 }));
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 
-vi.mock("@/hooks/useDesktop", () => ({ useDesktop: vi.fn() }));
+vi.mock("@/shared/hooks/useDesktop", () => ({ useDesktop: vi.fn() }));
 beforeEach(() => { vi.mocked(useDesktop).mockReturnValue(true); });
 afterEach(cleanup);
 

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AskStrip, pendingAsk, type AskState } from "@/components/chat/AskStrip";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 
 afterEach(cleanup);
 

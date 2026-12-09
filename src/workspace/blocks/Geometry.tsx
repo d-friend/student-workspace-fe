@@ -1,9 +1,10 @@
 import { IconAngle, IconBoxAlignRight, IconCircle, IconEqual, IconLine, IconLineDashed, IconPoint, IconSquareDot, IconZoomIn, IconZoomOut, IconZoomReset } from "@tabler/icons-react";
 import type { ComponentType, KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/shared/hooks/useTheme";
 import { useCopy } from "../WorkspaceCopy";
-import type { Block, BlockProps, GeometryTool } from "../types";
+import type { BlockProps } from "@/workspace/types";
+import type { Block, GeometryTool } from "@/shared/api/types";
 import styles from "./Board.module.css";
 
 type GeoBlock = Extract<Block, { type: "geometry" }>;

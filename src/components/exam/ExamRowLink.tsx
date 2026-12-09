@@ -1,9 +1,9 @@
 import { IconChevronRight } from "@tabler/icons-react";
 import Link from "next/link";
-import type { ExamRow } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import type { ExamRow } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { progressDateLabel } from "@/lib/progress";
-import { track } from "@/lib/track";
+import { track } from "@/shared/lib/track";
 import styles from "@/features/exams/Exam.module.css";
 
 const when = (iso: string) => {

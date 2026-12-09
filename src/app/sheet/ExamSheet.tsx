@@ -2,9 +2,9 @@
 
 import { IconCheck, IconChevronRight, IconMinus, IconQuestionMark, IconX } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
-import { ApiError, createGuest, resumeSession, startSheetReview, submitSheet, type ExamItem, type SheetAnswer, type SheetGraded, type SheetVerdict, type SheetView } from "@/lib/api";
-import { copy } from "@/lib/copy";
-import { Md, MathInline } from "@/workspace/md";
+import { ApiError, createGuest, resumeSession, startSheetReview, submitSheet, type ExamItem, type SheetAnswer, type SheetGraded, type SheetVerdict, type SheetView } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
+import { Md, MathInline } from "@/shared/ui/md";
 import styles from "./ExamSheet.module.css";
 
 type Draft = Record<string, SheetAnswer>;

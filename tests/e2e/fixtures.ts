@@ -1,5 +1,5 @@
 import { test as base, expect, type Page } from "@playwright/test";
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 export type { Page, APIRequestContext } from "@playwright/test";
 
 // Keep existing flows focused on their own behavior while preserving the real sign-in state.

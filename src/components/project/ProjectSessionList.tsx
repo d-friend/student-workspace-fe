@@ -1,9 +1,9 @@
 import { IconCheck } from "@tabler/icons-react";
 import type { ProjectSessions } from "@/hooks/useProjectSessions";
-import { Loading } from "@/components/Skeleton";
-import { copy } from "@/lib/copy";
+import { Loading } from "@/shared/ui/Skeleton";
+import { copy } from "@/shared/copy/copy";
 import { progressDateLabel } from "@/lib/progress";
-import { MdInline } from "@/workspace/md";
+import { MdInline } from "@/shared/ui/md";
 import { SessionRowsSkeleton } from "./ProjectSkeleton";
 import styles from "./Project.module.css";
 

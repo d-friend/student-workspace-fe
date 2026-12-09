@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { customFrames } from "@/lib/frame";
 import { Custom } from "@/workspace/blocks/Custom";
 import type { BlockCtx } from "@/workspace/types";

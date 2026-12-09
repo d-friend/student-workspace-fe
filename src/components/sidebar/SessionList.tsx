@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { IconCheck, IconTrash } from "@tabler/icons-react";
-import type { SessionSummary } from "@/lib/api";
-import { copy, getLocale } from "@/lib/copy";
+import type { SessionSummary } from "@/shared/api/api";
+import { copy, getLocale } from "@/shared/copy/copy";
 import { groupSessions } from "./groupSessions";
 import styles from "./Sidebar.module.css";
 

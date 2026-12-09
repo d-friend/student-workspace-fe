@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, getPack, type Pack } from "@/lib/api";
+import { ApiError, getPack, type Pack } from "@/shared/api/api";
 
 export const POLL_MS = 1500;
 const MAX_FAILURES = 5;

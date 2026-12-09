@@ -1,7 +1,7 @@
 import { BuildingSkeleton } from "@/components/work/BuildingSkeleton";
-import { InPlace } from "@/components/Skeleton";
-import type { QueueItem } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { InPlace } from "@/shared/ui/Skeleton";
+import type { QueueItem } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import styles from "./QueuedPanel.module.css";
 
 // The tab of a queued problem that has nothing to show yet: being built, or failed.

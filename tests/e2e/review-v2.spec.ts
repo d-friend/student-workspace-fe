@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "./fixtures";
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 // Review Mode v2 (documents/review-mode/spec-v2.md) against the mock backend (MOCK=true): the home card opens the intake,
 // two taps build a review tab, and the tab is worked through to its end card. Every state of spec §3.2 is screenshotted into

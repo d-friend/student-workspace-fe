@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { PackPage } from "@/app/packs/PackPage";
-import * as api from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
-import { track } from "@/lib/track";
+import * as api from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 
-vi.mock("@/lib/api", async original => ({
-  ...await original<typeof import("@/lib/api")>(),
+vi.mock("@/shared/api/api", async original => ({
+  ...await original<typeof import("@/shared/api/api")>(),
   getPack: vi.fn(), retryPack: vi.fn(), setPackSubject: vi.fn(), getMe: vi.fn(), createGuest: vi.fn(), authMethods: vi.fn(),
 }));
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "p1" }), useSearchParams: () => new URLSearchParams(window.location.search) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 

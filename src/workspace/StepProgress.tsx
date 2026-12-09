@@ -1,10 +1,10 @@
 import { useId, useState } from "react";
 import { IconChevronDown } from "@tabler/icons-react";
-import { track } from "@/lib/track";
+import { track } from "@/shared/lib/track";
 import { lastNamedStage } from "./stageResults";
 import { useCopy } from "./WorkspaceCopy";
-import { MdInline } from "./md";
-import type { Block, StudentWork } from "./types";
+import { MdInline } from "@/shared/ui/md";
+import type { Block, StudentWork } from "@/shared/api/types";
 import styles from "./WorkspaceView.module.css";
 
 type StepsBlock = Extract<Block, { type: "steps" }>;

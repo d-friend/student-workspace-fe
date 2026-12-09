@@ -2,13 +2,13 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, expect, it, vi } from "vitest";
 import { ChatView, type ChatActions, type ChatState } from "@/components/chat/ChatView";
 import type { Bubble } from "@/hooks/useWorkspace";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 
 const surprise = vi.hoisted(() => ({
   id: "lesson-1", title: "Vì sao bầu trời xanh?", emoji: "🌤️", teaser: "Tự thử với ánh sáng.", tag: "Bí ẩn đời thường",
 }));
-vi.mock("@/lib/api", async (original) => ({
-  ...await original<typeof import("@/lib/api")>(),
+vi.mock("@/shared/api/api", async (original) => ({
+  ...await original<typeof import("@/shared/api/api")>(),
   getSurpriseCard: vi.fn().mockResolvedValue(surprise),
 }));
 

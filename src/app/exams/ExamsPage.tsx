@@ -3,15 +3,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { ExamRowLink } from "@/components/exam/ExamRowLink";
 import { ExamUpload } from "@/components/exam/ExamUpload";
-import { ProfileGate } from "@/components/ProfileGate";
-import { Shell } from "@/components/Shell";
+import { ProfileGate } from "@/shared/ui/ProfileGate";
+import { Shell } from "@/shared/ui/Shell";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { useSidebar } from "@/components/sidebar/useSidebar";
-import { Bone, InPlace, Loading } from "@/components/Skeleton";
-import { useDesktop } from "@/hooks/useDesktop";
-import { useLeaveSession } from "@/hooks/useLeaveSession";
-import { ApiError, listExams, resumeSession, retryExam, type ExamRow } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { Bone, InPlace, Loading } from "@/shared/ui/Skeleton";
+import { useDesktop } from "@/shared/hooks/useDesktop";
+import { useLeaveSession } from "@/shared/hooks/useLeaveSession";
+import { ApiError, listExams, resumeSession, retryExam, type ExamRow } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { POLL_MS } from "@/lib/exam";
 import styles from "@/features/exams/Exam.module.css";
 

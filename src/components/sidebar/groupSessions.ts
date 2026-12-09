@@ -1,4 +1,4 @@
-import type { SessionSummary } from "@/lib/api";
+import type { SessionSummary } from "@/shared/api/api";
 
 export type SessionGroup = { key: "today" | "yesterday" | "week" | "older"; sessions: SessionSummary[] };
 

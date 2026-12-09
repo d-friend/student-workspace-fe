@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useTheme } from "@/hooks/useTheme";
+import { useTheme } from "@/shared/hooks/useTheme";
 import { useCopy } from "../WorkspaceCopy";
-import type { Block, BlockProps } from "../types";
+import type { BlockProps } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 import styles from "./Board.module.css";
 
 type GraphBlock = Extract<Block, { type: "graph" }>;

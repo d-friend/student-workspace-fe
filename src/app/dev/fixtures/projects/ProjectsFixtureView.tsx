@@ -1,9 +1,9 @@
 "use client";
 
-import { Shell } from "@/components/Shell";
+import { Shell } from "@/shared/ui/Shell";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { useSidebar } from "@/components/sidebar/useSidebar";
-import { useDesktop } from "@/hooks/useDesktop";
+import { useDesktop } from "@/shared/hooks/useDesktop";
 import { projectsFixture, sessionsFixture } from "./projectsFixture";
 
 // ?n=8 repeats the subjects up to that many projects (to see the fold past 5); ?active=<project id> marks one as open.

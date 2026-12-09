@@ -1,8 +1,8 @@
 "use client";
 
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { setFeatureEmails } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { setFeatureEmails } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import styles from "./FeatureEmailPrompt.module.css";
 
 export function FeatureEmailPrompt({ onClose }: { onClose: () => void }) {

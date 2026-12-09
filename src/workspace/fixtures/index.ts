@@ -1,4 +1,4 @@
-import type { WorkspaceDoc } from "../types";
+import type { WorkspaceDoc } from "@/shared/api/types";
 import callout from "./callout.json";
 import custom from "./custom.json";
 import example from "./example.json";

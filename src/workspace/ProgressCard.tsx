@@ -1,9 +1,9 @@
 import { IconArrowRight, IconBulb, IconCheck, IconRefresh } from "@tabler/icons-react";
 import { Fragment, type ReactNode } from "react";
-import type { QueueItem } from "@/lib/api";
+import type { QueueItem } from "@/shared/api/api";
 import { QueueStatusIcon } from "./PhaseSwitch";
 import { useCopy } from "./WorkspaceCopy";
-import { MdInline } from "./md";
+import { MdInline } from "@/shared/ui/md";
 import type { StageResult } from "./stageResults";
 import styles from "./ProgressCard.module.css";
 

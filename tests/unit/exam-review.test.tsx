@@ -1,13 +1,14 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import * as api from "@/lib/api";
-import { copy } from "@/lib/copy";
+import * as api from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { ReviewBody } from "@/workspace/ReviewBody";
-import type { BlockCtx, Workspace } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Workspace } from "@/shared/api/types";
 
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
-vi.mock("@/lib/api", async (original) => ({
-  ...await original<typeof import("@/lib/api")>(),
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/api/api", async (original) => ({
+  ...await original<typeof import("@/shared/api/api")>(),
   listSessions: vi.fn(), listProjects: vi.fn(), getExam: vi.fn(), getExamSolution: vi.fn(), disputeExamItem: vi.fn(),
 }));
 window.matchMedia ??= (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList;

@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { SheetSwitcher } from "@/components/work/SheetSwitcher";
-import { ApiError, getSheet, openSheetItem, resumeSession, type SheetRef, type SheetView } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { ApiError, getSheet, openSheetItem, resumeSession, type SheetRef, type SheetView } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@/lib/api")>(),
+vi.mock("@/shared/api/api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/shared/api/api")>(),
   getSheet: vi.fn(),
   openSheetItem: vi.fn(),
   resumeSession: vi.fn(),

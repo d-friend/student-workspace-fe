@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SubjectChooser } from "@/components/pack/SubjectChooser";
-import { setExamSubject, type Exam } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { setExamSubject, type Exam } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import styles from "@/features/exams/Exam.module.css";
 
 // The subject the exam is filed under, with "Đổi môn"; while it is unfiled, the question instead. Never blocks the exam: the page below works either way.

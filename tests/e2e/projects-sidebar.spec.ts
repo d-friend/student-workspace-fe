@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 import { projectsFixture, sessionsFixture } from "../../src/app/dev/fixtures/projects/projectsFixture";
 
 // The sidebar's Môn học section. The projects API is not on the mock backend yet, so these two calls are answered in the browser from the dev fixture.

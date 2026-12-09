@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-import { copy } from "../../src/lib/copy";
+import { copy } from "../../src/shared/copy/copy";
 
 // The API is mocked in the browser, so no backend is needed.
 

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createWorkspace } from "@/hooks/useWorkspace";
-import * as api from "@/lib/api";
+import * as api from "@/shared/api/api";
 
 afterEach(() => vi.unstubAllGlobals());
 

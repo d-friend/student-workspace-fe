@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { SheetsSection } from "@/app/admin/sections";
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@/shared/api/api";
 import { adminGet, adminPost, type SheetRow } from "@/lib/admin";
 
 vi.mock("@/lib/admin", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/admin")>()), adminGet: vi.fn(), adminPost: vi.fn() }));

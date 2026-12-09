@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
-import { copy, copyFor } from "../../src/lib/copy";
+import { copy, copyFor } from "../../src/shared/copy/copy";
 import { fixtures } from "../../src/workspace/fixtures";
-import type { StudentWork, WorkspaceDoc } from "../../src/workspace/types";
+import type { StudentWork, WorkspaceDoc } from "@/shared/api/types";
 
 // The fixture doc is English, so the workspace chrome is English whatever the browser locale.
 const en = copyFor("en");

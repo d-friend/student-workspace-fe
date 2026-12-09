@@ -1,6 +1,6 @@
 import type { Ref } from "react";
-import { copy } from "@/lib/copy";
-import { postTheme } from "@/lib/theme";
+import { copy } from "@/shared/copy/copy";
+import { postTheme } from "@/shared/lib/theme";
 import styles from "./WorkspaceFrame.module.css";
 
 // The legacy workspace, in a sandboxed iframe.

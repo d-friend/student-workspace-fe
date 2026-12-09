@@ -1,8 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { fixtures } from "@/workspace/fixtures";
-import type { BlockCtx, Phase, Workspace, WorkspaceDoc } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Phase, Workspace, WorkspaceDoc } from "@/shared/api/types";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

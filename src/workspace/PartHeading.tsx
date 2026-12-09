@@ -1,6 +1,6 @@
 import { IconCheck, IconLock } from "@tabler/icons-react";
 import { useCopy } from "./WorkspaceCopy";
-import { MdInline } from "./md";
+import { MdInline } from "@/shared/ui/md";
 import styles from "./PartHeading.module.css";
 
 // The heading of one part (a, b, c) of a multi-part problem. State is words plus an icon, never colour alone.

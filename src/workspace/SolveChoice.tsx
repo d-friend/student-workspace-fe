@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useCopy } from "./WorkspaceCopy";
-import type { SolveMode } from "./types";
+import type { SolveMode } from "@/shared/api/types";
 import styles from "./blocks/working.module.css";
 
 // Shown in place of the steps before the student touches a problem, and in the building preview.

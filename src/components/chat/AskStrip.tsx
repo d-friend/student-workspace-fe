@@ -1,7 +1,7 @@
 import { IconKeyboard } from "@tabler/icons-react";
 import type { WorkspaceState } from "@/hooks/useWorkspace";
-import { copy } from "@/lib/copy";
-import { MdInline } from "@/workspace/md";
+import { copy } from "@/shared/copy/copy";
+import { MdInline } from "@/shared/ui/md";
 import { Pet } from "@/components/pet/Pet";
 import { OfferChips } from "@/components/rail/OfferChips";
 import { OptChips } from "@/components/rail/OptChips";

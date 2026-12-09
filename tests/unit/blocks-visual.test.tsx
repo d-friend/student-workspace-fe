@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { renderBlock } from "@/workspace/blocks";
 import { staticFrame } from "@/workspace/blocks/Geometry";
 import { BlockBoundary } from "@/workspace/BlockBoundary";
-import type { Block, BlockCtx } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block } from "@/shared/api/types";
 
 const jx = vi.hoisted(() => {
   const board = {

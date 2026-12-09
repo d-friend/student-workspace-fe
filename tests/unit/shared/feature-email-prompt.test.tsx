@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { ProfileGate } from "@/components/ProfileGate";
-import { getMe, setFeatureEmails, skipProfile } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { ProfileGate } from "@/shared/ui/ProfileGate";
+import { getMe, setFeatureEmails, skipProfile } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
-vi.mock("@/lib/api", async (original) => ({ ...await original<typeof import("@/lib/api")>(), getMe: vi.fn(), setFeatureEmails: vi.fn(), skipProfile: vi.fn() }));
+vi.mock("@/shared/api/api", async (original) => ({ ...await original<typeof import("@/shared/api/api")>(), getMe: vi.fn(), setFeatureEmails: vi.fn(), skipProfile: vi.fn() }));
 const me = { signed_in: true as const, email: "student@example.com", name: null, profile_needed: false, ask_feature_emails: true };
 beforeEach(() => { vi.mocked(getMe).mockResolvedValue(me); vi.mocked(setFeatureEmails).mockResolvedValue(); vi.mocked(skipProfile).mockResolvedValue(); });
 afterEach(() => { cleanup(); vi.resetAllMocks(); });

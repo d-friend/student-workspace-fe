@@ -3,15 +3,15 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { StrictMode } from "react";
 
 import Page from "@/app/page";
-import * as api from "@/lib/api";
-import { track } from "@/lib/track";
-import { copy } from "@/lib/copy";
-import { JPEG_PREFIX, readPhoto } from "@/lib/photo";
-import { useDesktop } from "@/hooks/useDesktop";
+import * as api from "@/shared/api/api";
+import { track } from "@/shared/lib/track";
+import { copy } from "@/shared/copy/copy";
+import { JPEG_PREFIX, readPhoto } from "@/shared/lib/photo";
+import { useDesktop } from "@/shared/hooks/useDesktop";
 import { fixtures } from "@/workspace/fixtures";
 
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api")>()),
+vi.mock("@/shared/api/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api/api")>()),
   createGuest: vi.fn().mockResolvedValue({ guestId: "g", created: false }),
   currentSession: vi.fn().mockResolvedValue(null),
   endSession: vi.fn().mockResolvedValue(undefined),
@@ -24,10 +24,10 @@ vi.mock("@/lib/api", async (importOriginal) => ({
   getMe: vi.fn().mockResolvedValue({ signed_in: false, profile_needed: false }),
   turn: vi.fn(),
 }));
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
-vi.mock("@/hooks/useDesktop", () => ({ useDesktop: vi.fn() }));
-vi.mock("@/lib/photo", async (original) => ({
-  ...await original<typeof import("@/lib/photo")>(),
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/hooks/useDesktop", () => ({ useDesktop: vi.fn() }));
+vi.mock("@/shared/lib/photo", async (original) => ({
+  ...await original<typeof import("@/shared/lib/photo")>(),
   readPhoto: vi.fn().mockResolvedValue({ data: "eA==", bytes: 1, width: 1, height: 1, processMs: 1 }),
 }));
 

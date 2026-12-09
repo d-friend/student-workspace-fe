@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { TreeNode } from "@/lib/api";
+import type { TreeNode } from "@/shared/api/api";
 import { defaultCollapsed, mapTree, ROOT_ID, treeRows, visibleOrder } from "@/lib/tree";
 import { edgePath, layoutTree, type LayoutNode, type Placed } from "@/lib/treeLayout";
 

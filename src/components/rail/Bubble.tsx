@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import styles from "./Bubble.module.css";
 
 type Props =

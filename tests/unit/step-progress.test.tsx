@@ -1,11 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { track } from "@/lib/track";
-import { copy } from "@/lib/copy";
+import { track } from "@/shared/lib/track";
+import { copy } from "@/shared/copy/copy";
 import { StepProgress } from "@/workspace/StepProgress";
-import type { Block, StudentWork } from "@/workspace/types";
+import type { Block, StudentWork } from "@/shared/api/types";
 
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 
 afterEach(() => {
   cleanup();

@@ -1,13 +1,13 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ProjectView, type ProjectViewProps } from "@/components/project/ProjectView";
-import { copy, setLocale } from "@/lib/copy";
-import { readPhoto } from "@/lib/photo";
-import { track } from "@/lib/track";
+import { copy, setLocale } from "@/shared/copy/copy";
+import { readPhoto } from "@/shared/lib/photo";
+import { track } from "@/shared/lib/track";
 import { mathProject, mathReader, sessionsFixture, MATH } from "../../src/app/dev/fixtures/projects/projectsFixture";
 
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
-vi.mock("@/lib/photo", async original => ({ ...await original<typeof import("@/lib/photo")>(), readPhoto: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/lib/photo", async original => ({ ...await original<typeof import("@/shared/lib/photo")>(), readPhoto: vi.fn() }));
 
 const noop = () => {};
 const mine = sessionsFixture.filter(s => s.project_id === MATH);

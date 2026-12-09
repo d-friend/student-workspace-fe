@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { IconFolder } from "@tabler/icons-react";
-import type { ProjectSummary } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import type { ProjectSummary } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import styles from "./Sidebar.module.css";
 
 export const PROJECTS_SHOWN = 5;

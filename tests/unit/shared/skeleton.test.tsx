@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { Loading, loadingTiming } from "@/components/Skeleton";
+import { Loading, loadingTiming } from "@/shared/ui/Skeleton";
 
 // The real timing (the unit-test setup turns skeletons off): shown after 150 ms, held 300 ms, never for a fast load.
 const real = { ...loadingTiming };

@@ -1,10 +1,10 @@
 import type { Ref } from "react";
 import { IconLayoutSidebarRightCollapse, IconLoader2, IconX } from "@tabler/icons-react";
 import type { Bubble as ChatBubble, WorkspaceState } from "@/hooks/useWorkspace";
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import { Pet } from "@/components/pet/Pet";
-import { FeedbackButton } from "@/components/FeedbackButton";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { FeedbackButton } from "@/shared/ui/FeedbackButton";
+import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 import { Bubble } from "@/components/rail/Bubble";
 import { ChatLog } from "@/components/rail/ChatLog";
 import { Composer, type ComposerProps } from "@/components/rail/Composer";
@@ -13,8 +13,8 @@ import { OptChips } from "@/components/rail/OptChips";
 import { PhotoGrid } from "@/components/rail/PhotoGrid";
 import { RestateChips } from "@/components/rail/RestateChips";
 import { WatchingCue } from "@/components/rail/WatchingCue";
-import { MathInline } from "@/workspace/md";
-import { Bone, Loading } from "@/components/Skeleton";
+import { MathInline } from "@/shared/ui/md";
+import { Bone, Loading } from "@/shared/ui/Skeleton";
 import { EmptyThread, type EmptyThreadProps } from "./EmptyThread";
 import styles from "./ChatView.module.css";
 

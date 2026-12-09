@@ -1,4 +1,4 @@
-import { copy } from "@/lib/copy";
+import { copy } from "@/shared/copy/copy";
 import styles from "./Chips.module.css";
 
 // Shown under the restatement ("Mình đọc đề là: …") until the student answers.

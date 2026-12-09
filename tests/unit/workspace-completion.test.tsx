@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, expect, test, vi } from "vitest";
 import { PetAnchorProvider, usePetAnchor } from "@/components/pet/PetAnchor";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
-import { copy } from "@/lib/copy";
-import type { BlockCtx, StudentWork, Workspace } from "@/workspace/types";
+import { copy } from "@/shared/copy/copy";
+import type { BlockCtx } from "@/workspace/types";
+import type { StudentWork, Workspace } from "@/shared/api/types";
 
 afterEach(cleanup);
 const workspace: Workspace = { id: "w", doc: { version: 1, phase: "solve", title: "Two parts", sources: [], blocks: [

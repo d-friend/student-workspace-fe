@@ -9,5 +9,5 @@ Element.prototype.scrollBy ??= function (this: Element, arg?: ScrollToOptions | 
 
 // Skeletons are timing UI (shown after 150 ms, held 300 ms): on a loaded machine a slow render would make tests race them. Unit tests never show
 // one; tests/unit/skeleton.test.tsx and the loading-states e2e cover the real timing.
-import { loadingTiming } from "@/components/Skeleton";
+import { loadingTiming } from "@/shared/ui/Skeleton";
 loadingTiming.showAfter = null;

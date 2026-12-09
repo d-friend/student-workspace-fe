@@ -1,7 +1,7 @@
 "use client";
 
-import { Shell } from "@/components/Shell";
-import { useDesktop } from "@/hooks/useDesktop";
+import { Shell } from "@/shared/ui/Shell";
+import { useDesktop } from "@/shared/hooks/useDesktop";
 import { ProgressView } from "../../../progress/ProgressView";
 import { progressFixture, treeFixture } from "./treeFixture";
 

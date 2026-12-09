@@ -2,7 +2,7 @@ import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useSidebar } from "@/components/sidebar/useSidebar";
 import { groupSessions } from "@/components/sidebar/groupSessions";
-import type { SessionSummary } from "@/lib/api";
+import type { SessionSummary } from "@/shared/api/api";
 
 function viewport(width: number) {
   Object.defineProperty(window, "innerWidth", { configurable: true, value: width });

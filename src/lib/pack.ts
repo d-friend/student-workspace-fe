@@ -1,5 +1,5 @@
-import type { ApiError, Pack, PackBlock } from "./api";
-import { copy } from "./copy";
+import type { ApiError, Pack, PackBlock } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
 export const MAX_PACK_PHOTOS = 10; // Mirrors backend pack_max_photos.
 const EXCERPT_MAX = 600;

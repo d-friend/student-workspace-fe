@@ -1,5 +1,5 @@
 // Port of public/frame.js. The workspace iframe is srcdoc, so this builds its document and its messages.
-import type { ImageBlock, Message, TextBlock } from "./api";
+import type { ImageBlock, Message, TextBlock } from "@/shared/api/api";
 import { parse } from "./parse";
 import { KIT_CSS } from "./workspace-kit";
 

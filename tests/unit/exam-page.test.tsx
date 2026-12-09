@@ -1,14 +1,14 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import ExamPage from "@/app/exams/[id]/page";
-import * as api from "@/lib/api";
-import { copy } from "@/lib/copy";
+import * as api from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
 const params = vi.hoisted(() => ({ id: "" }));
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useParams: () => params, useRouter: () => ({ push }) }));
-vi.mock("@/lib/api", async (original) => ({
-  ...await original<typeof import("@/lib/api")>(),
+vi.mock("@/shared/api/api", async (original) => ({
+  ...await original<typeof import("@/shared/api/api")>(),
   createGuest: vi.fn(), getMe: vi.fn(), getExam: vi.fn(), startExam: vi.fn(), submitExam: vi.fn(),
   disputeExamItem: vi.fn(), retryExam: vi.fn(), createExam: vi.fn(), setExamSubject: vi.fn(),
 }));

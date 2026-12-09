@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, getProject, getReader, getReviewCount, type Project, type ReaderPage } from "@/lib/api";
+import { ApiError, getProject, getReader, getReviewCount, type Project, type ReaderPage } from "@/shared/api/api";
 
 type Loaded<T> = { data: T | null; error: "missing" | "failed" | null; ready: boolean; reload: () => void };
 

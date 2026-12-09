@@ -1,13 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import SheetPage from "@/app/sheet/[id]/page";
-import { ApiError, getMe, getSheet, nameSheet, openSheetItem, resumeSession, type SheetView } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { ApiError, getMe, getSheet, nameSheet, openSheetItem, resumeSession, type SheetView } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 
 const params = vi.hoisted(() => ({ id: "" }));
 vi.mock("next/navigation", () => ({ useParams: () => params }));
-vi.mock("@/lib/api", async (importOriginal) => ({
-  ...await importOriginal<typeof import("@/lib/api")>(),
+vi.mock("@/shared/api/api", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/shared/api/api")>(),
   getMe: vi.fn(),
   getSheet: vi.fn(),
   nameSheet: vi.fn(),

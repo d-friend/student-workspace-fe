@@ -1,10 +1,10 @@
 import { IconX } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
-import { getMapNode, type MapItem, type MapNodeView, type PackBlock } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { getMapNode, type MapItem, type MapNodeView, type PackBlock } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { learnMoreMessage } from "@/lib/pack";
-import { track } from "@/lib/track";
-import { MdInline } from "@/workspace/md";
+import { track } from "@/shared/lib/track";
+import { MdInline } from "@/shared/ui/md";
 import styles from "./Pack.module.css";
 
 // What the student's own notes say about the map node on screen: the summary, the way to its source, and "Học thêm".

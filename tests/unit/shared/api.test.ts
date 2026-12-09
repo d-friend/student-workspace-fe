@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { ApiError, check, hint, createSession, currentSession, endSession, getProgress, getSurpriseCard, openSharedWorkspace, openStarter, turn, turnStatus, TurnError, type TurnEvent } from "@/lib/api";
+import { ApiError, check, hint, createSession, currentSession, endSession, getProgress, getSurpriseCard, openSharedWorkspace, openStarter, turn, turnStatus, TurnError, type TurnEvent } from "@/shared/api/api";
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });

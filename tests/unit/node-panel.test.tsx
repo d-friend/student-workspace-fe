@@ -2,13 +2,13 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { NodePanel } from "@/components/pack/NodePanel";
 import { ProjectView, type ProjectViewProps } from "@/components/project/ProjectView";
-import * as api from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
-import { track } from "@/lib/track";
+import * as api from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 import { mapNodeView, mathMap, mathProject, mathReader, sessionsFixture, MATH } from "../../src/app/dev/fixtures/projects/projectsFixture";
 
-vi.mock("@/lib/api", async original => ({ ...await original<typeof import("@/lib/api")>(), getMapNode: vi.fn() }));
-vi.mock("@/lib/track", () => ({ track: vi.fn() }));
+vi.mock("@/shared/api/api", async original => ({ ...await original<typeof import("@/shared/api/api")>(), getMapNode: vi.fn() }));
+vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 
 const node = (id: string) => mathMap.find(n => n.id === id)!;
 const panel = (over: Partial<Parameters<typeof NodePanel>[0]> = {}) => {

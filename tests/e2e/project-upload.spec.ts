@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "./fixtures";
-import { copy } from "../../src/lib/copy";
-import type { Pack } from "../../src/lib/api";
+import { copy } from "../../src/shared/copy/copy";
+import type { Pack } from "../../src/shared/api/api";
 import { MATH, projectsFixture, projectViews, readers } from "../../src/app/dev/fixtures/projects/projectsFixture";
 
 // Uploading notes: from home (the subject may need asking) and inside a project (it never does). The whole pack lifecycle is answered

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { LocaleBoundary } from "@/components/LocaleBoundary";
-import { copy, detectLocale, setLocale } from "@/lib/copy";
+import { LocaleBoundary } from "@/shared/ui/LocaleBoundary";
+import { copy, detectLocale, setLocale } from "@/shared/copy/copy";
 
 afterEach(() => setLocale("vi"));
 

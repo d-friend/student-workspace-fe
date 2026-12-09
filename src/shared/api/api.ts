@@ -1,7 +1,7 @@
-import type { Block, CheckResponse, Phase, Workspace, WorkspaceDoc } from "@/workspace/types";
-import { getLocale } from "./copy";
-import { markOpening } from "./opening";
-import { readSse } from "./sse";
+import type { Block, CheckResponse, Phase, Workspace, WorkspaceDoc } from "@/shared/api/types";
+import { getLocale } from "@/shared/copy/copy";
+import { markOpening } from "@/lib/opening";
+import { readSse } from "@/lib/sse";
 
 // Typed client for spec 4.2 to 4.6. A 401 no_guest makes one guest call and one retry.
 

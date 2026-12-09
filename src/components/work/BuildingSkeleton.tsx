@@ -1,12 +1,13 @@
-import type { Preview, PreviewSteps } from "@/lib/api";
-import { copy, copyFor } from "@/lib/copy";
-import { MdInline } from "@/workspace/md";
+import type { Preview, PreviewSteps } from "@/shared/api/api";
+import { copy, copyFor } from "@/shared/copy/copy";
+import { MdInline } from "@/shared/ui/md";
 import { renderBlock } from "@/workspace/blocks";
 import { PartHeading } from "@/workspace/PartHeading";
 import { WorkspaceCopy } from "@/workspace/WorkspaceCopy";
 import { workspaceLocale } from "@/workspace/workspaceLocale";
 import type { QueuedAnswer } from "@/workspace/queued";
-import type { Block, BlockCtx, SolveMode } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block, SolveMode } from "@/shared/api/types";
 import { SolveChoice } from "@/workspace/SolveChoice";
 import styles from "./BuildingSkeleton.module.css";
 

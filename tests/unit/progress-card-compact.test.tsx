@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import type { ProgressItem } from "@/lib/api";
-import { copy, setLocale } from "@/lib/copy";
+import type { ProgressItem } from "@/shared/api/api";
+import { copy, setLocale } from "@/shared/copy/copy";
 import { ProgressCardCompact } from "@/workspace/ProgressCardCompact";
 import pills from "@/workspace/ProgressCard.module.css";
 import styles from "@/workspace/ProgressCardCompact.module.css";

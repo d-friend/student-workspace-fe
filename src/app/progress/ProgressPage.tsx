@@ -1,17 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { ProfileGate } from "@/components/ProfileGate";
-import { Shell } from "@/components/Shell";
+import { ProfileGate } from "@/shared/ui/ProfileGate";
+import { Shell } from "@/shared/ui/Shell";
 import { Sidebar } from "@/components/sidebar/Sidebar";
 import { useSidebar } from "@/components/sidebar/useSidebar";
-import { useDesktop } from "@/hooks/useDesktop";
-import { useLeaveSession } from "@/hooks/useLeaveSession";
+import { useDesktop } from "@/shared/hooks/useDesktop";
+import { useLeaveSession } from "@/shared/hooks/useLeaveSession";
 import { useProgress } from "@/hooks/useProgress";
 import { useTree } from "@/hooks/useTree";
-import { resumeSession } from "@/lib/api";
+import { resumeSession } from "@/shared/api/api";
 import { progressCards } from "@/lib/progress";
-import { track } from "@/lib/track";
+import { track } from "@/shared/lib/track";
 import { ProgressView } from "./ProgressView";
 
 export function ProgressPage() {

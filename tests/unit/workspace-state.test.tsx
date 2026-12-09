@@ -4,13 +4,14 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { usePet } from "@/hooks/usePet";
 import { createWorkspace } from "@/hooks/useWorkspace";
-import { currentSession, putWorkspaceState } from "@/lib/api";
-import { copy } from "@/lib/copy";
+import { currentSession, putWorkspaceState } from "@/shared/api/api";
+import { copy } from "@/shared/copy/copy";
 import { WorkspaceView } from "@/workspace/WorkspaceView";
 import { Quiz } from "@/workspace/blocks/Quiz";
 import { Steps } from "@/workspace/blocks/Steps";
 import { fixtures } from "@/workspace/fixtures";
-import type { Block, BlockCtx, StudentWork, WorkspaceDoc } from "@/workspace/types";
+import type { BlockCtx } from "@/workspace/types";
+import type { Block, StudentWork, WorkspaceDoc } from "@/shared/api/types";
 
 const quiz: Extract<Block, { type: "quiz" }> = { type: "quiz", id: "q1", question_md: "Pick", answer: "choice", options: ["A", "B"], explanation_md: "Explanation" };
 const steps: Extract<Block, { type: "steps" }> = { type: "steps", id: "s1", problem_id: "p1", input: "text", scaffold: [{ kind: "blank", template: "x = ___" }, { kind: "choice", prompt: "Next", options: ["C", "D"] }] };

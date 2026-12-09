@@ -1,4 +1,4 @@
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@/shared/api/api";
 
 export type Pct = { p50: number | null; p90: number | null; n: number };
 export type Health = {

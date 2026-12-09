@@ -1,15 +1,16 @@
 import { IconArrowDown, IconArrowRight, IconArrowUp, IconCheck, IconNotes, IconRepeat } from "@tabler/icons-react";
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePetAnchorRef } from "@/components/pet/PetAnchor";
-import { listProjects, listSessions, type Exam } from "@/lib/api";
+import { listProjects, listSessions, type Exam } from "@/shared/api/api";
 import { saidText } from "@/lib/exam";
 import { reviewUrl, examWhen } from "@/lib/review";
-import { track } from "@/lib/track";
+import { track } from "@/shared/lib/track";
 import { renderBlock } from "./blocks";
 import { ExamVerdict, SolutionPanel, SolutionToggle, useReviewExam, useSolution } from "./ExamCard";
-import { Md, MdInline } from "./md";
+import { Md, MdInline } from "@/shared/ui/md";
 import { useCopy } from "./WorkspaceCopy";
-import type { Block, BlockCtx, Workspace } from "./types";
+import type { BlockCtx } from "./types";
+import type { Block, Workspace } from "@/shared/api/types";
 import styles from "./ReviewBody.module.css";
 
 type Doc = { id: string; text: string };

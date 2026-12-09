@@ -1,4 +1,4 @@
-import { sendEvents, type EventPayload } from "./api";
+import { sendEvents, type EventPayload } from "@/shared/api/api";
 
 // Client event catalog, mirroring spec 6.3. Props are exactly these keys and no others: a key that
 // is not here is a compile error, and the backend rejects it anyway (extra="forbid").

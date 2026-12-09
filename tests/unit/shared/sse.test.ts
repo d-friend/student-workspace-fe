@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readSse } from "@/lib/sse";
+import { readSse } from "@/shared/lib/sse";
 
 function responseOf(chunks: string[]): Response {
   const encoder = new TextEncoder();

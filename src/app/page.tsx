@@ -22,7 +22,7 @@ import { useLeaveSession } from "@/shared/hooks/useLeaveSession";
 import { useReviewDue } from "@/features/review/hooks/useReviewDue";
 import type { Pack } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { clearOpening, releaseStartScreen, setSessionHint, useExpectingSession } from "@/lib/opening";
+import { clearOpening, releaseStartScreen, setSessionHint, useExpectingSession } from "@/shared/lib/opening";
 import { frameDoc } from "@/lib/frame";
 import { JPEG_PREFIX } from "@/shared/lib/photo";
 import { openProgressSession, progressCards } from "@/features/progress/lib/progress";

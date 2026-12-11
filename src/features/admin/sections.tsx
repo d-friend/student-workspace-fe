@@ -14,7 +14,7 @@ export function useAdmin<T>(path: string, token: string, days: number): Loadable
   useEffect(() => {
     let current = true;
     queueMicrotask(() => current && setState({ data: null, error: false }));
-    void adminGet<T>(`${path}?days=${days}`, token).then(
+    void adminGet<T>(`${path}${path.includes("?") ? "&" : "?"}days=${days}`, token).then(
       (data) => current && setState({ data, error: false }),
       () => current && setState({ data: null, error: true }),
     );

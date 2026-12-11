@@ -251,3 +251,16 @@ export type Business = {
   cohorts: { week: string; n: number; weeks: (number | null)[] }[];
   people: BusinessPerson[]; links: BusinessLink[]; unknown_link_opens: number;
 };
+
+type SignalRates = { attempts: number; correct_rate: number | null; hint_rate: number | null };
+export type Learning = {
+  subjects: { id: string; name: string }[];
+  coverage: { total: number; by_kind: Record<string, number>; by_mode: Record<string, number>; with_node: number; on_curriculum: number; observations_since_fix: number };
+  cross_day: {
+    pairs: number; multi_day: number; improved: number;
+    rows: { guest_id: string; label: string | null; skill_id: string; skill: string; days: number; items: number; first_rate: number | null; later_rate: number | null }[];
+  };
+  skills: (SignalRates & { id: string; name: string; lesson: string | null; chapter: string | null; students: number })[];
+  grid: { guest_id: string; label: string | null; cells: Record<string, SignalRates & { ready: boolean }> }[];
+  mistakes: { skill_id: string; signature: string; count: number; students: number }[];
+};

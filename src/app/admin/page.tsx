@@ -5,6 +5,7 @@ import { ApiError } from "@/shared/api/api";
 import { adminGet, clearToken, readToken, saveToken } from "@/features/admin/lib/admin";
 import { CostSection, FeaturesSection, FeedbackSection, GuestsSection, GuestTimeline, HealthSection, LatencySection, SheetsSection, ThesisSection, UsersSection } from "@/features/admin/sections";
 import { BusinessSection } from "@/features/admin/BusinessSection";
+import { LearningSection } from "@/features/admin/LearningSection";
 import styles from "@/features/admin/admin.module.css";
 
 const DAYS = [
@@ -13,7 +14,7 @@ const DAYS = [
   [30, "30 days"],
   [90, "90 days"],
 ] as const;
-const TABS = ["Business", "Ops", "Tools"] as const;
+const TABS = ["Business", "Learning", "Ops", "Tools"] as const;
 
 export default function AdminPage() {
   const [token, setToken] = useState<string | null>(null);
@@ -128,6 +129,7 @@ export default function AdminPage() {
         </div>
         <div role="tabpanel" id={`admin-panel-${tab}`} aria-labelledby={`admin-tab-${tab}`}>
         {tab === "Business" && <BusinessSection token={token} days={days} onGuestOpen={setOpenGuest}>{openGuest && <GuestTimeline key={openGuest} token={token} guestId={openGuest} onGuestOpen={setOpenGuest} onClose={() => setOpenGuest(null)} />}</BusinessSection>}
+        {tab === "Learning" && <LearningSection token={token} days={days} onGuestOpen={setOpenGuest}>{openGuest && <GuestTimeline key={openGuest} token={token} guestId={openGuest} onGuestOpen={setOpenGuest} onClose={() => setOpenGuest(null)} />}</LearningSection>}
         {tab === "Ops" && <>
         <UsersSection token={token} days={days} />
         <HealthSection token={token} days={days} />

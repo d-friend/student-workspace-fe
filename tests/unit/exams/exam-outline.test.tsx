@@ -112,6 +112,44 @@ test("no subject with a taxonomy: says so and offers a normal upload", async () 
   expect(screen.getByRole("button", { name: copy.examOutlineAsExam })).toBeTruthy();
 });
 
+const refused = (status: number, code: string) => new api.ApiError(status, code, code);
+
+test("a failed mapping keeps the picker so the subject can be picked again", async () => {
+  serve(unsure([{ id: "toan-8", name: "Toán 8" }]));
+  vi.mocked(api.pickBlueprintSubject).mockRejectedValue(refused(503, "mapping_failed"));
+  render(<ExamPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "Toán 8" }));
+  expect(await screen.findByText(copy.examMatchFailed)).toBeTruthy();
+  const again = screen.getByRole("button", { name: "Toán 8" }) as HTMLButtonElement;
+  await waitFor(() => expect(again.disabled).toBe(false));
+  fireEvent.click(again);
+  await waitFor(() => expect(api.pickBlueprintSubject).toHaveBeenCalledTimes(2));
+});
+
+test("a sheet that moved on elsewhere (409) shows where it is now", async () => {
+  serve(exam(), exam({ status: "generating" }));
+  vi.mocked(api.generateExam).mockRejectedValue(refused(409, "not_blueprint"));
+  render(<ExamPage />);
+  fireEvent.click(await screen.findByRole("button", { name: copy.examGenerate }));
+  expect(await screen.findByText(copy.examGeneratingNote)).toBeTruthy();
+});
+
+test("not set up on the server: the plan and the picker say it is not open", async () => {
+  serve(exam());
+  vi.mocked(api.generateExam).mockRejectedValue(refused(503, "exam_unavailable"));
+  render(<ExamPage />);
+  fireEvent.click(await screen.findByRole("button", { name: copy.examGenerate }));
+  expect(await screen.findByText(copy.examOutlineClosed)).toBeTruthy();
+  cleanup();
+
+  params.id = `${params.id}-pick`;
+  serve(unsure([{ id: "toan-8", name: "Toán 8" }]));
+  vi.mocked(api.pickBlueprintSubject).mockRejectedValue(refused(503, "exam_unavailable"));
+  render(<ExamPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "Toán 8" }));
+  expect(await screen.findByText(copy.examOutlineClosed)).toBeTruthy();
+});
+
 test("generating is polled until the sheet is ready, and its timer starts from the chosen minutes", async () => {
   vi.useFakeTimers();
   serve(exam({ status: "generating" }), exam({
@@ -136,6 +174,21 @@ test("a failed outline says it could not be made, and its row says where it stan
     expect(screen.getByText(text)).toBeTruthy();
     cleanup();
   }
+});
+
+test("a refused outline upload closes that door only", async () => {
+  vi.mocked(api.createExam).mockRejectedValue(refused(503, "exam_unavailable"));
+  render(<ExamUpload card kind="outline" />);
+  const file = new File(["%PDF-1.4"], "de-cuong.pdf", { type: "application/pdf" });
+  fireEvent.change(screen.getByLabelText(copy.examOutline), { target: { files: [file] } });
+  expect(await screen.findByText(copy.examOutlineClosed)).toBeTruthy();
+  expect(screen.queryByRole("button")).toBeNull();
+  cleanup();
+
+  render(<ExamUpload card />);
+  fireEvent.change(screen.getByLabelText(copy.examChoose), { target: { files: [file] } });
+  expect(await screen.findByText(copy.examUnavailable)).toBeTruthy();
+  expect(screen.getByRole("button")).toBeTruthy();
 });
 
 test("the outline door uploads as an outline", async () => {

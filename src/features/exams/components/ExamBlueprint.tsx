@@ -4,25 +4,29 @@ import { useState } from "react";
 import { ExamUpload } from "@/features/exams/components/ExamUpload";
 import { MinutesStepper, TimeChips } from "@/features/exams/components/Minutes";
 import { MAX_MINUTES, MIN_MINUTES } from "@/features/exams/lib/exam";
-import { generateExam, pickBlueprintSubject, type Exam } from "@/shared/api/api";
+import { ApiError, generateExam, pickBlueprintSubject, type Exam } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { InPlace } from "@/shared/ui/Skeleton";
 import { MdInline } from "@/shared/ui/md";
 import styles from "@/features/exams/Exam.module.css";
 
+const codeOf = (error: unknown) => error instanceof ApiError ? error.code : "";
+
 // Before the skills can be matched: which curriculum subject and grade the đề cương is for.
 function PickSubject({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) {
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null); // the error's code
   const subjects = exam.blueprint?.subjects ?? [];
   const choose = async (subjectId: string) => {
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await pickBlueprintSubject(exam.id, subjectId);
       await reload();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      // The sheet may have moved on, or the list changed: ask before offering the pick again.
+      await reload().catch(() => {});
+      setFailed(codeOf(error));
     }
     setBusy(false);
   };
@@ -37,7 +41,9 @@ function PickSubject({ exam, reload }: { exam: Exam; reload: () => Promise<unkno
       {subjects.map((subject) => <button key={subject.id} type="button" className={styles.secondary} disabled={busy} onClick={() => void choose(subject.id)}>{subject.name}</button>)}
     </div>
     {busy && <p role="status" className={styles.muted}>{copy.examMatching}</p>}
-    {failed && <p role="alert" className={styles.fieldError}>{copy.examSubjectFailed}</p>}
+    {failed !== null && <p role="alert" className={styles.fieldError}>
+      {failed === "mapping_failed" ? copy.examMatchFailed : failed === "exam_unavailable" ? copy.examOutlineClosed : copy.examSubjectFailed}
+    </p>}
   </div>;
 }
 
@@ -50,7 +56,7 @@ function Plan({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) 
   const [minutes, setMinutes] = useState(plan.minutes);
   const [dropped, setDropped] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   // One row per skill; it can hold several kinds of question.
   const skills = [...new Map(plan.items.map((item) => [item.skill_id, item.skill]))].map(([id, name]) => ({
     id, name, parts: plan.items.filter((item) => item.skill_id === id),
@@ -58,14 +64,14 @@ function Plan({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) 
   const total = plan.items.reduce((sum, item) => sum + (dropped.includes(item.skill_id) ? 0 : item.count), 0);
   const create = async () => {
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await generateExam(exam.id, dropped, minutes);
       await reload();
-    } catch {
+    } catch (error) {
       // It may have started all the same (a second tab, a lost answer): ask before saying it failed.
       await reload().catch(() => {});
-      setFailed(true);
+      setFailed(codeOf(error));
       setBusy(false);
     }
   };
@@ -98,7 +104,7 @@ function Plan({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) 
       {plan.unmatched.map((excerpt, i) => <blockquote key={i} className={styles.peek}><p><MdInline text={excerpt} /></p></blockquote>)}
     </section>}
     <p className={styles.honest}><IconInfoCircle size={18} aria-hidden="true" />{copy.examOutlineAiNote}</p>
-    {failed && <p role="alert" className={styles.fieldError}>{copy.examGenerateFailed}</p>}
+    {failed !== null && <p role="alert" className={styles.fieldError}>{failed === "exam_unavailable" ? copy.examOutlineClosed : copy.examGenerateFailed}</p>}
     {skills.length > 0 && <div className={styles.bottom}>
       <button type="button" className={styles.primary} disabled={busy || total === 0 || minutes < MIN_MINUTES || minutes > MAX_MINUTES} onClick={() => void create()}><InPlace busy={busy}>{copy.examGenerate}</InPlace></button>
     </div>}

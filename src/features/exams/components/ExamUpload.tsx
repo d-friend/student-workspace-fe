@@ -31,6 +31,7 @@ export function ExamUpload({ card, kind, label = kind === "outline" && card ? co
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [closed, setClosed] = useState(false);
   const [photos, setPhotos] = useState<{ key: string; data: string }[]>([]); // data: the resized JPEG, base64
 
   const send = async (upload: () => Promise<{ id: string }>, ofPhotos: boolean) => {
@@ -40,6 +41,8 @@ export function ExamUpload({ card, kind, label = kind === "outline" && card ? co
       const { id } = await upload();
       router.push(`/exams/${id}`);
     } catch (err) {
+      // For an outline: not set up, or no more reads today. Either way the door is shut for now.
+      if (kind === "outline" && err instanceof ApiError && err.code === "exam_unavailable") setClosed(true);
       setError(failure(err, ofPhotos));
       setBusy(false);
     }
@@ -73,6 +76,8 @@ export function ExamUpload({ card, kind, label = kind === "outline" && card ? co
     setPhotos([]);
     void send(async () => createExam(await readBase64(file), file.name, kind), false);
   };
+
+  if (closed) return <p role="status" className={styles.muted}>{copy.examOutlineClosed}</p>;
 
   const title = photos.length ? copy.examAddPhotos : label;
   return <div className={card ? styles.upload : styles.uploadInline}>

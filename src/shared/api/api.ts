@@ -253,9 +253,20 @@ export async function startSheetReview(id: string): Promise<{ sessionId: string 
 
 // Luyện đề: an exam the student uploaded (documents/exam-sheet/spec-v3.md §7). Wire names, unmapped.
 // results, correct, total and disputed come once graded; answers also while grading.
-export type ExamStatus = "reading" | "ready" | "failed";
+export type ExamStatus = "reading" | "blueprint" | "generating" | "ready" | "failed"; // blueprint, generating: outline only
+// What was uploaded: a paper to sit, or a đề cương to make a new paper from (documents/learner-signals/design-taxonomy-dashboard-exam.md §3).
+export type ExamSource = "exam" | "outline";
+export type ExamBlueprint = {
+  minutes: number;
+  items: { skill_id: string; skill: string; kind: ExamKind; count: number }[];
+  unmatched: string[]; // parts of the đề cương that matched no skill
+  // The curriculum subject the skills come from (it carries the grade). null: the student picks one of `subjects`.
+  subject: { id: string; name: string } | null;
+  subjects?: { id: string; name: string }[];
+};
 export type ExamRow = {
   id: string; title: string; status: ExamStatus; created_at: string; started_at: string | null; time_limit_s: number | null;
+  kind?: ExamSource; // missing on a backend without outlines
   submitted: boolean; grading: boolean; correct: number | null; total: number | null; can_retry: boolean;
   // Optional: the frontend is live a few minutes before the backend that sends them. null = not filed under a subject.
   subject?: ExamSubject | null; subject_guesses?: string[]; subject_pending?: boolean; // pending: still being named after the read
@@ -263,6 +274,7 @@ export type ExamRow = {
 export type ExamSubject = { node_id: string; name: string };
 export type Exam = {
   id: string; title: string; status: ExamStatus; items: ExamItem[]; has_doc_key: boolean;
+  kind?: ExamSource; blueprint?: ExamBlueprint | null;
   subject?: ExamSubject | null; subject_guesses?: string[]; subject_pending?: boolean;
   started_at: string | null; time_limit_s: number | null; key_progress: { settled: number; total: number };
   submitted: boolean; grading: boolean; can_retry: boolean; dropped: number; pages: { done: number; total: number } | null;
@@ -282,10 +294,12 @@ export async function listExams(): Promise<ExamRow[]> {
 
 // A PDF, or the photos of a paper in page order (readPhoto's JPEGs). `name` is the title when a PDF has no heading;
 // photos send none: a camera's file name says nothing.
-export async function createExam(source: string | string[], name?: string): Promise<{ id: string }> {
-  const res = await post("/api/exams", Array.isArray(source)
-    ? { images: source.map((data) => ({ media_type: "image/jpeg", data })) }
-    : { pdf: source, name });
+export async function createExam(source: string | string[], name?: string, kind?: ExamSource): Promise<{ id: string }> {
+  // `kind` is sent only for an outline: the backend refuses fields it does not know.
+  const res = await post("/api/exams", {
+    ...(Array.isArray(source) ? { images: source.map((data) => ({ media_type: "image/jpeg", data })) } : { pdf: source, name }),
+    ...(kind === "outline" && { kind }),
+  });
   if (!res.ok) {
     // A 429 says which limit in error.scope.
     const scope = res.status === 429 ? (await res.clone().json().catch(() => ({})))?.error?.scope : undefined;
@@ -304,6 +318,15 @@ export async function getExam(id: string): Promise<{ exam: Exam; skewMs: number 
 
 export async function retryExam(id: string): Promise<void> {
   await ok(await post(`${examPath(id)}/retry`, {}));
+}
+
+// Maps the đề cương to the picked subject's skills before it answers (one model call).
+export async function pickBlueprintSubject(id: string, subjectId: string): Promise<void> {
+  await ok(await post(`${examPath(id)}/subject`, { subject_id: subjectId }));
+}
+
+export async function generateExam(id: string, drop: string[], minutes: number): Promise<void> {
+  await ok(await post(`${examPath(id)}/blueprint`, { drop, minutes }));
 }
 
 export async function startExam(id: string, timeLimitS: number | null): Promise<void> {

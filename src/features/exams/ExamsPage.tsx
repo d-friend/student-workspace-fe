@@ -37,7 +37,7 @@ function Row({ row, onChanged }: { row: ExamRow; onChanged: () => Promise<void> 
     {row.status === "failed" && <div className={styles.rowAction}>
       {row.can_retry && !gone
         ? <button type="button" className={styles.secondary} disabled={busy} onClick={() => void retry()}><InPlace busy={busy}>{copy.sheetRetry}</InPlace></button>
-        : <ExamUpload label={copy.examChooseAgain} />}
+        : <ExamUpload kind={row.kind} label={copy.examChooseAgain} />}
     </div>}
   </li>;
 }
@@ -55,7 +55,7 @@ function ExamsContent() {
   ), []);
   useEffect(() => { void load(); }, [load]);
   // A row that is being read or graded changes on its own.
-  const waiting = rows?.some((row) => row.status === "reading" || (row.submitted && row.grading));
+  const waiting = rows?.some((row) => row.status === "reading" || row.status === "generating" || (row.submitted && row.grading));
   const [asked, setAsked] = useState(0); // counted, so a failed ask is simply asked again
   useEffect(() => {
     if (!waiting) return;
@@ -70,7 +70,10 @@ function ExamsContent() {
         <p className={styles.muted}>{copy.examIntro}</p>
       </header>
       {fresh.failed && <p role="alert" className={styles.fieldError}>{copy.sheetRetryHint}</p>}
-      <ExamUpload card />
+      <div className={styles.doors}>
+        <ExamUpload card />
+        <ExamUpload card kind="outline" />
+      </div>
       <section>
         <h2 id="exams-yours" className={styles.group}>{copy.examYours}</h2>
         {failed && !rows ? <div className={styles.card}>

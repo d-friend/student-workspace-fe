@@ -12,7 +12,9 @@ const when = (iso: string) => {
 };
 
 function status(row: ExamRow): { tone: string; text: string } {
-  if (row.status === "failed") return { tone: "failed", text: copy.examStatusFailed };
+  if (row.status === "failed") return { tone: "failed", text: row.kind === "outline" ? copy.examStatusNotMade : copy.examStatusFailed };
+  if (row.status === "blueprint") return { tone: "doing", text: copy.examStatusBlueprint };
+  if (row.status === "generating") return { tone: "busy", text: copy.examStatusGenerating };
   if (row.status === "reading") return { tone: "busy", text: copy.examStatusReading };
   if (row.submitted) {
     return row.grading || row.correct === null || row.total === null

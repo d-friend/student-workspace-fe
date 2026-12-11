@@ -18,6 +18,7 @@
 /* Upload */
 .upload { display: flex; flex-direction: column; gap: 8px; }
 .uploadInline { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.doors { display: flex; flex-direction: column; gap: 10px; }
 .drop { display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; min-height: 88px; padding: 18px; border: 1.5px dashed var(--control-border); border-radius: var(--radius-lg); background: var(--panel); color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: border-color 150ms, transform 150ms; }
 .drop:hover:not(:disabled) { border-color: var(--text); }
 .drop:active:not(:disabled) { transform: scale(0.99); }
@@ -95,6 +96,13 @@
 .honest svg { flex: none; margin-top: 1px; }
 .bottom { position: sticky; bottom: 0; display: flex; justify-content: flex-end; margin: auto -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
 .bottom .primary { flex: 1; min-height: 48px; }
+
+/* Blueprint of a paper made from a đề cương */
+.subjectName { margin: -8px 0 0; font-weight: 600; }
+.skill { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.skill small { color: var(--muted); font-weight: 400; font-size: 14px; }
+.unmatched { margin: 0 0 8px; font: 700 16px/1.4 var(--font-sans); }
+.unmatched ~ .peek + .peek { margin-top: 8px; }
 
 /* Doing */
 .timer { display: inline-flex; align-items: center; gap: 6px; font: 700 17px/1 var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }

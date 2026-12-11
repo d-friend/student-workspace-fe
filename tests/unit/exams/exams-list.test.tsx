@@ -100,7 +100,7 @@ test("photos are listed in the order picked, can be removed and added to, and ar
   fireEvent.click(screen.getByRole("button", { name: copy.examPhotoRemove(2) }));
   fireEvent.click(screen.getByRole("button", { name: copy.examSendPhotos(2) }));
   await waitFor(() => expect(push).toHaveBeenCalledWith("/exams/from-photos"));
-  expect(api.createExam).toHaveBeenCalledWith([btoa("1.jpg"), btoa("3.jpg")]);
+  expect(api.createExam).toHaveBeenCalledWith([btoa("1.jpg"), btoa("3.jpg")], undefined, undefined);
 });
 
 test("more than 20 photos are refused and the ones already picked stay", async () => {
@@ -142,7 +142,7 @@ test("a PDF is sent with its name and opens the exam", async () => {
   await screen.findByRole("button", { name: copy.examChoose });
   pick(new File(["%PDF-1.4"], "de-cuong.pdf", { type: "application/pdf" }));
   await waitFor(() => expect(push).toHaveBeenCalledWith("/exams/new-one"));
-  expect(api.createExam).toHaveBeenCalledWith(btoa("%PDF-1.4"), "de-cuong.pdf");
+  expect(api.createExam).toHaveBeenCalledWith(btoa("%PDF-1.4"), "de-cuong.pdf", undefined);
 });
 
 test("the daily limit is named", async () => {

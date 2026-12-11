@@ -3,6 +3,7 @@ import { IconInfoCircle } from "@tabler/icons-react";
 import { useState } from "react";
 import { ExamUpload } from "@/features/exams/components/ExamUpload";
 import { MinutesStepper, TimeChips } from "@/features/exams/components/Minutes";
+import { MAX_MINUTES, MIN_MINUTES } from "@/features/exams/lib/exam";
 import { generateExam, pickBlueprintSubject, type Exam } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { InPlace } from "@/shared/ui/Skeleton";
@@ -99,7 +100,7 @@ function Plan({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) 
     <p className={styles.honest}><IconInfoCircle size={18} aria-hidden="true" />{copy.examOutlineAiNote}</p>
     {failed && <p role="alert" className={styles.fieldError}>{copy.examGenerateFailed}</p>}
     {skills.length > 0 && <div className={styles.bottom}>
-      <button type="button" className={styles.primary} disabled={busy || total === 0} onClick={() => void create()}><InPlace busy={busy}>{copy.examGenerate}</InPlace></button>
+      <button type="button" className={styles.primary} disabled={busy || total === 0 || minutes < MIN_MINUTES || minutes > MAX_MINUTES} onClick={() => void create()}><InPlace busy={busy}>{copy.examGenerate}</InPlace></button>
     </div>}
   </>;
 }

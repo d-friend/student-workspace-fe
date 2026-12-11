@@ -72,7 +72,18 @@ test("nothing to make once every skill is dropped, and a failed request says so"
   fireEvent.click(button);
   expect(await screen.findByText(copy.examGenerateFailed)).toBeTruthy();
   screen.getAllByRole("checkbox").forEach((box) => fireEvent.click(box));
+  expect(screen.getByText(copy.examBlueprintCount(0))).toBeTruthy();
   expect(button.disabled).toBe(true);
+});
+
+test("minutes outside 5..180 cannot be sent, and the stepper brings them back", async () => {
+  const plan = exam().blueprint!;
+  serve(exam({ blueprint: { ...plan, minutes: 240 } }));
+  render(<ExamPage />);
+  const button = await screen.findByRole("button", { name: copy.examGenerate }) as HTMLButtonElement;
+  expect(button.disabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: copy.examLess }));
+  expect(button.disabled).toBe(false);
 });
 
 test("no matched skill: says why and offers no button", async () => {

@@ -1,10 +1,12 @@
 "use client";
 
-import { IconArrowLeft, IconClock, IconInfoCircle, IconMinus, IconPlus } from "@tabler/icons-react";
+import { IconArrowLeft, IconClock, IconInfoCircle } from "@tabler/icons-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Form, Result } from "@/features/exams/ExamSheet";
+import { ExamBlueprint } from "@/features/exams/components/ExamBlueprint";
+import { MinutesStepper, TimeChips } from "@/features/exams/components/Minutes";
 import { ExamShare } from "@/features/exams/components/ExamShare";
 import { ExamSubject } from "@/features/exams/components/ExamSubject";
 import { ExamUpload } from "@/features/exams/components/ExamUpload";
@@ -12,7 +14,7 @@ import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { Bone, InPlace, Loading } from "@/shared/ui/Skeleton";
 import { ApiError, disputeExamItem, getExam, retryExam, startExam, startExamReview, submitExam, type Exam, type ExamItem, type SheetAnswer, type SheetVerdict } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
-import { clock, MAX_MINUTES, MIN_MINUTES, POLL_MS, suggestedMinutes, TIME_CHIPS, WARN_MS } from "@/features/exams/lib/exam";
+import { clock, POLL_MS, suggestedMinutes, WARN_MS } from "@/features/exams/lib/exam";
 import { MdInline } from "@/shared/ui/md";
 import styles from "@/features/exams/Exam.module.css";
 
@@ -21,15 +23,15 @@ export function ExamPage() {
   return <ProfileGate><ExamContent key={id} id={id} /></ProfileGate>;
 }
 
-function Reading({ exam }: { exam: Exam }) {
-  const pages = exam.pages;
+// Work that goes on without the student: reading the file, or writing a new paper from it.
+function Working({ title, label, done, total, note }: { title: string; label: string; done?: number; total?: number; note: string }) {
   return <div className={styles.card} role="status">
-    <p className={styles.cardTitle}>{pages ? copy.examReadingPage(pages.done, pages.total) : copy.examReading}</p>
-    {pages
-      ? <progress className={styles.progress} aria-label={copy.examReading} value={pages.done} max={pages.total} />
+    <p className={styles.cardTitle}>{title}</p>
+    {total
+      ? <progress className={styles.progress} aria-label={label} value={done} max={total} />
       : <Bone h={8} />}
     <Bone w="92%" h={14} /><Bone w="76%" h={14} /><Bone w="84%" h={14} />
-    <p className={styles.muted}>{copy.examMayLeave}</p>
+    <p className={styles.muted}>{note}</p>
   </div>;
 }
 
@@ -52,11 +54,13 @@ function Failed({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }
     setBusy(false);
   };
   return <div className={styles.card}>
-    <p role="alert" className={styles.cardTitle}>{canRetry ? copy.examReadFailed : copy.examReadFailedGone}</p>
+    <p role="alert" className={styles.cardTitle}>{exam.kind === "outline"
+      ? canRetry ? copy.examOutlineFailed : copy.examOutlineFailedGone
+      : canRetry ? copy.examReadFailed : copy.examReadFailedGone}</p>
     {error && <p role="alert" className={styles.fieldError}>{copy.sheetRetryHint}</p>}
     <div className={styles.actions}>
       {canRetry && <button type="button" className={styles.primary} disabled={busy} onClick={() => void retry()}><InPlace busy={busy}>{copy.sheetRetry}</InPlace></button>}
-      <ExamUpload label={canRetry ? copy.examChoose : copy.examChooseAgain} className={canRetry ? styles.secondary : styles.primary} />
+      <ExamUpload kind={exam.kind} label={canRetry && exam.kind !== "outline" ? copy.examChoose : copy.examChooseAgain} className={canRetry ? styles.secondary : styles.primary} />
     </div>
   </div>;
 }
@@ -65,12 +69,12 @@ const KINDS = ["choice", "true_false", "match", "short", "essay"] as const;
 
 function Setup({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) {
   const [timed, setTimed] = useState(true);
-  const [minutes, setMinutes] = useState(() => suggestedMinutes(exam.items));
+  const [minutes, setMinutes] = useState(() => exam.blueprint?.minutes ?? suggestedMinutes(exam.items));
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const first = exam.items[0];
   const set = (next: number) => {
-    setMinutes(Math.min(MAX_MINUTES, Math.max(MIN_MINUTES, next)));
+    setMinutes(next);
     setTimed(true);
   };
   const start = async () => {
@@ -98,14 +102,8 @@ function Setup({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> })
       <legend>{copy.examTimedQuestion}</legend>
       <div className={styles.choice} data-on={timed || undefined}>
         <label><input type="radio" name="timing" checked={timed} onChange={() => setTimed(true)} />{copy.examTimed}</label>
-        <div className={styles.stepper}>
-          <button type="button" aria-label={copy.examLess} disabled={minutes <= MIN_MINUTES} onClick={() => set(minutes - 5)}><IconMinus size={18} aria-hidden="true" /></button>
-          <output aria-label={copy.examTimed} aria-live="polite">{copy.examMinutes(minutes)}</output>
-          <button type="button" aria-label={copy.examMore} disabled={minutes >= MAX_MINUTES} onClick={() => set(minutes + 5)}><IconPlus size={18} aria-hidden="true" /></button>
-        </div>
-        <div className={styles.chips}>
-          {TIME_CHIPS.map((chip) => <button key={chip} type="button" aria-pressed={timed && minutes === chip} onClick={() => set(chip)}>{chip}</button>)}
-        </div>
+        <MinutesStepper minutes={minutes} onChange={set} />
+        <TimeChips minutes={timed ? minutes : null} onChange={set} />
       </div>
       <div className={styles.choice} data-on={!timed || undefined}>
         <label><input type="radio" name="timing" checked={!timed} onChange={() => setTimed(false)} />{copy.examUntimed}</label>
@@ -233,7 +231,7 @@ function ExamContent({ id }: { id: string }) {
 
   const exam = data?.exam ?? null;
   // subject_pending: the subject is being named right after the read; it always ends, filed or not.
-  const waiting = !!exam && (exam.status === "reading" || (exam.submitted && !exam.results) || !!exam.subject_pending);
+  const waiting = !!exam && (exam.status === "reading" || exam.status === "generating" || (exam.submitted && !exam.results) || !!exam.subject_pending);
   // While reading, naming or marking, ask again every 2 s; a failed ask is simply asked again.
   const [asked, setAsked] = useState(0);
   useEffect(() => {
@@ -258,7 +256,12 @@ function ExamContent({ id }: { id: string }) {
 
   const body = () => {
     if (!exam) return null;
-    if (exam.status === "reading") return <Reading exam={exam} />;
+    if (exam.status === "reading") {
+      const { pages } = exam;
+      return <Working title={pages ? copy.examReadingPage(pages.done, pages.total) : copy.examReading} label={copy.examReading} done={pages?.done} total={pages?.total} note={copy.examMayLeave} />;
+    }
+    if (exam.status === "blueprint") return <ExamBlueprint exam={exam} reload={load} />;
+    if (exam.status === "generating") return <Working title={copy.examGenerating} label={copy.examGenerating} note={copy.examGeneratingNote} />;
     if (exam.status === "failed") return <Failed exam={exam} reload={load} />;
     if (exam.submitted) return exam.results ? <Graded exam={exam} reload={load} /> : <Grading exam={exam} />;
     if (exam.started_at) return <Doing exam={exam} remaining={remaining} expired={expired} submit={submit} />;

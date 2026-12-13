@@ -236,3 +236,41 @@ test("a question that is all self-report has no second way to say Không biết"
   expect(question("Bài 2").getByRole("button", { name: copy.sheetCannot })).toBeTruthy();
   expect(question("Bài 2").queryByRole("button", { name: copy.sheetUnknown })).toBeNull();
 });
+
+const miss = (position: number) => ({ position, title: `Câu ${position}` });
+const row = (name: string | null, position: number) => ({ name, correct: 1, total: 4, missed: [miss(position)] });
+const result = async (skills?: SheetGraded["skills"]) => {
+  vi.mocked(getSheet).mockResolvedValue(exam({ ...GRADED, skills }));
+  render(<SheetPage />);
+  await screen.findAllByText(copy.sheetScore(2, 5));
+};
+
+test("the missed questions are listed by skill, as sent, each linking to its question", async () => {
+  await result([
+    { name: "Thu gọn $x^2$", correct: 1, total: 4, missed: [miss(2), miss(3)] },
+    { name: null, correct: 0, total: 1, missed: [miss(5)] },
+  ]);
+  const section = within(screen.getByRole("region", { name: copy.sheetSkills }));
+  const [first, other] = section.getAllByRole("listitem");
+  expect(first.textContent).toContain("Thu gọn");
+  expect(first.querySelector(".katex")).toBeTruthy();
+  expect(within(first).getByText(copy.sheetScore(1, 4))).toBeTruthy();
+  expect(within(first).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual(
+    [["Câu 2", "#question-2"], ["Câu 3", "#question-3"]]);
+  expect(within(other).getByText(copy.sheetSkillOther)).toBeTruthy();
+  expect(document.getElementById("question-2")).toBeTruthy();
+  expect(section.queryByRole("group")).toBeNull();
+});
+
+test("skill rows past the fifth are folded away", async () => {
+  await result([1, 2, 3, 4, 5, 6, 7].map((n) => row(`Phần ${n}`, n)));
+  const more = screen.getByText(copy.sheetSkillsMore(2)).closest("details")!;
+  expect(more.open).toBe(false);
+  expect(more.textContent).toContain("Phần 6");
+  expect(more.textContent).not.toContain("Phần 5");
+});
+
+test.each([["an empty list", []], ["a backend that sends none", undefined]])("no skill section for %s", async (_, skills) => {
+  await result(skills);
+  expect(screen.queryByRole("region", { name: copy.sheetSkills })).toBeNull();
+});

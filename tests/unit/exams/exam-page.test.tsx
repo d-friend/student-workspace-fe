@@ -217,3 +217,10 @@ test("no subject line while the exam is being read or while it is running", asyn
   await screen.findByRole("timer");
   expect(screen.queryByText(copy.examAskSubject)).toBeNull();
 });
+
+test("an uploaded exam's result lists its missed questions by skill", async () => {
+  serve(graded({ skills: [{ name: "Làm tròn số", correct: 0, total: 1, missed: [{ position: 1, title: "Câu 1" }] }] }));
+  render(<ExamPage />);
+  const section = await screen.findByRole("region", { name: copy.sheetSkills });
+  expect(within(section).getByRole("link", { name: "Câu 1" }).getAttribute("href")).toBe("#question-1");
+});

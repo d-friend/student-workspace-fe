@@ -232,6 +232,7 @@ function Home() {
     check: (blockId, answer, previous, item) => ws.check(w.id, blockId, answer, previous, item),
     checkPlan: (blockId, item, answer) => ws.checkPlan(w.id, blockId, item, answer),
     setSolveMode: (mode) => ws.setSolveMode(w.id, mode),
+    loadPlans: () => ws.loadPlans(w.id),
     hint: (blockId, item, level) => ws.hint(w.id, blockId, item, level),
     overrides: ws.overrides[w.id] ?? {},
     hintCount: 0,

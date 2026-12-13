@@ -16,7 +16,7 @@ import { scaffoldPos } from "./blocks/Steps";
 import { ProgressCard } from "@/features/progress/components/ProgressCard";
 import { stageResults } from "@/features/progress/lib/stageResults";
 import { SolveChoice } from "./SolveChoice";
-import { hasPlans, planOpen, savedSteps, withPlan } from "./solveMode";
+import { hasPlans, planOpen, plansUnwritten, savedSteps, withPlan } from "./solveMode";
 import { MdInline } from "@/shared/ui/md";
 import { ActionBar } from "./ActionBar";
 import { PhaseSwitch, type QueueTabs } from "./PhaseSwitch";
@@ -134,6 +134,8 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   // The choice comes once, before the student touches a problem that has plan questions.
   const asking = working && !solveMode && hasPlans(w.doc.blocks) && masterDone.size === 0 && !stepsIds.some((id) => state.blocks[id]);
   const revealed = stepsIds.some((id) => savedSteps(state, id)?.entries.some((e) => e.plan_revealed));
+  // "Tự giải" picked before its questions exist: no step shows until they do, or the answer would be read off it.
+  const preparing = working && solveMode === "self" && plansUnwritten(w.doc.blocks);
   const offerShown = !!offer && allDone && working && !hidden;
   useEffect(() => {
     onOfferShown?.(offerShown);
@@ -196,6 +198,10 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     setPickedMode(mode);
     base.setSolveMode?.(mode);
   };
+  // The server has the doc only once the turn that built it has ended (`busy`). A failed load runs as guided.
+  useEffect(() => {
+    if (preparing && !busy) base.loadPlans?.().catch(() => setMode("guided"));
+  }, [preparing, busy, w.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const onHint = async (blockId = stepsId) => {
     setPresses(presses + 1);
     const nextLevel = Math.min(presses + 1, 3);
@@ -307,6 +313,9 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
               <SolveChoice onPick={(mode) => { setMode(mode); base.report("solve_mode_chosen", { mode }); }} />
             </div>
           );
+        }
+        if (preparing && b.type === "steps") {
+          return b.id !== stepsIds[0] ? null : <div key={b.id} className={styles.block}><p role="status">{copy.planPreparing}</p></div>;
         }
         return (
         <div key={b.id} className={styles.block} data-block-id={b.id} data-sel={b.type === "problem" ? "problem" : p === "learn" ? "lesson" : "explanation"}>

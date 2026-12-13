@@ -7,6 +7,7 @@ export type QuizAnswer = "choice" | "number" | "exact" | "expr" | "open";
 export type GeometryTool = "point" | "segment" | "line" | "circle" | "midpoint" | "perpendicular" | "parallel" | "angle";
 
 // plan_options: "Tự giải" asks which of these three is the next step before the item shows; one equals `goal`.
+// [] is a step that asks but whose three are not written yet (written when "Tự giải" is picked).
 export type ScaffoldItem = ({ kind: "choice"; prompt: string; options: string[] } | { kind: "blank"; template: string }) & { stage?: number; goal?: string; plan_options?: string[] | null };
 
 export type SolveMode = "self" | "guided";

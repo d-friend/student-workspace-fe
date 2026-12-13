@@ -4,7 +4,7 @@ import { PetAnchorProvider } from "@/features/pet/components/PetAnchor";
 import { BuildingSkeleton } from "@/features/tutor/components/work/BuildingSkeleton";
 import { createWorkspace } from "@/features/tutor/hooks/useWorkspace";
 import type { Preview, TurnEvent } from "@/shared/api/api";
-import { check } from "@/shared/api/api";
+import { check, plans } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { fixtures } from "@/features/tutor/workspace/fixtures";
 import type { BlockCtx } from "@/features/tutor/workspace/types";
@@ -322,4 +322,75 @@ test("checkPlan sends plan: true to the check route", async () => {
   vi.stubGlobal("fetch", fetch);
   await check("s", { workspaceId: "w1", blockId: "s1", answer: "1", previous: [], item: 0, plan: true });
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ workspace_id: "w1", block_id: "s1", answer: "1", previous: [], item: 0, plan: true });
+});
+
+// --- questions written when "Tự giải" is picked ---
+
+// The doc as a build leaves it: gated items carry [] until the questions are written.
+const unwritten: WorkspaceDoc = { ...doc, blocks: [doc.blocks[0], { ...steps, scaffold: steps.scaffold!.map((it) => ({ ...it, plan_options: it.plan_options ? [] : it.plan_options })) }] };
+
+function open(state: StudentWork | undefined, busy: boolean, loadPlans = vi.fn(() => new Promise<void>(() => {}))) {
+  const w: Workspace = { id: "w", doc: unwritten, ...(state && { state, restored: true }) };
+  const ctx: BlockCtx = { workspaceId: "w", phase: "solve", report: vi.fn(), overrides: {}, hintCount: 0, onSolved: vi.fn(), help: null,
+    check: vi.fn(), saveBlock: vi.fn(), setSolveMode: vi.fn(), loadPlans };
+  const view = (nowBusy: boolean) => <PetAnchorProvider>
+    <WorkspaceView tabs={[{ ...w, phase: "solve" }]} activeId="w" onActive={vi.fn()} makeCtx={() => ctx} busy={nowBusy} />
+  </PetAnchorProvider>;
+  const { rerender } = render(view(busy));
+  return { ctx, loadPlans, settle: () => rerender(view(false)) };
+}
+
+test("questions that are not written yet still make it ask how to solve", () => {
+  const { loadPlans } = open(undefined, false);
+  expect(screen.getByText(copy.solveChoiceTitle)).toBeTruthy();
+  expect(loadPlans).not.toHaveBeenCalled();
+});
+
+test("Tự giải loads the questions and shows no step meanwhile", () => {
+  const { loadPlans } = open(undefined, false);
+  choose(copy.solveSelf);
+  expect(loadPlans).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(copy.planPreparing)).toBeTruthy();
+  expect(screen.queryByText("Nên gọi ẩn là gì?")).toBeNull();
+});
+
+test("guided never loads them", () => {
+  const { loadPlans } = open(undefined, false);
+  choose(copy.solveGuided);
+  expect(loadPlans).not.toHaveBeenCalled();
+  expect(screen.getByText("Nên gọi ẩn là gì?")).toBeTruthy();
+});
+
+test("they are asked for only once the turn that built the doc has ended", () => {
+  const { loadPlans, settle } = open({ solve_mode: "self" }, true);
+  expect(loadPlans).not.toHaveBeenCalled();
+  expect(screen.getByText(copy.planPreparing)).toBeTruthy();
+  settle();
+  expect(loadPlans).toHaveBeenCalledTimes(1);
+});
+
+test("a failed load runs as guided", async () => {
+  const { ctx } = open({ solve_mode: "self" }, false, vi.fn(() => Promise.reject(new Error("503"))));
+  await waitFor(() => expect(screen.getByText("Nên gọi ẩn là gì?")).toBeTruthy());
+  expect(ctx.setSolveMode).toHaveBeenCalledWith("guided");
+});
+
+test("loading puts the written questions on the tab, asking the server once", async () => {
+  const { ws, api } = controller([partial], undefined, [{ id: "w1", doc: unwritten }]);
+  const plans = vi.fn(async () => doc);
+  Object.assign(api, { plans });
+  await waitFor(() => expect(ws.getState().tabs).toHaveLength(1));
+  await Promise.all([ws.actions.loadPlans("w1"), ws.actions.loadPlans("w1")]);
+  expect(plans).toHaveBeenCalledTimes(1);
+  expect(plans).toHaveBeenCalledWith(expect.any(String), "w1");
+  const block = ws.getState().tabs[0].doc.blocks[1] as Extract<Block, { type: "steps" }>;
+  expect(block.scaffold![0].plan_options).toEqual(steps.scaffold![0].plan_options);
+});
+
+test("plans posts to the plans route", async () => {
+  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ doc })));
+  vi.stubGlobal("fetch", fetch);
+  await expect(plans("s", "w1")).resolves.toEqual(doc);
+  expect(fetch.mock.calls[0][0]).toBe("/api/sessions/s/plans");
+  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ workspace_id: "w1" });
 });

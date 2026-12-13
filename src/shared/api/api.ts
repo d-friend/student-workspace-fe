@@ -435,6 +435,13 @@ export async function check(
   return res.json();
 }
 
+// Writes the workspace's plan questions the first time "Tự giải" is picked; answers with its doc.
+export async function plans(sessionId: string, workspaceId: string): Promise<WorkspaceDoc> {
+  const res = await post(`/api/sessions/${sessionId}/plans`, { workspace_id: workspaceId });
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()).doc;
+}
+
 export async function endSession(sessionId: string, reason: "new_problem" | "abandoned"): Promise<void> {
   // keepalive: "Bài mới" then a reload must not leave the old session open for currentSession to resurrect.
   const res = await post(`/api/sessions/${sessionId}/end`, { reason }, true);

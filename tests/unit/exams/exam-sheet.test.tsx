@@ -266,6 +266,7 @@ test("skill rows past the fifth are folded away", async () => {
   await result([1, 2, 3, 4, 5, 6, 7].map((n) => row(`Phần ${n}`, n)));
   const more = screen.getByText(copy.sheetSkillsMore(2)).closest("details")!;
   expect(more.open).toBe(false);
+  expect(more.querySelector("summary svg")).toBeTruthy(); // it has to look tappable
   expect(more.textContent).toContain("Phần 6");
   expect(more.textContent).not.toContain("Phần 5");
 });

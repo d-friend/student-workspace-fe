@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconChevronRight, IconMinus, IconQuestionMark, IconX } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconChevronRight, IconMinus, IconQuestionMark, IconX } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, createGuest, resumeSession, startSheetReview, submitSheet, type ExamItem, type SheetAnswer, type SheetGraded, type SheetVerdict, type SheetView, type SkillRow } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
@@ -140,7 +140,7 @@ function Skills({ rows }: { rows: SkillRow[] }) {
     <h2 id="sheet-skills">{copy.sheetSkills}</h2>
     {list(rows.slice(0, SKILLS_SHOWN))}
     {rows.length > SKILLS_SHOWN && <details>
-      <summary>{copy.sheetSkillsMore(rows.length - SKILLS_SHOWN)}</summary>
+      <summary>{copy.sheetSkillsMore(rows.length - SKILLS_SHOWN)}<IconChevronDown size={18} aria-hidden="true" /></summary>
       {list(rows.slice(SKILLS_SHOWN))}
     </details>}
   </section>;

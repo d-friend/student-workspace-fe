@@ -200,7 +200,10 @@ export type ExamItem = {
 // A choice's index, a typed value, one entry per row or part (null: left empty), or "unknown".
 export type SheetAnswer = number | string | (boolean | number | string | null)[];
 export type SheetVerdict = "correct" | "wrong" | "unknown" | "ungraded"; // ungraded: uploaded exams only
+// The missed questions of one skill (documents/exam-sheet/error-analysis-v1.md §1). name null: questions with no skill.
+export type SkillRow = { name: string | null; correct: number; total: number; missed: { position: number; title: string }[] };
 export type SheetGraded = {
+  skills?: SkillRow[]; // missing on a backend that does not group them yet
   correct: number;
   total: number;
   results: Record<string, { verdict: SheetVerdict; parts: SheetVerdict[] | null }>;
@@ -234,7 +237,7 @@ export async function getSheet(id: string): Promise<SheetView> {
       position: item.position, label: item.label, firstLine: item.first_line, state: item.state,
     })),
     ...(exam.length > 0 && { exam }),
-    ...(body.submitted && { graded: { correct: body.correct, total: body.total, results: body.results, answers: body.answers } }),
+    ...(body.submitted && { graded: { correct: body.correct, total: body.total, results: body.results, answers: body.answers, skills: body.skills } }),
   };
 }
 
@@ -279,6 +282,7 @@ export type Exam = {
   started_at: string | null; time_limit_s: number | null; key_progress: { settled: number; total: number };
   submitted: boolean; grading: boolean; can_retry: boolean; dropped: number; pages: { done: number; total: number } | null;
   results?: SheetGraded["results"] | null; correct?: number | null; total?: number | null; answers?: SheetGraded["answers"] | null;
+  skills?: SkillRow[] | null;
   disputed?: number[] | null; // positions the student disputed (the other ungraded ones are the AI's doubt)
 };
 

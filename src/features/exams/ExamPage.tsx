@@ -181,7 +181,7 @@ function Graded({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }
     setBusy(false);
   };
   return <>
-    <Result items={exam.items} graded={{ correct: exam.correct ?? 0, total: exam.total ?? 0, results, answers: exam.answers ?? {} }}
+    <Result items={exam.items} graded={{ correct: exam.correct ?? 0, total: exam.total ?? 0, results, answers: exam.answers ?? {}, skills: exam.skills ?? [] }}
       review={() => startExamReview(exam.id)}
       onPick={(item, verdict) => { setFailed(false); setPicked({ item, verdict }); }}
       note={<div className={styles.scoreNote}>

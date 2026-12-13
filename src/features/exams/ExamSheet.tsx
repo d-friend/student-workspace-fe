@@ -1,8 +1,8 @@
 "use client";
 
-import { IconCheck, IconChevronRight, IconMinus, IconQuestionMark, IconX } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconChevronRight, IconMinus, IconQuestionMark, IconX } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
-import { ApiError, createGuest, resumeSession, startSheetReview, submitSheet, type ExamItem, type SheetAnswer, type SheetGraded, type SheetVerdict, type SheetView } from "@/shared/api/api";
+import { ApiError, createGuest, resumeSession, startSheetReview, submitSheet, type ExamItem, type SheetAnswer, type SheetGraded, type SheetVerdict, type SheetView, type SkillRow } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
 import { Md, MathInline } from "@/shared/ui/md";
 import styles from "./ExamSheet.module.css";
@@ -125,6 +125,27 @@ function said(item: ExamItem, answer: SheetAnswer | undefined, index?: number) {
   return typeof value === "string" && value !== UNKNOWN && value !== DONE ? copy.sheetYouWrote(value) : null;
 }
 
+const SKILLS_SHOWN = 5;
+
+// The server's order; only the rows past the fifth are folded.
+function Skills({ rows }: { rows: SkillRow[] }) {
+  const list = (part: SkillRow[]) => <ul className={styles.skills}>{part.map((row) => <li key={row.missed[0].position}>
+    <p>{row.name === null ? copy.sheetSkillOther : <MathInline text={row.name} />}</p>
+    <div className={styles.skillLine}>
+      <span className={styles.count}>{copy.sheetScore(row.correct, row.total)}</span>
+      {row.missed.map((missed) => <a key={missed.position} className={styles.chip} href={`#question-${missed.position}`}>{missed.title}</a>)}
+    </div>
+  </li>)}</ul>;
+  return <section className={styles.bySkill} aria-labelledby="sheet-skills">
+    <h2 id="sheet-skills">{copy.sheetSkills}</h2>
+    {list(rows.slice(0, SKILLS_SHOWN))}
+    {rows.length > SKILLS_SHOWN && <details>
+      <summary>{copy.sheetSkillsMore(rows.length - SKILLS_SHOWN)}<IconChevronDown size={18} aria-hidden="true" /></summary>
+      {list(rows.slice(SKILLS_SHOWN))}
+    </details>}
+  </section>;
+}
+
 export function Result({ items, graded, review, note, onPick }: {
   items: ExamItem[];
   graded: SheetGraded;
@@ -151,6 +172,7 @@ export function Result({ items, graded, review, note, onPick }: {
   return <>
     <p className={styles.score}>{copy.sheetScore(graded.correct, graded.total)}</p>
     {note}
+    {!!graded.skills?.length && <Skills rows={graded.skills} />}
     <Questions items={items} render={(item, head) => {
       const result = graded.results[String(item.position)];
       if (!result) return head;

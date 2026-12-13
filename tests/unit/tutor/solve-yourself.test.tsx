@@ -352,6 +352,13 @@ test("Tự giải loads the questions and shows no step meanwhile", () => {
   expect(loadPlans).toHaveBeenCalledTimes(1);
   expect(screen.getByText(copy.planPreparing)).toBeTruthy();
   expect(screen.queryByText("Nên gọi ẩn là gì?")).toBeNull();
+  // The wait is over ten seconds: a spinner and three option-shaped bones, so the page does not look stuck.
+  const card = document.querySelector("[data-plans-preparing]")!;
+  expect(card.querySelector("p[role=status] svg")).toBeTruthy();
+  expect(card.querySelectorAll("span[aria-hidden=true]")).toHaveLength(3);
+  // No help bar while waiting: a hint or "explain this step" would give the step away before its question.
+  expect(screen.queryByRole("button", { name: copy.hint })).toBeNull();
+  expect(screen.queryByRole("button", { name: copy.explainStep })).toBeNull();
 });
 
 test("guided never loads them", () => {

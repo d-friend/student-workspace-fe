@@ -17,6 +17,8 @@ import { ProgressCard } from "@/features/progress/components/ProgressCard";
 import { stageResults } from "@/features/progress/lib/stageResults";
 import { SolveChoice } from "./SolveChoice";
 import { hasPlans, planOpen, plansUnwritten, savedSteps, withPlan } from "./solveMode";
+import stepStyles from "./blocks/working.module.css";
+import { Bone, Spin } from "@/shared/ui/Skeleton";
 import { MdInline } from "@/shared/ui/md";
 import { ActionBar } from "./ActionBar";
 import { PhaseSwitch, type QueueTabs } from "./PhaseSwitch";
@@ -315,7 +317,14 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
           );
         }
         if (preparing && b.type === "steps") {
-          return b.id !== stepsIds[0] ? null : <div key={b.id} className={styles.block}><p role="status">{copy.planPreparing}</p></div>;
+          return b.id !== stepsIds[0] ? null : (
+            <div key={b.id} className={styles.block}>
+              <section className={stepStyles.card} data-plans-preparing>
+                <p role="status" className={`${stepStyles.small} ${stepStyles.preparing}`}><Spin size={16} />{copy.planPreparing}</p>
+                <div className={stepStyles.options}>{[0, 1, 2].map((i) => <Bone key={i} h={48} />)}</div>
+              </section>
+            </div>
+          );
         }
         return (
         <div key={b.id} className={styles.block} data-block-id={b.id} data-sel={b.type === "problem" ? "problem" : p === "learn" ? "lesson" : "explanation"}>
@@ -376,7 +385,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
           {copy.backToProblem}
         </button>
       )}
-      {working && !allDone && !asking && (() => {
+      {working && !allDone && !asking && !preparing && (() => {
         const active = w.doc.blocks.find((b): b is Extract<Block, { type: "steps" }> => b.type === "steps" && !completedIds.has(b.id));
         const saved = active && state.blocks[active.id];
         const free = active && (freeBlocks[active.id] || (saved?.type === "steps" && saved.free));

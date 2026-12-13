@@ -114,7 +114,7 @@ export type WorkspaceState = {
 };
 
 export type WorkspaceDeps = {
-  api: Pick<typeof realApi, "createGuest" | "currentSession" | "createSession" | "endSession" | "turn" | "turnStatus" | "check" | "setActiveWorkspace"> & Partial<Pick<typeof realApi, "putWorkspaceState" | "openStarter" | "resumeSession" | "hint" | "getQueue">>;
+  api: Pick<typeof realApi, "createGuest" | "currentSession" | "createSession" | "endSession" | "turn" | "turnStatus" | "check" | "setActiveWorkspace"> & Partial<Pick<typeof realApi, "putWorkspaceState" | "openStarter" | "resumeSession" | "hint" | "plans" | "getQueue">>;
   track: TrackFn;
   readPhoto: (file: Blob) => Promise<PhotoResult>;
   now?: () => number;
@@ -1124,6 +1124,8 @@ export function createWorkspace(deps: WorkspaceDeps) {
     publish();
   }
 
+  const planLoads = new Map<string, Promise<void>>();
+
   const actions = {
     flushEvents,
 
@@ -1419,6 +1421,23 @@ export function createWorkspace(deps: WorkspaceDeps) {
     hint(workspaceId: string, blockId: string, item: number, level: number): Promise<string | null> {
       if (!api.hint || sessionId === null || !tabs.some((tab) => tab.id === workspaceId)) return Promise.resolve(null);
       return api.hint(sessionId, workspaceId, blockId, item, level);
+    },
+
+    // Asked once per workspace at a time; the server writes them once and keeps them.
+    loadPlans(workspaceId: string): Promise<void> {
+      if (!api.plans || sessionId === null) return Promise.reject(new Error("no plan questions here"));
+      let load = planLoads.get(workspaceId);
+      if (!load) {
+        load = api.plans(sessionId, workspaceId).then((doc) => {
+          // Only the steps blocks: the tab's other blocks may be newer than the stored doc (a simulation that just landed).
+          const written = new Map(doc.blocks.filter((b) => b.type === "steps").map((b) => [b.id, b]));
+          tabs = tabs.map((w) => w.id === workspaceId
+            ? { ...w, doc: { ...w.doc, blocks: w.doc.blocks.map((b) => written.get(b.id) ?? b) } } : w);
+          publish();
+        }).finally(() => planLoads.delete(workspaceId));
+        planLoads.set(workspaceId, load);
+      }
+      return load;
     },
 
     // A plan question is no line of work: no verdict, no line state. `checking` still holds off a reset.

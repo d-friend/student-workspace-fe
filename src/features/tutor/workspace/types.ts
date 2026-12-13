@@ -19,6 +19,7 @@ export type BlockCtx = {
   hint?: (blockId: string, item: number, level: number) => Promise<string | null>;
   checkPlan?: (blockId: string, item: number, answer: string) => Promise<CheckResponse>; // grades a plan question only
   setSolveMode?: (mode: SolveMode) => void;
+  loadPlans?: () => Promise<void>; // writes this doc's plan questions, when "Tự giải" is picked
   onGuide?: (blockId: string, item: number) => void; // Doc sets it: "Cần hướng dẫn"
   hintNote?: { blockId: string; item: number; text: string } | null;
   overrides: Record<string, Record<number, "ok" | "review">>; // from SSE line_state, by block id

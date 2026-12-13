@@ -5,7 +5,10 @@ type StepsBlock = Extract<Block, { type: "steps" }>;
 type SavedSteps = Extract<SavedBlockState, { type: "steps" }>;
 
 export const hasPlans = (blocks: { type: string; scaffold?: StepsBlock["scaffold"] }[]) =>
-  blocks.some((b) => b.type === "steps" && !!b.scaffold?.some((item) => item.plan_options?.length));
+  blocks.some((b) => b.type === "steps" && !!b.scaffold?.some((item) => item.plan_options));
+
+export const plansUnwritten = (blocks: { type: string; scaffold?: StepsBlock["scaffold"] }[]) =>
+  blocks.some((b) => b.type === "steps" && !!b.scaffold?.some((item) => item.plan_options?.length === 0));
 
 export const savedSteps = (state: StudentWork | null | undefined, blockId: string): SavedSteps | undefined => {
   const saved = state?.blocks?.[blockId];

@@ -455,6 +455,34 @@ export function createWorkspace(deps: WorkspaceDeps) {
     return null;
   }
 
+  // A turn from before this page loaded (the student left mid-build and came back) may still run on the server.
+  // Show it building and hold new turns until it ends: a second turn would lose its save to it (history_conflict).
+  async function awaitRunning(sid: string, mine: number) {
+    let running: boolean;
+    try {
+      running = await api.turnStatus(sid);
+    } catch {
+      return; // unknown: carry on as before
+    }
+    if (!running || epoch !== mine || busy) return;
+    busy = true;
+    typedTurn = true; // the composer waits too: a queued message's bubble would not survive the restore below
+    building = true;
+    status = statusLabel("planning");
+    const cardId = addBubble({ kind: "workspace", workspaceId: null, title: null, state: "building" });
+    publish();
+    const saved = await recover(sid, messages.length, mine);
+    if (epoch !== mine) return;
+    if (saved) restore(saved, true);
+    else removeBubble(cardId);
+    busy = false;
+    typedTurn = false;
+    building = false;
+    status = null;
+    publish();
+    flush(); // workspace events pressed meanwhile go now, as after any turn
+  }
+
   // Lines checked since the current turn started: its line_state judged an older attempt at them.
   const rechecked = new Set<string>();
 
@@ -1027,6 +1055,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
         } else {
           restore(saved);
           applied = saved;
+          void awaitRunning(saved.sessionId, epoch); // restore moved the epoch on
         }
       }
       ready = true;

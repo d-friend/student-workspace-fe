@@ -907,6 +907,57 @@ describe("restore from the server", () => {
     expect(s.restateChips).toBe(false);
   });
 
+  describe("a turn still running from before the page loaded", () => {
+    const FINISHED: Current = {
+      ...SERVER_SESSION,
+      messages: [...SERVER_SESSION.messages, { role: "user", content: "luyện" }, { role: "assistant", content: "xong" }],
+    };
+    // The page restores while the server still runs the turn; `ends` settles the second status check.
+    const start = async (saved: Current | null) => {
+      const t = setup(reply("ok"), SERVER_SESSION);
+      cleanup.push(t.detach);
+      const ends = deferred();
+      t.api.turnStatus.mockResolvedValueOnce(true).mockImplementationOnce(() => ends.promise.then(() => false));
+      t.api.currentSession.mockResolvedValueOnce(saved as never); // init already read SERVER_SESSION; this is recover's read
+      await vi.advanceTimersByTimeAsync(0);
+      return { t, ends };
+    };
+
+    it("shows it building and sends nothing until it is saved, then shows the saved session", async () => {
+      const { t, ends } = await start(FINISHED);
+      expect(t.api.turnStatus).toHaveBeenCalledWith("srv1");
+      expect(t.state()).toMatchObject({ busy: true, building: true, inputDisabled: true });
+      expect(t.state().bubbles.at(-1)).toMatchObject({ kind: "workspace", workspaceId: null, state: "building" });
+      t.ws.actions.setInput("tiếp");
+      await t.ws.actions.submit();
+      expect(t.api.turn).not.toHaveBeenCalled();
+
+      ends.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      const s = t.state();
+      expect(s).toMatchObject({ busy: false, building: false, inputDisabled: false });
+      expect(s.bubbles.at(-1)).toMatchObject({ kind: "agent", text: "xong" });
+      expect(s.bubbles.some((b) => b.kind === "workspace" && b.state === "building")).toBe(false);
+    });
+
+    it("drops the building card when the turn saved nothing", async () => {
+      const { t, ends } = await start(null);
+      ends.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      const s = t.state();
+      expect(s.busy).toBe(false);
+      expect(s.bubbles.map((b) => b.kind)).toEqual(["student", "agent"]);
+    });
+
+    it("stops waiting when the student starts a new problem", async () => {
+      const { t, ends } = await start(FINISHED);
+      t.ws.actions.newProblem();
+      ends.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(t.state()).toMatchObject({ busy: false, hasMessages: false });
+    });
+  });
+
   it("a restored sheet session exposes its sheet, and any other session has none", async () => {
     const sheet = { id: "sh1", title: "Ôn tập HK1", position: 2, count: 12 };
     expect((await boot(undefined, { ...SERVER_SESSION, sheet })).state().sheet).toEqual(sheet);

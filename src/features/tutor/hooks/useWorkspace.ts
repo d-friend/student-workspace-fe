@@ -1331,16 +1331,21 @@ export function createWorkspace(deps: WorkspaceDeps) {
       track("message_sent", { has_photo: shots.length > 0, photo_count: shots.length, has_text: true, text_len: start.text.length, had_events: false, queued: false }, sid());
       let settle!: (created: boolean) => void;
       const result = new Promise<boolean>((resolve) => { settle = resolve; });
-      sessionStarted = () => settle(true);
+      const onStarted = () => settle(true);
+      sessionStarted = onStarted;
       void dispatch(start.text, shots, start.via).catch(() => {}).finally(() => {
-        sessionStarted = undefined;
-        nextProject = undefined;
-        nextPack = undefined;
-        if (sessionId === null) {
-          removeBubble(bubbles.findLast((b) => b.kind === "student" && b.failed !== null)?.id ?? null);
-          publish();
+        // Only while these are still this call's: a student who left this chat and started another upload owns them now.
+        const mine = sessionStarted === onStarted;
+        if (mine) {
+          sessionStarted = undefined;
+          nextProject = undefined;
+          nextPack = undefined;
+          if (sessionId === null) {
+            removeBubble(bubbles.findLast((b) => b.kind === "student" && b.failed !== null)?.id ?? null);
+            publish();
+          }
         }
-        settle(sessionId !== null);
+        settle(mine && sessionId !== null);
       });
       return result;
     },

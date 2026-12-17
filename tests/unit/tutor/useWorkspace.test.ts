@@ -2371,6 +2371,24 @@ describe("problem handed over from the landing page (?q=)", () => {
       expect(t.api.createSession).toHaveBeenLastCalledWith("typed");
     });
 
+    it("a turn ending after the student left and started another upload does not take that start's values", async () => {
+      const gate = deferred();
+      const t = await boot(async (_s, _m, onDelta) => { onDelta("Mình đọc"); await gate.promise; return DONE; });
+      await t.ws.actions.startFromPack(start(["A"])); // turn 1 is still streaming
+      t.ws.actions.newProblem();
+      const createGate = deferred();
+      t.api.createSession.mockImplementationOnce(async () => { await createGate.promise; return { sessionId: "s-new" }; });
+      t.api.turn.mockImplementation(async (_s, _m, onDelta) => { onDelta("Mình đọc"); await new Promise(() => {}); return DONE; }); // turn 2 never ends here
+      let resolved = false;
+      void t.ws.actions.startFromPack({ ...start(["B"]), packId: "33333333-3333-4333-8333-333333333333" }).then(() => { resolved = true; });
+      gate.resolve(); // turn 1 ends now, while upload 2 waits for its session
+      await vi.advanceTimersByTimeAsync(0);
+      createGate.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(t.api.createSession).toHaveBeenLastCalledWith("pack_solve", undefined, "33333333-3333-4333-8333-333333333333");
+      expect(resolved).toBe(true); // the sheet closes when the session exists, not when the reply ends
+    });
+
     it("home opened with ?via=pack_solve&pack= sends the stashed photos once, with the pack", async () => {
       history.replaceState(null, "", "/?q=" + encodeURIComponent("Giúp mình giải bài trong ảnh này") + "&via=pack_solve&pack=" + PACK);
       sessionStorage.setItem("dfriend.handoff.photos", JSON.stringify(["data:image/jpeg;base64,AAA"]));

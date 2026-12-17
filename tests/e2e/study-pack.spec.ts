@@ -85,10 +85,10 @@ test("the API answers the contract the page is built on", async ({ page }) => {
   const list = await projects(page);
   expect(list).toHaveLength(1);
   expect(list[0]).toMatchObject({ id, name: "Vật lí", sessions: 0, packs: 1, map_nodes: 3 });
-  expect(Object.keys(list[0]).sort()).toEqual(["id", "last_active_at", "map_nodes", "name", "packs", "sessions", "subject_node_id"]);
+  expect(Object.keys(list[0]).sort()).toEqual(["exams", "id", "last_active_at", "map_nodes", "name", "packs", "sessions", "subject_node_id"]);
 
   const project: Project = await (await page.request.get(`/api/projects/${id}`)).json();
-  expect(Object.keys(project).sort()).toEqual(["id", "map", "name", "packs", "subject_node_id"]);
+  expect(Object.keys(project).sort()).toEqual(["exams", "id", "map", "name", "packs", "subject_node_id"]);
   expect(project.map).toHaveLength(3);
   expect(Object.keys(project.map[0]).sort()).toEqual(["block_ids", "id", "mastery", "mastery_node_id", "name", "node_id", "ordinal", "parent_id", "role", "summary"]);
   expect(project.map.map(n => n.role)).toEqual(["chapter", "lesson", "concept"]);

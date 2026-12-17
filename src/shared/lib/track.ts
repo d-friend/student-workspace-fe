@@ -2,6 +2,9 @@ import { sendEvents, type EventPayload } from "@/shared/api/api";
 
 // Client event catalog, mirroring spec 6.3. Props are exactly these keys and no others: a key that
 // is not here is a compile error, and the backend rejects it anyway (extra="forbid").
+// Where a notes upload is when its sheet reports (the same values as packs/lib/pack's PackStage; shared cannot import it).
+type PackSheetStage = "reading" | "subject" | "merging" | "needs_subject" | "ready" | "partial" | "failed";
+
 export type TrackEvents = {
   line_why_opened: { block_id: string; line: number };
   roadmap_opened: { block_id: string };
@@ -16,6 +19,8 @@ export type TrackEvents = {
   node_source_viewed: { node_id: string; pack_id: string };
   learn_more_tapped: { node_id: string; pack_id: string };
   pack_retry_clicked: { pack_id: string; stage: "extract" | "subject" | "concepts" | "merge" };
+  pack_sheet_shown: { pack_id: string; stage: PackSheetStage };
+  pack_intent_chosen: { pack_id: string; intent: "review" | "solve" | "replace"; stage: PackSheetStage; ms_since_shown: number; has_note: boolean };
   exam_shared: { sheet_id: string };
   exam_opened: { sheet_id: string; via: "list" | "project" };
   project_opened: { project_id: string; via: "sidebar" | "pack_sheet" };

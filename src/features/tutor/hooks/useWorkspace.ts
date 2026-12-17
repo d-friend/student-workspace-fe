@@ -23,13 +23,12 @@ import { track as realTrack, type TrackEvents, type TrackFn } from "@/shared/lib
 import { matchQueued, type QueuedAnswer } from "@/features/tutor/workspace/queued";
 import type { BlockCtx } from "@/features/tutor/workspace/types";
 import type { CheckResponse, Phase, SavedBlockState, SolveMode, Workspace } from "@/shared/api/types";
+import type { PackStart } from "@/features/packs/lib/pack";
 import { hasPlans } from "@/features/tutor/workspace/solveMode";
 
 // Read per call: copy follows the browser language, which is only known after the module loads.
 const statusLabel = (stage: "planning" | "searching" | "reading" | "simulating") =>
   ({ planning: copy.statusPlanning, searching: copy.statusSearching, reading: copy.statusReading, simulating: copy.statusSimulating })[stage];
-
-export type PackStart = { via: "pack_review" | "pack_solve"; text: string; photos: string[]; packId: string; projectId?: string };
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const QUEUE_POLL_MS = 5000;
@@ -169,6 +168,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
   let nextVia: StartedVia | undefined; // set by a handoff (?via=) for the session the next submit creates
   let nextProject: string | undefined; // set by a handoff (?project=) from a project page: the session the next submit creates is filed there
   let nextPack: string | undefined; // set by a handoff (?pack=) or startFromPack: the session the next submit creates carries that notes upload
+  let sessionStarted: (() => void) | undefined; // startFromPack waits on it: called the moment a session is created
   let photos: string[] = [];
   let photoNoteId: number | null = null;
   let html: string | null = null;
@@ -729,6 +729,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
         nextProject = undefined;
         nextPack = undefined;
         sessionId = created.sessionId;
+        sessionStarted?.();
         sheet = null;
         sessionConfirmed = true;
       }
@@ -1320,23 +1321,28 @@ export function createWorkspace(deps: WorkspaceDeps) {
     },
 
     // The notes sheet's two actions: a new session that carries the upload's id, with the student's first message and its photos.
-    // False when no session was created (the sheet stays open); a turn that fails after that stays in the chat with its retry.
-    async startFromPack(start: PackStart): Promise<boolean> {
-      if (busy || starterInFlight || sessionId !== null) return false;
+    // Resolves true as soon as the session exists (the sheet closes while the answer streams), false when none was created (the sheet stays open).
+    // A turn that fails after that stays in the chat with its retry.
+    startFromPack(start: PackStart): Promise<boolean> {
+      if (busy || starterInFlight || sessionId !== null) return Promise.resolve(false);
       nextProject = start.projectId;
       nextPack = start.packId;
       const shots = start.photos.slice(0, MAX_PHOTOS);
       track("message_sent", { has_photo: shots.length > 0, photo_count: shots.length, has_text: true, text_len: start.text.length, had_events: false, queued: false }, sid());
-      try {
-        await dispatch(start.text, shots, start.via);
-      } finally {
+      let settle!: (created: boolean) => void;
+      const result = new Promise<boolean>((resolve) => { settle = resolve; });
+      sessionStarted = () => settle(true);
+      void dispatch(start.text, shots, start.via).catch(() => {}).finally(() => {
+        sessionStarted = undefined;
         nextProject = undefined;
         nextPack = undefined;
-      }
-      if (sessionId !== null) return true;
-      removeBubble(bubbles.findLast((b) => b.kind === "student" && b.failed !== null)?.id ?? null);
-      publish();
-      return false;
+        if (sessionId === null) {
+          removeBubble(bubbles.findLast((b) => b.kind === "student" && b.failed !== null)?.id ?? null);
+          publish();
+        }
+        settle(sessionId !== null);
+      });
+      return result;
     },
 
     async startStarter(starter: "derivative" | "geometry"): Promise<void> {

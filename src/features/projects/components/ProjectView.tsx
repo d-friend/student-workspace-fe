@@ -30,7 +30,7 @@ export type ProjectViewProps = {
   onLearnMore: (text: string) => void;
   learnFailed: boolean;
   onViewSource: (blockId: string) => void; // "Xem nguồn" on a map node: open the reader at that passage
-  onUploaded: (pack: Pack) => void; // "Thêm": the page owns the status sheet
+  onUploaded: (pack: Pack, photos: string[]) => void; // "Thêm": the page owns the status sheet
   reviewDue: number; // cards waiting for a review in this subject
   onReview: () => void; // "Ôn tập môn này": a new session in the subject that asks for a review
   reviewFailed: boolean; // the new session could not be started

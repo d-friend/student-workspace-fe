@@ -44,7 +44,7 @@ test("home: a photo of notes asks for the subject when unsure, then the sheet en
   await page.getByLabel(copy.packUploadHint).setInputFiles(PHOTO);
 
   const sheet = page.getByRole("dialog");
-  await expect(sheet.getByText(copy.packAskSubject)).toBeVisible();
+  await expect(sheet.getByText(copy.packSaveToSubject)).toBeVisible();
   expect(created!.project_id).toBeUndefined(); // from home the subject is not known
   await sheet.getByRole("button", { name: "Toán" }).click();
   await expect(sheet.getByRole("status")).toHaveText(copy.packDone(1, 1));
@@ -74,7 +74,7 @@ test("project: Cập nhật vở uploads into the project, never asks for a subj
   await expect(sheet.getByText(copy.packMerging)).toBeVisible();
   await expect(sheet.getByRole("status")).toHaveText(copy.packDone(1, 1), { timeout: 10_000 });
   expect(created!.project_id).toBe(MATH);
-  await expect(sheet.getByText(copy.packAskSubject)).toHaveCount(0);
+  await expect(sheet.getByText(copy.packSaveToSubject)).toHaveCount(0);
   await expect(sheet.getByRole("link")).toHaveCount(0); // already in the subject: nothing to open
   await expect.poll(() => projectLoads).toBeGreaterThan(before); // the map and pack list were fetched again
   await sheet.getByRole("button", { name: copy.packClose }).click();

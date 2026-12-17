@@ -5,6 +5,7 @@ import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { AskStrip, pendingAsk } from "@/features/tutor/components/chat/AskStrip";
 import { ChatView } from "@/features/tutor/components/chat/ChatView";
 import { PackSheet } from "@/features/packs/components/PackSheet";
+import type { PackStart } from "@/features/packs/lib/pack";
 import { PanelActions, Shell } from "@/shared/ui/Shell";
 import { Sidebar } from "@/features/tutor/components/sidebar/Sidebar";
 import { useSidebar } from "@/features/tutor/components/sidebar/useSidebar";
@@ -45,8 +46,15 @@ const EXPECT_MS = 4000;
 
 function Home() {
   const ws = useWorkspace();
-  const [packSheet, setPackSheet] = useState<Pack | null>(null); // a notes upload from the empty state; the sheet outlives it
+  const [packSheet, setPackSheet] = useState<{ pack: Pack; photos: string[] } | null>(null); // a notes upload from the empty state; the sheet outlives it
   const closePackSheet = useCallback(() => setPackSheet(null), []);
+  const { startFromPack } = ws;
+  const startPack = useCallback(async (start: PackStart) => {
+    const started = await startFromPack(start);
+    if (started) setPackSheet(null);
+    return started;
+  }, [startFromPack]);
+  const replacePack = useCallback((pack: Pack, photos: string[]) => setPackSheet({ pack, photos }), []);
   const progress = useProgress();
   const reviewDue = useReviewDue();
   const leave = useLeaveSession();
@@ -381,7 +389,7 @@ function Home() {
           onStarter: (starter) => ws.startStarter(starter),
           onSurprise: (id) => ws.startSurprise(id),
           progress: latest ? { item: latest, onOpen: () => void openProgressSession(latest, "reload") } : null,
-          onPackUploaded: setPackSheet,
+          onPackUploaded: replacePack,
           review: reviewDue,
           onReview: () => void ws.startReview("starter_review", copy.reviewHomeMessage),
           onReviewChip: () => reviewDue && void ws.startReview("review_chip", copy.reviewFollowupMessage(reviewDue.subject), reviewDue.projectId),
@@ -407,7 +415,7 @@ function Home() {
       <p className={styles.srOnly} role="status">{ws.queueAnnouncement}</p>
       <input ref={fileInput} type="file" accept="image/*" multiple hidden onChange={onFile} />
       <input ref={cameraInput} type="file" accept="image/*" capture="environment" hidden onChange={onFile} />
-      {packSheet && <PackSheet initial={packSheet} onClose={closePackSheet} onSettled={noop} />}
+      {packSheet && <PackSheet key={packSheet.pack.id} initial={packSheet.pack} photos={packSheet.photos} onStart={startPack} onReplaced={replacePack} onClose={closePackSheet} onSettled={noop} />}
     </PetAnchorProvider>
   );
 }

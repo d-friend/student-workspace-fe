@@ -685,7 +685,7 @@ export type PackSummary = {
   concepts?: number; // list only
 };
 export type Pack = PackSummary & {
-  files: { id: string; ordinal: number; status: PackFileStatus; media_type: string }[];
+  files: { id: string; ordinal: number; status: PackFileStatus; media_type: string; unclear?: boolean }[]; // unclear: [?] marks are at least 10% of the page's words
   blocks: PackBlock[];
   nodes: { id: string; name: string; role: MapRole; created: boolean }[]; // the map nodes this pack added or touched
 };

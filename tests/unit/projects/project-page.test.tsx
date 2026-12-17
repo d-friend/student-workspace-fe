@@ -180,7 +180,7 @@ test("Cập nhật vở uploads into the project, opens the sheet without asking
   fireEvent.change(uploadInput(), { target: { files: files(2) } });
   await screen.findByRole("dialog");
   expect(api.createPack).toHaveBeenCalledWith(["QUJD", "QUJD"], MATH);
-  expect(screen.queryByText(copy.packAskSubject)).toBeNull();
+  expect(screen.queryByText(copy.packSaveToSubject)).toBeNull();
   await waitFor(() => expect(api.getProject).toHaveBeenCalledTimes(2));
   expect(screen.getByRole("status").textContent).toBe(copy.packDone(1, 1));
 });

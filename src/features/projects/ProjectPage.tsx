@@ -3,6 +3,7 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { PackSheet } from "@/features/packs/components/PackSheet";
+import type { PackStart } from "@/features/packs/lib/pack";
 import { ProjectView } from "@/features/projects/components/ProjectView";
 import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { Shell } from "@/shared/ui/Shell";
@@ -35,7 +36,7 @@ function ProjectContent({ id }: { id: string }) {
   const [readerWanted, setReaderWanted] = useState(screen === "sources"); // the reader loads the first time it is opened: it is the heaviest call
   const [openFailed, setOpenFailed] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
-  const [sheet, setSheet] = useState<Pack | null>(null); // the upload status sheet
+  const [sheet, setSheet] = useState<{ pack: Pack; photos: string[] } | null>(null); // the upload status sheet
   const sessions = useProjectSessions(id, true);
   const reader = useReader(id, readerWanted);
   const due = useReviewDue(id);
@@ -104,6 +105,15 @@ function ProjectContent({ id }: { id: string }) {
     return navigating;
   }, [id, fresh]);
 
+  const uploaded = useCallback((pack: Pack, photos: string[]) => setSheet({ pack, photos }), []);
+  // The sheet's Ôn tập / Giải bài: the same handoff as the composer's Gửi, with the pack's id. False when nothing navigates, and the sheet stays.
+  const startFromSheet = useCallback(async (start: PackStart) => {
+    if (start.photos.length && !stashHandoffPhotos(start.photos)) return false;
+    const navigating = await fresh.leave(reviewUrl(start.text, start.via, id, start.packId), true);
+    if (!navigating) discardHandoffPhotos();
+    return navigating;
+  }, [id, fresh]);
+
   // "Ôn tập môn này": a new session in the subject whose first message asks for a review (the same handoff as Học thêm).
   const startReview = useCallback(() => {
     if (project) void review.leave(reviewUrl(copy.reviewProjectMessage(project.name), "review", id), false);
@@ -115,7 +125,7 @@ function ProjectContent({ id }: { id: string }) {
       {project && <ProjectView project={project} screen={screen} onOpen={push} onBack={back}
         sessions={sessions} onOpenSession={openSession} openFailed={openFailed} onSend={send} sendError={sendError}
         reader={{ pages: reader.data, failed: reader.error !== null }} block={block}
-        onLearnMore={text => void learn.leave(`/?${new URLSearchParams({ q: text, via: "pack_learn_more", project: id })}`, false)} learnFailed={learn.failed} onViewSource={viewSource} onUploaded={setSheet}
+        onLearnMore={text => void learn.leave(`/?${new URLSearchParams({ q: text, via: "pack_learn_more", project: id })}`, false)} learnFailed={learn.failed} onViewSource={viewSource} onUploaded={uploaded}
         reviewDue={due.data ?? 0} onReview={startReview} reviewFailed={review.failed} />}
     </Loading>;
 
@@ -124,6 +134,6 @@ function ProjectContent({ id }: { id: string }) {
     sidebar={<Sidebar side={side} progress={{ active: false }} awayFromHome activeProjectId={id} refreshKey={`project-${id}`}
       onNewProblem={() => void fresh.leave("/", true)} onOpenSession={openSession} />}
     side={desktop ? side.mode : undefined} />
-    {sheet && <PackSheet initial={sheet} onClose={closeSheet} onSettled={settled} inProject />}
+    {sheet && <PackSheet key={sheet.pack.id} initial={sheet.pack} photos={sheet.photos} onStart={startFromSheet} onReplaced={uploaded} onClose={closeSheet} onSettled={settled} inProject />}
   </>;
 }

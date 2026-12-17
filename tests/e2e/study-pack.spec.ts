@@ -139,7 +139,7 @@ test("Cập nhật vở inside a project never asks for a subject, even for a pa
   await page.getByLabel(copy.packUploadHint).setInputFiles(PHOTO);
   const sheet = page.getByRole("dialog");
   await expect(sheet.getByRole("status")).toHaveText(/Xong: \+0 khái niệm mới, \d+ cập nhật/, { timeout: 20_000 }); // the same page again: all updates
-  await expect(sheet.getByText(copy.packAskSubject)).toHaveCount(0);
+  await expect(sheet.getByText(copy.packSaveToSubject)).toHaveCount(0);
   await sheet.getByRole("button", { name: copy.packClose }).click();
 
   const res = await page.request.post("/api/packs", { data: { photos: [{ media_type: "image/jpeg", data: MARKED }], project_id: id } });

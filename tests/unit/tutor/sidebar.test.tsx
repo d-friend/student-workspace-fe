@@ -323,3 +323,9 @@ it("keeps a session and shows an error when deletion fails", async () => {
   expect(await screen.findByRole("alert")).toBeDefined();
   expect(screen.getByText("first")).toBeDefined();
 });
+
+it("the exams link in the sidebar reports its door", async () => {
+  render(<Sidebar side={side} onNewProblem={vi.fn()} refreshKey="1" />);
+  fireEvent.click(await screen.findByRole("link", { name: copy.examTitle }));
+  expect(track).toHaveBeenCalledWith("exam_door_tapped", { via: "sidebar" });
+});

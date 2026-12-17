@@ -55,6 +55,22 @@ test("each row says where its exam stands", async () => {
   expect(track).toHaveBeenCalledWith("exam_opened", { sheet_id: "a", via: "list" });
 });
 
+test("a marked exam says how many questions nobody marked, and nothing when none are missing or the backend does not say", async () => {
+  vi.mocked(api.listExams).mockResolvedValue([
+    row("a", { submitted: true, correct: 26, total: 37, ungraded: 3 }),
+    row("b", { submitted: true, correct: 26, total: 37, ungraded: 0 }),
+    row("c", { submitted: true, correct: 26, total: 37, ungraded: null }),
+    row("d", { submitted: true, correct: 26, total: 37 }),
+  ]);
+  render(<ExamsPage />);
+  const rows = within(await screen.findByRole("list", { name: copy.examYours })).getAllByRole("listitem");
+  expect(rows[0].textContent).toContain("26/37 ✓ · 3 chưa chấm");
+  for (const i of [1, 2, 3]) {
+    expect(rows[i].textContent).toContain("26/37 ✓");
+    expect(rows[i].textContent).not.toContain("chưa chấm");
+  }
+});
+
 test("a row names its subject; a read exam with none says so, one still being read says nothing", async () => {
   vi.mocked(api.listExams).mockResolvedValue([
     row("a", { subject: { node_id: "n1", name: "Toán" }, subject_guesses: [] }),

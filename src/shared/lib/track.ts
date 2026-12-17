@@ -23,6 +23,8 @@ export type TrackEvents = {
   pack_intent_chosen: { pack_id: string; intent: "review" | "solve" | "replace"; stage: PackSheetStage; ms_since_shown: number; has_note: boolean };
   exam_shared: { sheet_id: string };
   exam_opened: { sheet_id: string; via: "list" | "project" };
+  exam_door_tapped: { via: "home" | "sidebar" };
+  exam_result_viewed: { sheet_id: string };
   project_opened: { project_id: string; via: "sidebar" | "pack_sheet" };
   project_tab_viewed: { project_id: string; tab: "map" | "sessions" | "sources" };
   review_finished: { workspace_id: string; correct: number; total: number; kept_cards: number; practices_done: number };

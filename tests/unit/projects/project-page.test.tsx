@@ -180,7 +180,7 @@ test("Cập nhật vở uploads into the project, opens the sheet without asking
   fireEvent.change(uploadInput(), { target: { files: files(2) } });
   await screen.findByRole("dialog");
   expect(api.createPack).toHaveBeenCalledWith(["QUJD", "QUJD"], MATH);
-  expect(screen.queryByText(copy.packAskSubject)).toBeNull();
+  expect(screen.queryByText(copy.packSaveToSubject)).toBeNull();
   await waitFor(() => expect(api.getProject).toHaveBeenCalledTimes(2));
   expect(screen.getByRole("status").textContent).toBe(copy.packDone(1, 1));
 });
@@ -290,6 +290,50 @@ test("Gửi stays put, says so, keeps the composer and leaves no photos behind w
   expect(sessionStorage.getItem("dfriend.handoff.photos")).toBeNull(); // the next visit to home must not send them
   expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("Bài mới");
   expect(screen.getAllByRole("img", { name: copy.photoChip })).toHaveLength(1);
+});
+
+const sheetFor = async (note = "câu 5") => {
+  vi.mocked(api.createPack).mockResolvedValue(readyPack());
+  await loaded();
+  fireEvent.change(uploadInput(), { target: { files: files(2) } });
+  const sheet = await screen.findByRole("dialog");
+  fireEvent.change(within(sheet).getByLabelText(copy.packNoteLabel), { target: { value: note } });
+  return sheet;
+};
+
+test("the sheet's Giải bài ends the open problem, stores the photos and starts on home with the text, the project and the pack", async () => {
+  vi.mocked(api.currentSession).mockResolvedValue({ sessionId: "old", messages: [] } as never);
+  const sheet = await sheetFor();
+  fireEvent.click(within(sheet).getByRole("button", { name: copy.packSolve }));
+  await waitFor(() => expect(assign).toHaveBeenCalledTimes(1));
+  expect(api.endSession).toHaveBeenCalledWith("old", "new_problem");
+  const url = new URL(assign.mock.calls[0][0] as string, "http://x");
+  expect([url.pathname, url.searchParams.get("q"), url.searchParams.get("via"), url.searchParams.get("project"), url.searchParams.get("pack")])
+    .toEqual(["/", `${copy.packMessageSolve}: câu 5`, "pack_solve", MATH, "p9"]);
+  expect(JSON.parse(sessionStorage.getItem("dfriend.handoff.photos")!)).toEqual(["data:image/jpeg;base64,QUJD", "data:image/jpeg;base64,QUJD"]);
+});
+
+test("the sheet's Ôn tập stays open, says so and leaves nothing behind when the browser refuses the photos", async () => {
+  vi.mocked(api.currentSession).mockResolvedValue({ sessionId: "old", messages: [] } as never);
+  const sheet = await sheetFor();
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("full", "QuotaExceededError"); });
+  fireEvent.click(within(sheet).getByRole("button", { name: copy.packReview }));
+  expect((await within(sheet).findByRole("alert")).textContent).toBe(copy.packStartFailed);
+  expect(assign).not.toHaveBeenCalled();
+  expect(api.endSession).not.toHaveBeenCalled();
+  expect(sessionStorage.getItem("dfriend.handoff.photos")).toBeNull();
+  expect((within(sheet).getByLabelText(copy.packNoteLabel) as HTMLInputElement).value).toBe("câu 5");
+  expect((within(sheet).getByRole("button", { name: copy.packReview }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+test("the sheet's Giải bài stays open, says so and leaves no photos behind when the open problem cannot be ended", async () => {
+  vi.mocked(api.currentSession).mockRejectedValue(Error("down"));
+  const sheet = await sheetFor();
+  fireEvent.click(within(sheet).getByRole("button", { name: copy.packSolve }));
+  expect((await within(sheet).findByRole("alert")).textContent).toBe(copy.packStartFailed);
+  expect(assign).not.toHaveBeenCalled();
+  expect(sessionStorage.getItem("dfriend.handoff.photos")).toBeNull();
+  expect((within(sheet).getByLabelText(copy.packNoteLabel) as HTMLInputElement).value).toBe("câu 5");
 });
 
 test("opening a session of the project resumes it and goes home; a failure says so", async () => {

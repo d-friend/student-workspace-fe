@@ -33,6 +33,9 @@ test("a project id is sent only when there is one", async () => {
   fetchMock = stub(json(200, { session_id: "s1" }));
   await createSession("pack_learn_more", "p1");
   expect(sent(fetchMock)).toEqual({ started_via: "pack_learn_more", project_id: "p1" });
+  fetchMock = stub(json(200, { session_id: "s1" }));
+  await createSession("pack_solve", undefined, "k1");
+  expect(sent(fetchMock)).toEqual({ started_via: "pack_solve", pack_id: "k1" });
   fetchMock = stub(json(202, { id: "k1" }));
   await createPack(["abc"]);
   expect(sent(fetchMock)).toEqual({ photos: [{ media_type: "image/jpeg", data: "abc" }] });

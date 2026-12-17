@@ -23,6 +23,7 @@ import { track as realTrack, type TrackEvents, type TrackFn } from "@/shared/lib
 import { matchQueued, type QueuedAnswer } from "@/features/tutor/workspace/queued";
 import type { BlockCtx } from "@/features/tutor/workspace/types";
 import type { CheckResponse, Phase, SavedBlockState, SolveMode, Workspace } from "@/shared/api/types";
+import type { PackStart } from "@/features/packs/lib/pack";
 import { hasPlans } from "@/features/tutor/workspace/solveMode";
 
 // Read per call: copy follows the browser language, which is only known after the module loads.
@@ -166,6 +167,8 @@ export function createWorkspace(deps: WorkspaceDeps) {
   let input = "";
   let nextVia: StartedVia | undefined; // set by a handoff (?via=) for the session the next submit creates
   let nextProject: string | undefined; // set by a handoff (?project=) from a project page: the session the next submit creates is filed there
+  let nextPack: string | undefined; // set by a handoff (?pack=) or startFromPack: the session the next submit creates carries that notes upload
+  let sessionStarted: (() => void) | undefined; // startFromPack waits on it: called the moment a session is created
   let photos: string[] = [];
   let photoNoteId: number | null = null;
   let html: string | null = null;
@@ -720,10 +723,13 @@ export function createWorkspace(deps: WorkspaceDeps) {
     try {
       if (sessionId === null) {
         const startedVia = via ?? (shots.length ? "photo" : "typed");
-        const created = await (nextProject ? api.createSession(startedVia, nextProject) : api.createSession(startedVia));
+        const created = await (nextPack ? api.createSession(startedVia, nextProject, nextPack)
+          : nextProject ? api.createSession(startedVia, nextProject) : api.createSession(startedVia));
         if (epoch !== mine) return;
         nextProject = undefined;
+        nextPack = undefined;
         sessionId = created.sessionId;
+        sessionStarted?.();
         sheet = null;
         sessionConfirmed = true;
       }
@@ -1089,6 +1095,14 @@ export function createWorkspace(deps: WorkspaceDeps) {
         history.replaceState(null, "", url);
         if (!applied && UUID.test(project)) nextProject = project;
       }
+      // A notes upload that starts a session from a project page or the sheet hands over its id the same way.
+      const pack = new URLSearchParams(location.search).get("pack");
+      if (pack) {
+        const url = new URL(location.href);
+        url.searchParams.delete("pack");
+        history.replaceState(null, "", url);
+        if (!applied && UUID.test(pack)) nextPack = pack;
+      }
       // The landing page and a subject page hand over the problem as ?q=, and the subject page its photos in sessionStorage.
       // Consume both once (a reload must not resend).
       const q = new URLSearchParams(location.search).get("q")?.trim();
@@ -1096,7 +1110,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
       if (q) {
         const url = new URL(location.href);
         const via = url.searchParams.get("via");
-        if (via === "pack_learn_more" || via === "review" || via === "review_chip") nextVia = via;
+        if (via === "pack_learn_more" || via === "review" || via === "review_chip" || via === "pack_review" || via === "pack_solve") nextVia = via;
         url.searchParams.delete("q");
         url.searchParams.delete("via");
         history.replaceState(null, "", url);
@@ -1116,6 +1130,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
 
   function resetToNew(reason: "new_problem" | "abandoned") {
     nextProject = undefined;
+    nextPack = undefined;
     epoch++;
     flushSaves();
     if (sessionId) api.endSession(sessionId, reason).catch(() => {});
@@ -1303,6 +1318,36 @@ export function createWorkspace(deps: WorkspaceDeps) {
       if (busy || starterInFlight) return Promise.resolve();
       nextProject = projectId;
       return dispatch(text, [], via);
+    },
+
+    // The notes sheet's two actions: a new session that carries the upload's id, with the student's first message and its photos.
+    // Resolves true as soon as the session exists (the sheet closes while the answer streams), false when none was created (the sheet stays open).
+    // A turn that fails after that stays in the chat with its retry.
+    startFromPack(start: PackStart): Promise<boolean> {
+      if (busy || starterInFlight || sessionId !== null) return Promise.resolve(false);
+      nextProject = start.projectId;
+      nextPack = start.packId;
+      const shots = start.photos.slice(0, MAX_PHOTOS);
+      track("message_sent", { has_photo: shots.length > 0, photo_count: shots.length, has_text: true, text_len: start.text.length, had_events: false, queued: false }, sid());
+      let settle!: (created: boolean) => void;
+      const result = new Promise<boolean>((resolve) => { settle = resolve; });
+      const onStarted = () => settle(true);
+      sessionStarted = onStarted;
+      void dispatch(start.text, shots, start.via).catch(() => {}).finally(() => {
+        // Only while these are still this call's: a student who left this chat and started another upload owns them now.
+        const mine = sessionStarted === onStarted;
+        if (mine) {
+          sessionStarted = undefined;
+          nextProject = undefined;
+          nextPack = undefined;
+          if (sessionId === null) {
+            removeBubble(bubbles.findLast((b) => b.kind === "student" && b.failed !== null)?.id ?? null);
+            publish();
+          }
+        }
+        settle(mine && sessionId !== null);
+      });
+      return result;
     },
 
     async startStarter(starter: "derivative" | "geometry"): Promise<void> {

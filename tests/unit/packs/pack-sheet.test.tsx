@@ -3,9 +3,12 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { PackSheet } from "@/features/packs/components/PackSheet";
 import * as api from "@/shared/api/api";
 import { copy, setLocale } from "@/shared/copy/copy";
+import { readPhoto } from "@/shared/lib/photo";
 import { track } from "@/shared/lib/track";
+import { packMessage } from "@/features/packs/lib/pack";
 
-vi.mock("@/shared/api/api", async original => ({ ...await original<typeof import("@/shared/api/api")>(), getPack: vi.fn(), retryPack: vi.fn(), setPackSubject: vi.fn() }));
+vi.mock("@/shared/api/api", async original => ({ ...await original<typeof import("@/shared/api/api")>(), getPack: vi.fn(), retryPack: vi.fn(), setPackSubject: vi.fn(), createPack: vi.fn() }));
+vi.mock("@/shared/lib/photo", async original => ({ ...await original<typeof import("@/shared/lib/photo")>(), readPhoto: vi.fn() }));
 vi.mock("@/shared/lib/track", () => ({ track: vi.fn() }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 
@@ -20,7 +23,8 @@ const node = (name: string, created: boolean): api.Pack["nodes"][number] => ({ i
 beforeEach(() => { vi.resetAllMocks(); vi.useFakeTimers({ shouldAdvanceTime: true }); setLocale("vi"); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-const show = (p: api.Pack, onClose = vi.fn(), onSettled = vi.fn()) => ({ onClose, onSettled, ...render(<PackSheet initial={p} onClose={onClose} onSettled={onSettled} />) });
+const show = (p: api.Pack, onClose = vi.fn(), onSettled = vi.fn(), photos = ["a", "b"], onStart = vi.fn().mockResolvedValue(true), onReplaced = vi.fn()) =>
+  ({ onClose, onSettled, onStart, onReplaced, ...render(<PackSheet initial={p} photos={photos} onStart={onStart} onReplaced={onReplaced} onClose={onClose} onSettled={onSettled} />) });
 
 test("counts the pages read, then names each stage until it is done", async () => {
   vi.mocked(api.getPack)
@@ -106,7 +110,116 @@ test("from home, a finished sheet says which subject the notes were filed into, 
 test("inProject: the finished sheet only closes", async () => {
   vi.mocked(api.getPack).mockResolvedValue(pack());
   const initial = pack({ status: "ready", files: [ok("f1")], nodes: [node("a", true)], project_id: "proj1", subject: { id: "s1", name: "Vật lí", by: "auto", confidence: 0.9 } });
-  render(<PackSheet initial={initial} onClose={vi.fn()} onSettled={vi.fn()} inProject />);
+  render(<PackSheet initial={initial} photos={[]} onStart={vi.fn()} onReplaced={vi.fn()} onClose={vi.fn()} onSettled={vi.fn()} inProject />);
   expect(screen.queryByRole("link")).toBeNull();
   expect(screen.queryByText(copy.packFiledInto("Vật lí"))).toBeNull();
+});
+
+const STAGES: [string, Partial<api.Pack>][] = [
+  ["reading", {}],
+  ["subject", { files: [ok("f1")] }],
+  ["merging", { status: "merging", files: [ok("f1")] }],
+  ["needs_subject", { status: "needs_subject", files: [ok("f1")], guesses: ["Toán"] }],
+  ["ready", { status: "ready", files: [ok("f1")], nodes: [node("a", true)] }],
+  ["partial", { status: "partial", files: [ok("f1"), { ...ok("f2"), status: "unreadable" }] }],
+  ["failed", { status: "failed", error: "concepts:upstream", files: [ok("f1")] }],
+];
+
+test.each(STAGES)("in %s both actions are there and enabled", (_stage, extra) => {
+  vi.mocked(api.getPack).mockResolvedValue(pack(extra));
+  show(pack(extra));
+  for (const name of [copy.packReview, copy.packSolve]) expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(false);
+});
+
+test("the first message names the action and carries the note", () => {
+  expect(packMessage("review", "")).toBe("Mình muốn ôn tập nội dung trong ảnh này");
+  expect(packMessage("solve", " câu 5 ")).toBe("Giúp mình giải bài trong ảnh này: câu 5");
+});
+
+test("Giải bài starts once with 4 of 6 photos, and a second tap while it is pending does nothing", async () => {
+  vi.mocked(api.getPack).mockResolvedValue(pack());
+  let finish!: (ok: boolean) => void;
+  const onStart = vi.fn().mockReturnValue(new Promise<boolean>(r => { finish = r; }));
+  show(pack(), vi.fn(), vi.fn(), ["1", "2", "3", "4", "5", "6"], onStart);
+  fireEvent.change(screen.getByLabelText(copy.packNoteLabel), { target: { value: " câu 5 " } });
+  fireEvent.click(screen.getByRole("button", { name: copy.packSolve }));
+  fireEvent.click(screen.getByRole("button", { name: copy.packSolve }));
+  fireEvent.click(screen.getByRole("button", { name: copy.packReview }));
+  expect(onStart).toHaveBeenCalledTimes(1);
+  expect(onStart).toHaveBeenCalledWith({ via: "pack_solve", text: "Giúp mình giải bài trong ảnh này: câu 5", photos: ["1", "2", "3", "4"], packId: "p1" });
+  expect(screen.getByText(copy.packSendsFirst(4))).toBeDefined();
+  await act(async () => finish(true));
+});
+
+test("the 4-photo line shows only above 4 photos", () => {
+  vi.mocked(api.getPack).mockResolvedValue(pack());
+  show(pack(), vi.fn(), vi.fn(), ["1", "2", "3", "4"]);
+  expect(screen.queryByText(copy.packSendsFirst(4))).toBeNull();
+});
+
+test("a start that fails keeps the sheet, the note and the buttons, and says so", async () => {
+  vi.mocked(api.getPack).mockResolvedValue(pack());
+  const onStart = vi.fn().mockResolvedValue(false);
+  show(pack(), vi.fn(), vi.fn(), ["1"], onStart);
+  fireEvent.change(screen.getByLabelText(copy.packNoteLabel), { target: { value: "câu 5" } });
+  fireEvent.click(screen.getByRole("button", { name: copy.packReview }));
+  await screen.findByRole("alert");
+  expect(screen.getByRole("alert").textContent).toBe(copy.packStartFailed);
+  expect((screen.getByLabelText(copy.packNoteLabel) as HTMLInputElement).value).toBe("câu 5");
+  expect((screen.getByRole("button", { name: copy.packReview }) as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: copy.packSolve }));
+  await waitFor(() => expect(onStart).toHaveBeenCalledTimes(2));
+});
+
+test("an empty map says the notes still work and offers no retry; a timeout still retries", () => {
+  vi.mocked(api.getPack).mockResolvedValue(pack());
+  show(pack({ status: "failed", error: "concepts:empty", files: [ok("f1")] }));
+  expect(screen.getByRole("status").textContent).toBe(copy.packNoMap);
+  expect(screen.queryByRole("button", { name: copy.packRetry })).toBeNull();
+  cleanup();
+  show(pack({ status: "failed", error: "concepts:timeout", files: [ok("f1")] }));
+  expect(screen.getByRole("button", { name: copy.packRetry })).toBeDefined();
+});
+
+test("needs_subject puts the chooser below the actions, under its optional label", () => {
+  show(pack({ status: "needs_subject", files: [ok("f1")], guesses: ["Toán"] }));
+  const chooser = screen.getByText(copy.packSaveToSubject);
+  expect(screen.getByRole("button", { name: copy.packSolve }).compareDocumentPosition(chooser) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Toán" })).toBeDefined();
+});
+
+test("a page that is hard to read says so", () => {
+  vi.mocked(api.getPack).mockResolvedValue(pack());
+  show(pack({ status: "ready", files: [{ ...ok("f1"), unclear: true }], nodes: [node("a", true)] }));
+  expect(screen.getByText(copy.packUnclear)).toBeDefined();
+  cleanup();
+  show(pack({ status: "ready", files: [ok("f1")], nodes: [node("a", true)] }));
+  expect(screen.queryByText(copy.packUnclear)).toBeNull();
+});
+
+test("Chọn ảnh khác: picking a file hands the new pack and photos over; cancelling changes nothing", async () => {
+  vi.mocked(api.getPack).mockResolvedValue(pack());
+  vi.mocked(readPhoto).mockResolvedValue({ data: "NEW", bytes: 1, width: 1, height: 1, processMs: 1 });
+  const next = pack({ id: "p2" });
+  vi.mocked(api.createPack).mockResolvedValue(next);
+  const { onReplaced } = show(pack());
+  const input = screen.getByLabelText(copy.packUploadHint) as HTMLInputElement;
+  fireEvent.change(input, { target: { files: [] } });
+  expect(api.createPack).not.toHaveBeenCalled();
+  expect(onReplaced).not.toHaveBeenCalled();
+  fireEvent.change(input, { target: { files: [new File(["x"], "x.jpg", { type: "image/jpeg" })] } });
+  await waitFor(() => expect(onReplaced).toHaveBeenCalledWith(next, ["NEW"]));
+  expect(api.createPack).toHaveBeenCalledWith(["NEW"], undefined);
+});
+
+test("the sheet is reported once per pack, and the choice carries the stage and whether a note was typed, never the note", async () => {
+  vi.mocked(api.getPack).mockResolvedValue(pack({ status: "merging", files: [ok("f1")] }));
+  show(pack());
+  await act(() => vi.advanceTimersByTimeAsync(1600));
+  expect(vi.mocked(track).mock.calls.filter(c => c[0] === "pack_sheet_shown")).toEqual([["pack_sheet_shown", { pack_id: "p1", stage: "reading" }]]);
+  fireEvent.change(screen.getByLabelText(copy.packNoteLabel), { target: { value: "bí mật" } });
+  fireEvent.click(screen.getByRole("button", { name: copy.packReview }));
+  const chosen = vi.mocked(track).mock.calls.find(c => c[0] === "pack_intent_chosen")!;
+  expect(chosen[1]).toMatchObject({ pack_id: "p1", intent: "review", stage: "merging", has_note: true });
+  expect(JSON.stringify(vi.mocked(track).mock.calls)).not.toContain("bí mật");
 });

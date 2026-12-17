@@ -41,3 +41,19 @@ export function excerpt(blocks: Pick<PackBlock, "text">[], fallback: string): st
 export function learnMoreMessage(name: string, blocks: Pick<PackBlock, "text">[], summary: string): string {
   return copy.packLearnMoreMessage(name, excerpt(blocks, summary));
 }
+
+// What the notes sheet hands to a new session: the first message (with the student's note), the photos, and the upload's id.
+export type PackStart = { via: "pack_review" | "pack_solve"; text: string; photos: string[]; packId: string; projectId?: string };
+
+// The student's first message for the chosen action; the note, if any, follows after a colon.
+export function packMessage(intent: "review" | "solve", note: string): string {
+  const text = intent === "review" ? copy.packMessageReview : copy.packMessageSolve;
+  const extra = note.trim();
+  return extra ? `${text}: ${extra}` : text;
+}
+
+// A failed notes read with nothing to retry: the map came back empty, or no page had text.
+export function retryable(pack: Pick<Pack, "status" | "error" | "files">): boolean {
+  if (pack.status === "failed") return pack.error !== "extract:unreadable" && pack.error !== "concepts:empty";
+  return pack.status === "partial" && pack.files.some(f => f.status === "failed");
+}

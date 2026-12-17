@@ -19,7 +19,7 @@ export type EmptyThreadProps = {
   onStarter: (starter: Starter) => void | Promise<void>;
   onSurprise: (id?: string) => void | Promise<void>;
   progress?: { item: ProgressItem; onOpen: () => void } | null;
-  onPackUploaded?: (pack: Pack) => void; // "Tải vở / sách": the page owns the status sheet
+  onPackUploaded?: (pack: Pack, photos: string[]) => void; // "Tải vở / sách": the page owns the status sheet
   onReview?: () => void; // "Sắp kiểm tra?": a new session that opens with a request to review
   review?: { due: number; projectId: string; subject: string; examTomorrow: boolean } | null; // the subject with the most cards waiting; the chip starts its follow-up review
   onReviewChip?: () => void;

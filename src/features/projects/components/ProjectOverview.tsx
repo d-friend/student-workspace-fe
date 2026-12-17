@@ -18,7 +18,7 @@ export type OverviewProps = {
   // Starts a session in the subject with this problem. Resolves true when the page is navigating, false when it stayed (the composer keeps what was typed).
   onSend: (text: string, photos: string[]) => Promise<boolean>;
   sendError: string | null;
-  onUploaded: (pack: Pack) => void; // "Thêm": the page owns the status sheet
+  onUploaded: (pack: Pack, photos: string[]) => void; // "Thêm": the page owns the status sheet
   onOpen: (view: "map" | "sources") => void;
   reviewDue: number; // cards waiting for a review; the muted line is hidden at 0
   onReview: () => void;

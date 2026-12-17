@@ -59,7 +59,7 @@ export function EmptyThread({ onStarter, onSurprise, progress, onPackUploaded, r
             <IconArrowRight size={20} aria-hidden="true" className={styles.arrow} />
           </button>
           {/* One door for test prep: the second way in is the student's own paper. */}
-          <Link className={styles.also} href="/exams">
+          <Link className={styles.also} href="/exams" onClick={() => track("exam_door_tapped", { via: "home" })}>
             <IconFileTypePdf size={24} aria-hidden="true" className={styles.lead} />
             <span className={styles.text}><span className={styles.name}>{copy.examHomeLink}</span></span>
             <IconArrowRight size={20} aria-hidden="true" className={styles.arrow} />

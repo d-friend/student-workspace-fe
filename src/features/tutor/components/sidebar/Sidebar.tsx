@@ -215,7 +215,7 @@ export function Sidebar({ side, onNewProblem, refreshKey, onOpenSession, progres
           <IconChartLine size={18} aria-hidden="true" />{!rail && copy.progressNav}
         </Link>}
         {/* Always there, unlike Tiến bộ: a first visit can start from an exam file. */}
-        <Link href="/exams" className={styles.progress} aria-label={copy.examTitle} aria-current={examsActive ? "page" : undefined} onClick={() => { if (!desktop) closeDrawer(); }}>
+        <Link href="/exams" className={styles.progress} aria-label={copy.examTitle} aria-current={examsActive ? "page" : undefined} onClick={() => { track("exam_door_tapped", { via: "sidebar" }); if (!desktop) closeDrawer(); }}>
           <IconClipboardCheck size={18} aria-hidden="true" />{!rail && copy.examTitle}
         </Link>
         {visible && <div className={styles.list} aria-busy={loading}>

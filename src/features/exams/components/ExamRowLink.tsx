@@ -19,7 +19,7 @@ function status(row: ExamRow): { tone: string; text: string } {
   if (row.submitted) {
     return row.grading || row.correct === null || row.total === null
       ? { tone: "busy", text: copy.examStatusGrading }
-      : { tone: "score", text: copy.examScoreShort(row.correct, row.total) };
+      : { tone: "score", text: row.ungraded ? copy.examScoreUngraded(row.correct, row.total, row.ungraded) : copy.examScoreShort(row.correct, row.total) };
   }
   return row.started_at ? { tone: "doing", text: copy.examStatusDoing } : { tone: "ready", text: copy.examStatusReady };
 }

@@ -14,6 +14,7 @@ import { ProfileGate } from "@/shared/ui/ProfileGate";
 import { Bone, InPlace, Loading } from "@/shared/ui/Skeleton";
 import { ApiError, disputeExamItem, getExam, retryExam, startExam, startExamReview, submitExam, type Exam, type ExamItem, type SheetAnswer, type SheetVerdict } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
+import { track } from "@/shared/lib/track";
 import { clock, POLL_MS, suggestedMinutes, WARN_MS } from "@/features/exams/lib/exam";
 import { MdInline } from "@/shared/ui/md";
 import styles from "@/features/exams/Exam.module.css";
@@ -230,6 +231,14 @@ function ExamContent({ id }: { id: string }) {
   useEffect(() => { load().catch(fail); }, [load, fail]);
 
   const exam = data?.exam ?? null;
+  // Once per opening of a marked exam: a dispute reloads it, and that is not a second view.
+  const viewed = useRef(false);
+  const marked = !!exam?.submitted && !!exam.results;
+  useEffect(() => {
+    if (!marked || viewed.current) return;
+    viewed.current = true;
+    track("exam_result_viewed", { sheet_id: id });
+  }, [marked, id]);
   // subject_pending: the subject is being named right after the read; it always ends, filed or not.
   const waiting = !!exam && (exam.status === "reading" || exam.status === "generating" || (exam.submitted && !exam.results) || !!exam.subject_pending);
   // While reading, naming or marking, ask again every 2 s; a failed ask is simply asked again.

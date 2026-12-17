@@ -6,6 +6,8 @@ import { copy } from "@/shared/copy/copy";
 
 const params = vi.hoisted(() => ({ id: "" }));
 const push = vi.hoisted(() => vi.fn());
+const track = vi.hoisted(() => vi.fn());
+vi.mock("@/shared/lib/track", () => ({ track }));
 vi.mock("next/navigation", () => ({ useParams: () => params, useRouter: () => ({ push }) }));
 vi.mock("@/shared/api/api", async (original) => ({
   ...await original<typeof import("@/shared/api/api")>(),
@@ -132,6 +134,22 @@ test("a wrong mark can be disputed; the score is read again", async () => {
   expect(api.disputeExamItem).toHaveBeenCalledWith(params.id, 1);
   expect(screen.getByText(copy.examUngradedMixed(2))).toBeTruthy();
   expect(screen.getByRole("button", { name: copy.sheetReview(2) })).toBeTruthy();
+});
+
+test("opening a marked exam reports the result once, also after a dispute reloads it", async () => {
+  serve(graded(), graded({ total: 0, disputed: [1], results: { "1": { verdict: "ungraded", parts: null }, "2": { verdict: "ungraded", parts: null } } }));
+  render(<ExamPage />);
+  fireEvent.click(await screen.findByRole("button", { name: copy.examDisputeOpen("Câu 1", copy.sheetMarkWrong) }));
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: copy.examDispute }));
+  await screen.findAllByText(copy.sheetScore(0, 0));
+  expect(track.mock.calls.filter(([event]) => event === "exam_result_viewed")).toEqual([["exam_result_viewed", { sheet_id: params.id }]]);
+});
+
+test("an exam that is not marked yet reports no result", async () => {
+  serve(exam());
+  render(<ExamPage />);
+  await screen.findByText(copy.examStart);
+  expect(track.mock.calls.filter(([event]) => event === "exam_result_viewed")).toEqual([]);
 });
 
 test("a failed read offers retry only when the text is stored", async () => {

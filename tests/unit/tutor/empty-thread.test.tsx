@@ -226,6 +226,14 @@ test("each home card tap sends home_card_tapped with its card and nothing else",
   sent.mockRestore();
 });
 
+test("the exam link on home reports its door", async () => {
+  const sent = vi.spyOn(await import("@/shared/lib/track"), "track").mockImplementation(() => {});
+  render(setup({ onReview: vi.fn() }).ui);
+  fireEvent.click(screen.getByRole("link", { name: copy.examHomeLink }));
+  expect(sent.mock.calls).toEqual([["exam_door_tapped", { via: "home" }]]);
+  sent.mockRestore();
+});
+
 test("the test-prep tile also leads to practising from a PDF exam", () => {
   render(setup({ onReview: vi.fn() }).ui);
   const tile = screen.getByRole("region", { name: copy.reviewHomeLabel });

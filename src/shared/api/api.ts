@@ -5,7 +5,7 @@ import { readSse } from "@/shared/lib/sse";
 
 // Typed client for spec 4.2 to 4.6. A 401 no_guest makes one guest call and one retry.
 
-export type StartedVia = "photo" | "typed" | "starter_derivative" | "starter_geometry" | "pack_learn_more" | "review" | "starter_review" | "review_chip";
+export type StartedVia = "photo" | "typed" | "starter_derivative" | "starter_geometry" | "pack_learn_more" | "review" | "starter_review" | "review_chip" | "pack_review" | "pack_solve";
 
 export type ImageBlock = {
   type: "image";
@@ -132,8 +132,9 @@ async function postGuest(locale?: string): Promise<{ guestId: string; created: b
 }
 
 // projectId files the new session in that project from the start (Học thêm, "new session in this project").
-export async function createSession(startedVia: StartedVia, projectId?: string): Promise<{ sessionId: string }> {
-  const res = await post("/api/sessions", { started_via: startedVia, ...(projectId && { project_id: projectId }) });
+// packId ties it to the notes upload it started from, so a review built in it reads that upload's text.
+export async function createSession(startedVia: StartedVia, projectId?: string, packId?: string): Promise<{ sessionId: string }> {
+  const res = await post("/api/sessions", { started_via: startedVia, ...(projectId && { project_id: projectId }), ...(packId && { pack_id: packId }) });
   if (!res.ok) throw await toApiError(res);
   const body = await res.json();
   return { sessionId: body.session_id };

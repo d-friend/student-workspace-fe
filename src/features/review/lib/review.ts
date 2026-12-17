@@ -23,6 +23,6 @@ export function examWhen(iso: string, now = new Date()): string | null {
   return days === 1 ? copy.reviewExamTomorrow(label) : copy.reviewExamIn(days, label);
 }
 
-// The URL home reads to start a review session: the message is sent as the student's first one, `via` becomes started_via, `project` files it.
-export const reviewUrl = (message: string, via: "review" | "review_chip", projectId?: string): string =>
-  `/?${new URLSearchParams({ q: message, via, ...(projectId && { project: projectId }) })}`;
+// The URL home reads to start a session: the message is sent as the student's first one, `via` becomes started_via, `project` files it, `pack` ties it to a notes upload.
+export const reviewUrl = (message: string, via: "review" | "review_chip" | "pack_review" | "pack_solve", projectId?: string, packId?: string): string =>
+  `/?${new URLSearchParams({ q: message, via, ...(projectId && { project: projectId }), ...(packId && { pack: packId }) })}`;

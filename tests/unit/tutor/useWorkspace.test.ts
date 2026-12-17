@@ -2331,6 +2331,65 @@ describe("problem handed over from the landing page (?q=)", () => {
     expect(t.api.createSession).toHaveBeenCalledWith("review_chip", PROJECT);
   });
 
+  describe("a session started from a notes upload", () => {
+    const PACK = "22222222-2222-4222-8222-222222222222";
+    const start = (photos: string[]) => ({ via: "pack_solve" as const, text: "Giúp mình giải bài trong ảnh này", photos, packId: PACK });
+    const sentImages = (t: Awaited<ReturnType<typeof boot>>) => (t.api.turn.mock.calls[0][1] as { content: { type: string }[] }).content.filter((b) => b.type === "image");
+
+    it("startFromPack creates one session with the pack, then sends one turn with at most 4 photos", async () => {
+      const t = await boot();
+      await expect(t.ws.actions.startFromPack(start(["A", "B", "C", "D", "E", "F"]))).resolves.toBe(true);
+      expect(t.api.createSession).toHaveBeenCalledTimes(1);
+      expect(t.api.createSession).toHaveBeenCalledWith("pack_solve", undefined, PACK);
+      expect(t.api.turn).toHaveBeenCalledTimes(1);
+      expect(sentImages(t)).toHaveLength(4);
+    });
+
+    it("files the session in the project when it has one", async () => {
+      const t = await boot();
+      await t.ws.actions.startFromPack({ ...start(["A"]), projectId: PROJECT });
+      expect(t.api.createSession).toHaveBeenCalledWith("pack_solve", PROJECT, PACK);
+    });
+
+    it("a second call while the first is running does nothing", async () => {
+      const t = await boot();
+      const first = t.ws.actions.startFromPack(start(["A"]));
+      await expect(t.ws.actions.startFromPack(start(["A"]))).resolves.toBe(false);
+      await first;
+      expect(t.api.createSession).toHaveBeenCalledTimes(1);
+      expect(t.api.turn).toHaveBeenCalledTimes(1);
+    });
+
+    it("resolves false when the session cannot be created, leaves no failed bubble, and a later message carries no pack", async () => {
+      const t = await boot();
+      t.api.createSession.mockRejectedValueOnce(new Error("offline"));
+      await expect(t.ws.actions.startFromPack({ ...start(["A"]), projectId: PROJECT })).resolves.toBe(false);
+      expect(t.api.turn).not.toHaveBeenCalled();
+      expect(t.state().bubbles.filter((b) => b.kind === "student")).toHaveLength(0);
+      t.ws.actions.setInput("bài khác");
+      await t.ws.actions.submit();
+      expect(t.api.createSession).toHaveBeenLastCalledWith("typed");
+    });
+
+    it("home opened with ?via=pack_solve&pack= sends the stashed photos once, with the pack", async () => {
+      history.replaceState(null, "", "/?q=" + encodeURIComponent("Giúp mình giải bài trong ảnh này") + "&via=pack_solve&pack=" + PACK);
+      sessionStorage.setItem("dfriend.handoff.photos", JSON.stringify(["data:image/jpeg;base64,AAA"]));
+      const t = await boot();
+      expect(t.api.createSession).toHaveBeenCalledWith("pack_solve", undefined, PACK);
+      expect(t.api.turn).toHaveBeenCalledTimes(1);
+      expect(sentImages(t)).toHaveLength(1);
+      expect(location.search).toBe("");
+      sessionStorage.clear();
+    });
+
+    it("ignores a pack that is not an id and still sends the message", async () => {
+      history.replaceState(null, "", "/?q=" + encodeURIComponent("Mình muốn ôn tập") + "&via=pack_review&pack=../../x");
+      const t = await boot();
+      expect(t.api.createSession).toHaveBeenCalledWith("pack_review");
+      expect(t.api.turn).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it("an empty composer started from a project page files the first typed session there", async () => {
     history.replaceState(null, "", "/?project=" + PROJECT);
     const t = await boot();

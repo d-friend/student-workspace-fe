@@ -474,12 +474,14 @@ export function createWorkspace(deps: WorkspaceDeps) {
 
   // A turn from before this page loaded (the student left mid-build and came back) may still run on the server.
   // Show it building and hold new turns until it ends: a second turn would lose its save to it (history_conflict).
-  async function awaitRunning(sid: string, mine: number) {
-    let running: boolean;
-    try {
-      running = await api.turnStatus(sid);
-    } catch {
-      return; // unknown: carry on as before
+  async function awaitRunning(sid: string, mine: number, knownRunning = false) {
+    let running = knownRunning;
+    if (!running) {
+      try {
+        running = await api.turnStatus(sid);
+      } catch {
+        return; // unknown: carry on as before
+      }
     }
     if (!running || epoch !== mine || busy) return;
     busy = true;
@@ -1063,6 +1065,17 @@ export function createWorkspace(deps: WorkspaceDeps) {
       } catch {
         // Start empty.
       }
+      // While the very first turn runs the server answers with the session but no messages and no tabs. Treat it as
+      // open only if that turn still runs; an empty session nobody builds in is the same as the 204 (no session).
+      let firstBuild = false;
+      if (saved && saved.messages.length === 0 && saved.tabs.length === 0) {
+        try {
+          firstBuild = await api.turnStatus(saved.sessionId);
+        } catch {
+          // Unknown: start empty, as for a 204.
+        }
+        if (!firstBuild) saved = null;
+      }
       // LocaleBoundary remounts the tree after hydration for a non-Vietnamese browser. This workspace may be gone by now,
       // and the one that replaced it needs the ?q= / ?project= handoff and the recorded absence, which are consumed once.
       if (detached) return;
@@ -1074,12 +1087,12 @@ export function createWorkspace(deps: WorkspaceDeps) {
       // The composer is live while the requests above run: never replace a turn that already started.
       let applied: typeof saved = null;
       if (epoch === mine && saved && !busy && messages.length === 0) {
-        if (storedHiddenAt !== null && now() - storedHiddenAt >= AWAY_MS) {
+        if (storedHiddenAt !== null && now() - storedHiddenAt >= AWAY_MS && !firstBuild) {
           api.endSession(saved.sessionId, "abandoned").catch(() => {});
         } else {
           restore(saved);
           applied = saved;
-          void awaitRunning(saved.sessionId, epoch); // restore moved the epoch on
+          void awaitRunning(saved.sessionId, epoch, firstBuild); // restore moved the epoch on
         }
       }
       ready = true;

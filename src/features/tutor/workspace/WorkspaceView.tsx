@@ -112,6 +112,16 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   });
   const [solved, setSolved] = useState({ ids: restoredIds, byStudent: restoredIds.length === stepsIds.length });
   const masterDone = new Set([...(w.state?.taskDone ?? []), ...taskDone]);
+  // The master completed a block while a line's check had timed out and it marked nothing: that line is accepted.
+  // Only a timed-out line (the flag goes when a real verdict replaces the entry): a line the checker judged wrong stays.
+  const overrides: BlockCtx["overrides"] = { ...base.overrides };
+  for (const id of masterDone) {
+    const saved = state.blocks[id];
+    if (saved?.type !== "steps") continue;
+    saved.entries.forEach((e, i) => {
+      if (e.timed_out && overrides[id]?.[i + 1] === undefined) overrides[id] = { ...overrides[id], [i + 1]: "ok" };
+    });
+  }
   // Nothing reset would clear: no saved answers, line verdicts or master completions.
   const pristine = Object.keys(state.blocks).length === 0 && masterDone.size === 0 &&
     Object.values(base.overrides).every((lines) => Object.keys(lines).length === 0);
@@ -126,7 +136,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   const scaffoldDone = p === "solve" || p === "practice" ? w.doc.blocks.filter((b) => {
     const saved = state.blocks[b.id];
     return b.type === "steps" && !!b.scaffold && !freeBlocks[b.id] && !(saved?.type === "steps" && saved.free) &&
-      scaffoldPos(saved?.type === "steps" ? saved.entries : [], base.overrides[b.id] ?? {}) >= b.scaffold.length;
+      scaffoldPos(saved?.type === "steps" ? saved.entries : [], overrides[b.id] ?? {}) >= b.scaffold.length;
   }).map((b) => b.id) : [];
   const completedIds = new Set([...solved.ids, ...masterDone, ...scaffoldDone]);
   const allDone = stepsIds.length > 0 && stepsIds.every((id) => completedIds.has(id));
@@ -165,7 +175,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     const saved = state.blocks[steps.id];
     return stageResults(
       steps.scaffold?.map(item => item.stage) ?? [],
-      saved?.type === "steps" ? saved.entries.map((entry, i) => ({ ...entry, state: base.overrides[steps.id]?.[i + 1] ?? entry.state })) : [],
+      saved?.type === "steps" ? saved.entries.map((entry, i) => ({ ...entry, state: overrides[steps.id]?.[i + 1] ?? entry.state })) : [],
       !!freeBlocks[steps.id] || (saved?.type === "steps" && saved.free),
     );
   };
@@ -177,7 +187,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     const saved = state.blocks[b.id];
     return multipart && b !== activeSteps && !completedIds.has(b.id) && !(saved?.type === "steps" && saved.entries.length);
   };
-  const anyAccepted = multipart && stepsBlocks.some((b) => acceptedSteps(b, state, base.overrides[b.id]) > 0);
+  const anyAccepted = multipart && stepsBlocks.some((b) => acceptedSteps(b, state, overrides[b.id]) > 0);
   const stepsId = w.doc.blocks.find((b) => b.type === "steps")?.id ?? "";
 
   useEffect(() => {
@@ -188,11 +198,11 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
 
   if (hintNote) {
     const saved = state.blocks[hintNote.blockId];
-    if (scaffoldPos(saved?.type === "steps" ? saved.entries : [], base.overrides[hintNote.blockId] ?? {}) !== hintNote.item) setHintNote(null);
+    if (scaffoldPos(saved?.type === "steps" ? saved.entries : [], overrides[hintNote.blockId] ?? {}) !== hintNote.item) setHintNote(null);
   }
   const position = (blockId: string) => {
     const saved = state.blocks[blockId];
-    return scaffoldPos(saved?.type === "steps" ? saved.entries : [], base.overrides[blockId] ?? {});
+    return scaffoldPos(saved?.type === "steps" ? saved.entries : [], overrides[blockId] ?? {});
   };
   const planAt = (blockId: string) => {
     const block = w.doc.blocks.find((b): b is Extract<Block, { type: "steps" }> => b.id === blockId && b.type === "steps");
@@ -283,6 +293,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   };
   const ctx: BlockCtx = {
     ...base,
+    overrides,
     sessionId,
     state,
     hintNote,

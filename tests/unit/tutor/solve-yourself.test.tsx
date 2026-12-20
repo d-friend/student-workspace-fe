@@ -705,3 +705,28 @@ test("a turn that does not carry the line does not end the wait; a new check at 
   await ws.actions.check("w1", "s1", "6", [], 3);
   expect(ws.getState().awaitingJudge).toEqual({});
 });
+
+// --- the master completes the block without marking a timed-out line ---
+
+const finishedWith = (last: Record<string, unknown>): StudentWork => ({
+  ...stepsState(3),
+  taskDone: [steps.id],
+  blocks: { [steps.id]: { type: "steps", entries: [0, 1, 2].map(okEntry).concat([{ text: "v = 6", state: "review", answer: "6", item: 3, ...last } as never]), done: false, free: false } },
+});
+
+test("the master completes the block over a timed-out line: it shows accepted, and counts in the recap", () => {
+  const { container } = setup(finishedWith({ timed_out: true }));
+  expect(screen.queryByText(copy.stateReview)).toBeNull();
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+  expect(container.querySelector('[class*="lineReview"]')).toBeNull();
+  expect(screen.getAllByRole("img", { name: copy.stateOk })).toHaveLength(4);
+  expect(screen.queryByText(/chưa làm/i)).toBeNull();
+});
+
+test("the master completes the block over a line the checker judged wrong: it stays review", () => {
+  const { container } = setup(finishedWith({}));
+  expect(screen.getAllByText(copy.stateReview)).toHaveLength(1);
+  expect(container.querySelector('[class*="lineReview"]')).not.toBeNull();
+  expect(screen.getAllByRole("img", { name: copy.stateOk })).toHaveLength(3);
+  expect(screen.getAllByText(/chưa làm/i).length).toBeGreaterThan(0); // the recap does not count it either
+});

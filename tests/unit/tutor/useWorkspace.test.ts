@@ -1022,6 +1022,29 @@ describe("restore from the server", () => {
       expect(t.state()).toMatchObject({ screen: "empty", busy: false, ready: true, sessionId: null, hasMessages: false });
     });
 
+    it("shows the problem when the turn ended between the read and the status check", async () => {
+      const t = setup(reply("ok"), EMPTY);
+      cleanup.push(t.detach);
+      t.api.currentSession.mockResolvedValueOnce(BUILT as never); // the second read; the first (EMPTY) is already made
+      await vi.advanceTimersByTimeAsync(0);
+      expect(t.state()).toMatchObject({ screen: "workspace", busy: false, html: "<p>x</p>", hasMessages: true, sessionId: "srv1" });
+      expect(t.api.currentSession).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps waiting for a slow build: three minutes in, it is still the building state", async () => {
+      const t = setup(reply("ok"), EMPTY);
+      cleanup.push(t.detach);
+      let polls = 0;
+      t.api.turnStatus.mockImplementation(async () => {
+        t.advanceClock(1000); // each status check is a second later
+        return ++polls <= 190; // init's check plus about 190 s of polling
+      });
+      t.api.currentSession.mockResolvedValueOnce(BUILT as never);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(polls).toBeGreaterThan(150);
+      expect(t.state()).toMatchObject({ screen: "workspace", busy: false, html: "<p>x</p>" });
+    });
+
     it("stays on home against a backend that still answers 204", async () => {
       const t = await boot(undefined, null);
       expect(t.api.turnStatus).not.toHaveBeenCalled();

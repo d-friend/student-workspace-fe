@@ -34,7 +34,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const QUEUE_POLL_MS = 5000;
 const FLUSH_DELAY_MS = 800;
 const AWAY_MS = 30 * 60_000; // Absence after which a returning student starts on a new problem.
-const RECOVER_MS = 120_000; // how long to wait for a build that outlived its connection (the planner caps at 90 s)
+const RECOVER_MS = 300_000; // how long to wait for a build that outlived its connection: the server counts a turn as running for 5 min (builds took 117-137 s)
 const RECOVER_POLL_MS = 2000;
 const RECOVER_MAX_FAILS = 5; // consecutive failed status checks (about 10 s offline) before the turn counts as lost
 const MAX_PENDING = 20;
@@ -1071,10 +1071,15 @@ export function createWorkspace(deps: WorkspaceDeps) {
       if (saved && saved.messages.length === 0 && saved.tabs.length === 0) {
         try {
           firstBuild = await api.turnStatus(saved.sessionId);
+          // The turn may have ended after the read above and saved its problem: read once more before giving up.
+          if (!firstBuild) {
+            const again = await api.currentSession();
+            if (again && (again.messages.length > 0 || again.tabs.length > 0)) saved = again;
+          }
         } catch {
           // Unknown: start empty, as for a 204.
         }
-        if (!firstBuild) saved = null;
+        if (!firstBuild && saved && saved.messages.length === 0 && saved.tabs.length === 0) saved = null;
       }
       // LocaleBoundary remounts the tree after hydration for a non-Vietnamese browser. This workspace may be gone by now,
       // and the one that replaced it needs the ?q= / ?project= handoff and the recorded absence, which are consumed once.

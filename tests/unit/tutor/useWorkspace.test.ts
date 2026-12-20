@@ -949,12 +949,106 @@ describe("restore from the server", () => {
       expect(s.bubbles.map((b) => b.kind)).toEqual(["student", "agent"]);
     });
 
+
     it("stops waiting when the student starts a new problem", async () => {
       const { t, ends } = await start(FINISHED);
       t.ws.actions.newProblem();
       ends.resolve();
       await vi.advanceTimersByTimeAsync(0);
       expect(t.state()).toMatchObject({ busy: false, hasMessages: false });
+    });
+  });
+
+  // GET /sessions/current while the very first turn runs: the session, but no messages and no tabs yet.
+  describe("the first build, with nothing saved yet", () => {
+    const EMPTY: Current = { sessionId: "srv1", messages: [], html: null, tabs: [], activeId: null };
+    const BUILT: Current = {
+      sessionId: "srv1",
+      messages: [{ role: "user", content: "P = 30" }, { role: "assistant", content: "xong" }],
+      html: "<p>x</p>",
+      tabs: [],
+      activeId: null,
+    };
+    const start = async (afterwards: Current | null, hiddenFor = 0) => {
+      if (hiddenFor) localStorage.setItem("dfriend.hiddenAt", String(1000 - hiddenFor));
+      const t = setup(reply("ok"), EMPTY);
+      cleanup.push(t.detach);
+      const ends = deferred();
+      t.api.turnStatus.mockResolvedValueOnce(true).mockImplementationOnce(() => ends.promise.then(() => false));
+      t.api.currentSession.mockResolvedValueOnce(afterwards as never); // init already read EMPTY; this is recover's read
+      await vi.advanceTimersByTimeAsync(0);
+      return { t, ends };
+    };
+
+    it("shows the building state, not home, and shows the problem when the turn ends", async () => {
+      const { t, ends } = await start(BUILT);
+      expect(t.state()).toMatchObject({ screen: "building", busy: true, building: true, inputDisabled: true, sessionId: "srv1" });
+      ends.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(t.state()).toMatchObject({ screen: "workspace", busy: false, html: "<p>x</p>", hasMessages: true });
+      expect(t.reload).not.toHaveBeenCalled();
+    });
+
+    it("holds new sends while it runs", async () => {
+      const { t } = await start(BUILT);
+      t.ws.actions.setInput("tiếp");
+      await t.ws.actions.submit();
+      expect(t.api.turn).not.toHaveBeenCalled();
+    });
+
+    it("goes back to the home screen when the turn ends with nothing saved", async () => {
+      const { t, ends } = await start(EMPTY);
+      ends.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(t.state()).toMatchObject({ screen: "empty", busy: false, building: false, hasMessages: false, inputDisabled: false });
+      expect(t.state().bubbles).toEqual([]);
+      t.ws.actions.setInput("bài mới");
+      await t.ws.actions.submit();
+      expect(t.api.turn).toHaveBeenCalledTimes(1);
+    });
+
+    it("is not ended by the away timeout while it still builds", async () => {
+      const { t, ends } = await start(BUILT, 31 * 60_000);
+      expect(t.api.endSession).not.toHaveBeenCalled();
+      expect(t.state()).toMatchObject({ screen: "building", busy: true });
+      ends.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(t.state().screen).toBe("workspace");
+    });
+
+    it("treats an empty session nobody builds in like no session", async () => {
+      const t = await boot(undefined, EMPTY); // turnStatus answers false
+      expect(t.api.turnStatus).toHaveBeenCalledWith("srv1");
+      expect(t.state()).toMatchObject({ screen: "empty", busy: false, ready: true, sessionId: null, hasMessages: false });
+    });
+
+    it("shows the problem when the turn ended between the read and the status check", async () => {
+      const t = setup(reply("ok"), EMPTY);
+      cleanup.push(t.detach);
+      t.api.currentSession.mockResolvedValueOnce(BUILT as never); // the second read; the first (EMPTY) is already made
+      await vi.advanceTimersByTimeAsync(0);
+      expect(t.state()).toMatchObject({ screen: "workspace", busy: false, html: "<p>x</p>", hasMessages: true, sessionId: "srv1" });
+      expect(t.api.currentSession).toHaveBeenCalledTimes(2);
+    });
+
+    it("keeps waiting for a slow build: three minutes in, it is still the building state", async () => {
+      const t = setup(reply("ok"), EMPTY);
+      cleanup.push(t.detach);
+      let polls = 0;
+      t.api.turnStatus.mockImplementation(async () => {
+        t.advanceClock(1000); // each status check is a second later
+        return ++polls <= 190; // init's check plus about 190 s of polling
+      });
+      t.api.currentSession.mockResolvedValueOnce(BUILT as never);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(polls).toBeGreaterThan(150);
+      expect(t.state()).toMatchObject({ screen: "workspace", busy: false, html: "<p>x</p>" });
+    });
+
+    it("stays on home against a backend that still answers 204", async () => {
+      const t = await boot(undefined, null);
+      expect(t.api.turnStatus).not.toHaveBeenCalled();
+      expect(t.state()).toMatchObject({ screen: "empty", busy: false, ready: true });
     });
   });
 

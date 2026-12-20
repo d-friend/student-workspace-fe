@@ -17,6 +17,7 @@ export type BlockCtx = {
   afterQuiz?: (blockId: string, result: { ok: boolean | null; tries: number }) => ReactNode; // review docs: a link under a wrong answer's explanation
   check: (blockId: string, answer: string, previous: string[], item?: number) => Promise<CheckResponse>; // item: scaffold index
   hint?: (blockId: string, item: number, level: number) => Promise<string | null>;
+  awaitingJudge?: (blockId: string, line: number) => boolean; // the line's check timed out and the master has not finished judging it
   checkPlan?: (blockId: string, item: number, answer: string) => Promise<CheckResponse>; // grades a plan question only
   setSolveMode?: (mode: SolveMode) => void;
   loadPlans?: () => Promise<void>; // writes this doc's plan questions, when "Tự giải" is picked

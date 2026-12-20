@@ -16,6 +16,7 @@
 .img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-lg); }
 .small { font: 400 13px/1.4 var(--font-sans); color: var(--muted); margin: 0; }
 .preparing { display: flex; align-items: center; gap: 8px; }
+.guidedNote { margin: 0 0 12px; font: 400 14px/1.5 var(--font-sans); color: var(--muted); }
 
 /* Ruled paper (Desktop .ruled/.margin-rule/.line): --g is where the 2px margin rule sits. */
 @media (max-width: 479px) { .card { --g: 40px; } }
@@ -38,6 +39,9 @@
 .badgeReview { color: var(--review-text); }
 /* The mark is the icon as a 30px disc; its text stays beside it, so state is never colour alone. */
 .badge svg { box-sizing: border-box; width: 30px; height: 30px; padding: 4px; border-radius: 50%; color: #fff; background: #1e9e6a; animation: markIn 0.4s 0.25s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.badgeChecking { color: var(--muted); }
+.badgeChecking svg { color: var(--muted); background: none; animation: checkSpin 1s linear infinite; }
+@keyframes checkSpin { to { transform: rotate(360deg); } }
 .badgeReview svg { color: var(--review-text); background: var(--review-border); }
 @keyframes markIn { from { transform: scale(0); } }
 

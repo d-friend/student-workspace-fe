@@ -56,7 +56,7 @@ export type WorkspaceDoc = {
 export type SavedBlockState =
   | { type: "quiz"; tries: number; done: boolean; text: string; selected: string | null; answered: { option: string; ok: boolean } | null }
   | { type: "practice"; skipped: boolean; done?: undefined }
-  | { type: "steps"; entries: { text: string; state: "ok" | "review"; answer?: string; item?: number; why?: string; tries?: number; hint?: number; wrong?: string; plan_revealed?: boolean }[]; done: boolean; free: boolean; takeaway?: string; plan?: { item: number; revealed: boolean } };
+  | { type: "steps"; entries: { text: string; state: "ok" | "review"; answer?: string; item?: number; why?: string; tries?: number; hint?: number; wrong?: string; plan_revealed?: boolean; timed_out?: boolean }[]; done: boolean; free: boolean; takeaway?: string; plan?: { item: number; revealed: boolean } };
 
  // plan: the item whose plan question is passed
 
@@ -82,4 +82,5 @@ export type CheckResponse = {
   takeaway?: string;
   reached?: string | null;
   message?: string | null;
+  timed_out?: boolean; // the checker gave no verdict; the master still judges the line
 };

@@ -242,6 +242,7 @@ function Home() {
     setSolveMode: (mode) => ws.setSolveMode(w.id, mode),
     loadPlans: () => ws.loadPlans(w.id),
     hint: (blockId, item, level) => ws.hint(w.id, blockId, item, level),
+    awaitingJudge: (blockId, line) => `${w.id}:${blockId}:${line}` in ws.awaitingJudge,
     overrides: ws.overrides[w.id] ?? {},
     hintCount: 0,
     onSolved: () => {},

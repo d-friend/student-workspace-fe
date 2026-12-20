@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { PetAnchorProvider } from "@/features/pet/components/PetAnchor";
 import { BuildingSkeleton } from "@/features/tutor/components/work/BuildingSkeleton";
@@ -31,10 +31,11 @@ function setup(state?: StudentWork, source = doc) {
     saveBlock: vi.fn(),
     setSolveMode: vi.fn(),
   };
-  const { container } = render(<PetAnchorProvider>
+  const view = () => <PetAnchorProvider>
     <WorkspaceView tabs={[{ ...w, phase: "solve" }]} activeId="w" onActive={vi.fn()} makeCtx={() => ctx} />
-  </PetAnchorProvider>);
-  return { ctx, container };
+  </PetAnchorProvider>;
+  const { container, rerender } = render(view());
+  return { ctx, container, rerender: () => rerender(view()) };
 }
 const button = (name: string) => screen.getByRole("button", { name: new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) });
 const group = () => document.querySelector<HTMLElement>('[role="group"]')!;
@@ -329,27 +330,87 @@ test("checkPlan sends plan: true to the check route", async () => {
 // The doc as a build leaves it: gated items carry [] until the questions are written.
 const unwritten: WorkspaceDoc = { ...doc, blocks: [doc.blocks[0], { ...steps, scaffold: steps.scaffold!.map((it) => ({ ...it, plan_options: it.plan_options ? [] : it.plan_options })) }] };
 
-function open(state: StudentWork | undefined, busy: boolean, loadPlans = vi.fn(() => new Promise<void>(() => {}))) {
-  const w: Workspace = { id: "w", doc: unwritten, ...(state && { state, restored: true }) };
+// Questions the server could not write come back null.
+const nulled: WorkspaceDoc = plain;
+
+type Opts = { state?: StudentWork; busy?: boolean; hidden?: boolean; source?: WorkspaceDoc; loadPlans?: () => Promise<void> };
+function open({ state, busy = false, hidden = false, source = unwritten, loadPlans = vi.fn(() => new Promise<void>(() => {})) }: Opts = {}) {
   const ctx: BlockCtx = { workspaceId: "w", phase: "solve", report: vi.fn(), overrides: {}, hintCount: 0, onSolved: vi.fn(), help: null,
     check: vi.fn(), saveBlock: vi.fn(), setSolveMode: vi.fn(), loadPlans };
-  const view = (nowBusy: boolean) => <PetAnchorProvider>
-    <WorkspaceView tabs={[{ ...w, phase: "solve" }]} activeId="w" onActive={vi.fn()} makeCtx={() => ctx} busy={nowBusy} />
-  </PetAnchorProvider>;
-  const { rerender } = render(view(busy));
-  return { ctx, loadPlans, settle: () => rerender(view(false)) };
+  const view = (next: { doc?: WorkspaceDoc; busy?: boolean; hidden?: boolean }) => {
+    const w: Workspace = { id: "w", doc: next.doc ?? source, ...(state && { state, restored: true }) };
+    const tabs = [{ ...w, phase: "solve" as const }, { id: "other", doc: { ...doc, blocks: [] }, phase: "learn" as const }];
+    return <PetAnchorProvider>
+      <WorkspaceView tabs={tabs} activeId={next.hidden ?? hidden ? "other" : "w"} onActive={vi.fn()} makeCtx={() => ctx} busy={next.busy ?? busy} />
+    </PetAnchorProvider>;
+  };
+  const { rerender } = render(view({}));
+  return { ctx, loadPlans, show: (next: Parameters<typeof view>[0]) => rerender(view(next)) };
 }
+const choiceShown = () => !!document.querySelector("[data-solve-choice]");
+const preparingShown = () => !!document.querySelector("[data-plans-preparing]");
 
 test("questions that are not written yet still make it ask how to solve", () => {
-  const { loadPlans } = open(undefined, false);
+  open();
   expect(screen.getByText(copy.solveChoiceTitle)).toBeTruthy();
+});
+
+test("the questions are asked for once the choice is on screen, not at the pick", () => {
+  const { loadPlans, show } = open();
+  expect(loadPlans).toHaveBeenCalledTimes(1);
+  show({ busy: true }); show({ busy: false }); // a rerender never asks again
+  expect(loadPlans).toHaveBeenCalledTimes(1);
+  expect(choiceShown()).toBe(true);
+});
+
+test("nothing is asked while the build turn runs, then it is, once", () => {
+  const { loadPlans, show } = open({ busy: true });
+  expect(loadPlans).not.toHaveBeenCalled();
+  show({ busy: false });
+  expect(loadPlans).toHaveBeenCalledTimes(1);
+});
+
+test("nothing is asked while the workspace tab is not the shown one", () => {
+  const { loadPlans, show } = open({ hidden: true });
+  expect(loadPlans).not.toHaveBeenCalled();
+  show({ hidden: false });
+  expect(loadPlans).toHaveBeenCalledTimes(1);
+});
+
+test("nothing is asked while the browser tab is hidden", () => {
+  const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+  const { loadPlans } = open();
+  expect(loadPlans).not.toHaveBeenCalled();
+  visibility.mockReturnValue("visible");
+  act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+  expect(loadPlans).toHaveBeenCalledTimes(1);
+  visibility.mockRestore();
+});
+
+test("questions that are already written are not asked for again", () => {
+  const { loadPlans } = open({ source: doc });
   expect(loadPlans).not.toHaveBeenCalled();
 });
 
-test("Tự giải loads the questions and shows no step meanwhile", () => {
-  const { loadPlans } = open(undefined, false);
+test("the choice stays when the written questions come back null", () => {
+  const { show } = open();
+  show({ doc: nulled });
+  expect(choiceShown()).toBe(true);
+  expect(screen.queryByText("Nên gọi ẩn là gì?")).toBeNull();
+});
+
+test("the choice stays and the questions appear when they come back written", () => {
+  const { show } = open();
+  show({ doc });
+  expect(choiceShown()).toBe(true);
   choose(copy.solveSelf);
-  expect(loadPlans).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(copy.planPrompt)).toBeTruthy();
+  expect(preparingShown()).toBe(false);
+});
+
+test("Tự giải before the questions are ready keeps preparing, never the step, then asks the first question", () => {
+  const { show } = open();
+  choose(copy.solveSelf);
   expect(screen.getByText(copy.planPreparing)).toBeTruthy();
   expect(screen.queryByText("Nên gọi ẩn là gì?")).toBeNull();
   // The wait is over ten seconds: a spinner and three option-shaped bones, so the page does not look stuck.
@@ -359,27 +420,68 @@ test("Tự giải loads the questions and shows no step meanwhile", () => {
   // No help bar while waiting: a hint or "explain this step" would give the step away before its question.
   expect(screen.queryByRole("button", { name: copy.hint })).toBeNull();
   expect(screen.queryByRole("button", { name: copy.explainStep })).toBeNull();
+  show({ doc });
+  expect(screen.getByText(copy.planPrompt)).toBeTruthy();
+  expect(screen.queryByText("Nên gọi ẩn là gì?")).toBeNull();
+  expect(screen.queryByText(copy.planNone)).toBeNull();
 });
 
-test("guided never loads them", () => {
-  const { loadPlans } = open(undefined, false);
+test("Tự giải before the load, and none could be written: guided, with the one-line note", () => {
+  const { ctx, show } = open();
+  choose(copy.solveSelf);
+  show({ doc: nulled });
+  expect(screen.getByText(copy.planNone)).toBeTruthy();
+  expect(screen.getByText("Nên gọi ẩn là gì?")).toBeTruthy();
+  expect(ctx.setSolveMode).toHaveBeenCalledWith("guided");
+  expect(preparingShown()).toBe(false);
+});
+
+test("Tự giải after the load came back null: guided at once, with the note", () => {
+  const { ctx, show } = open();
+  show({ doc: nulled });
+  choose(copy.solveSelf);
+  expect(screen.getByText(copy.planNone)).toBeTruthy();
+  expect(screen.getByText("Nên gọi ẩn là gì?")).toBeTruthy();
+  expect(ctx.setSolveMode).toHaveBeenCalledWith("guided");
+  expect(ctx.report).toHaveBeenCalledWith("solve_mode_chosen", { mode: "self" });
+  expect(screen.queryByRole("button", { name: copy.needGuide })).toBeNull();
+});
+
+test("a failed prefetch is silent, and picking Tự giải tries once more", async () => {
+  const loadPlans = vi.fn<() => Promise<void>>()
+    .mockRejectedValueOnce(new Error("503"))
+    .mockImplementation(() => new Promise<void>(() => {}));
+  open({ loadPlans });
+  await waitFor(() => expect(loadPlans).toHaveBeenCalledTimes(1));
+  expect(choiceShown()).toBe(true);
+  expect(screen.queryByText(copy.planNone)).toBeNull();
+  choose(copy.solveSelf);
+  expect(loadPlans).toHaveBeenCalledTimes(2);
+  expect(screen.getByText(copy.planPreparing)).toBeTruthy();
+});
+
+test("guided never needs the questions", () => {
+  const { loadPlans } = open();
+  vi.mocked(loadPlans).mockClear();
   choose(copy.solveGuided);
   expect(loadPlans).not.toHaveBeenCalled();
   expect(screen.getByText("Nên gọi ẩn là gì?")).toBeTruthy();
+  expect(screen.queryByText(copy.planNone)).toBeNull();
 });
 
 test("they are asked for only once the turn that built the doc has ended", () => {
-  const { loadPlans, settle } = open({ solve_mode: "self" }, true);
+  const { loadPlans, show } = open({ state: { solve_mode: "self" }, busy: true });
   expect(loadPlans).not.toHaveBeenCalled();
   expect(screen.getByText(copy.planPreparing)).toBeTruthy();
-  settle();
+  show({ busy: false });
   expect(loadPlans).toHaveBeenCalledTimes(1);
 });
 
-test("a failed load runs as guided", async () => {
-  const { ctx } = open({ solve_mode: "self" }, false, vi.fn(() => Promise.reject(new Error("503"))));
+test("a failed load after the pick runs as guided, with the note", async () => {
+  const { ctx } = open({ state: { solve_mode: "self" }, loadPlans: vi.fn(() => Promise.reject(new Error("503"))) });
   await waitFor(() => expect(screen.getByText("Nên gọi ẩn là gì?")).toBeTruthy());
   expect(ctx.setSolveMode).toHaveBeenCalledWith("guided");
+  expect(screen.getByText(copy.planNone)).toBeTruthy();
 });
 
 test("loading puts the written questions on the tab, asking the server once", async () => {
@@ -400,4 +502,231 @@ test("plans posts to the plans route", async () => {
   await expect(plans("s", "w1")).resolves.toEqual(doc);
   expect(fetch.mock.calls[0][0]).toBe("/api/sessions/s/plans");
   expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ workspace_id: "w1" });
+});
+
+// --- a check that timed out gave no verdict ---
+
+function guidedFirstPick(response: Partial<Awaited<ReturnType<BlockCtx["check"]>>>) {
+  const made = setup();
+  if (response.timed_out) made.ctx.awaitingJudge = () => true; // the store holds the line until its master turn ends
+  vi.mocked(made.ctx.check).mockResolvedValueOnce({ ok: false, state: "review", done: false, ...response });
+  choose(copy.solveGuided);
+  fireEvent.click(group().querySelectorAll("button")[0]);
+  return made;
+}
+const lineChecked = (ctx: BlockCtx) => vi.mocked(ctx.report).mock.calls.filter(([type]) => type === "line_checked").map(([, data]) => data);
+
+test("a timed-out check shows still checking, not the wrong-answer state, and is not counted as wrong", async () => {
+  const { ctx } = guidedFirstPick({ timed_out: true });
+  await waitFor(() => expect(screen.getByText(copy.stateChecking)).toBeTruthy());
+  expect(screen.queryByText(copy.stateReview)).toBeNull();
+  expect(lineChecked(ctx)).toEqual([expect.objectContaining({ ok: false, state: "review", timed_out: true })]);
+  // Saved like any review, so WorkspaceView reads the same position as Steps; it carries no try count and no wrong answer.
+  const timed = vi.mocked(ctx.saveBlock!).mock.calls[0][1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>;
+  expect(timed.entries[0]).toMatchObject({ state: "review", timed_out: true });
+  expect(timed.entries[0].tries).toBeUndefined();
+  expect(timed.entries[0].wrong).toBeUndefined();
+  // The next try is the line's first: the timed-out one counted for nothing.
+  vi.mocked(ctx.check).mockResolvedValueOnce({ ok: true, state: "ok", done: false });
+  await waitFor(() => expect(group().querySelectorAll("button")[0].hasAttribute("disabled")).toBe(false));
+  fireEvent.click(group().querySelectorAll("button")[0]);
+  await waitFor(() => expect(ctx.saveBlock).toHaveBeenCalledTimes(2));
+  const entry = (vi.mocked(ctx.saveBlock!).mock.calls[1][1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>).entries[0];
+  expect(entry).toMatchObject({ state: "ok", tries: 1 });
+  expect(entry.wrong).toBeUndefined();
+  expect(lineChecked(ctx)[1]).toMatchObject({ ok: true, retried: false });
+  expect(lineChecked(ctx)[1]).not.toHaveProperty("timed_out");
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+});
+
+test("a real wrong check after a timeout replaces the entry without the flag", async () => {
+  const { ctx } = guidedFirstPick({ timed_out: true });
+  await waitFor(() => expect(ctx.saveBlock).toHaveBeenCalledTimes(1));
+  vi.mocked(ctx.check).mockResolvedValueOnce({ ok: false, state: "review", done: false });
+  await waitFor(() => expect(group().querySelectorAll("button")[0].hasAttribute("disabled")).toBe(false));
+  fireEvent.click(group().querySelectorAll("button")[1]);
+  await waitFor(() => expect(ctx.saveBlock).toHaveBeenCalledTimes(2));
+  const entries = (vi.mocked(ctx.saveBlock!).mock.calls[1][1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>).entries;
+  expect(entries).toHaveLength(1);
+  expect(entries[0]).toMatchObject({ state: "review" });
+  expect(entries[0]).not.toHaveProperty("timed_out");
+});
+
+test("a master verdict replaces still checking", async () => {
+  const { ctx, rerender } = guidedFirstPick({ timed_out: true });
+  await waitFor(() => expect(screen.getByText(copy.stateChecking)).toBeTruthy());
+  ctx.overrides = { [steps.id]: { 1: "review" } };
+  rerender();
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+  expect(screen.getByText(copy.stateReview)).toBeTruthy();
+});
+
+test("without timed_out a review is the wrong-answer state, as before", async () => {
+  const { ctx } = guidedFirstPick({});
+  await waitFor(() => expect(screen.getByText(copy.stateReview)).toBeTruthy());
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+  expect(lineChecked(ctx)).toEqual([expect.not.objectContaining({ timed_out: true })]);
+  expect(ctx.saveBlock).toHaveBeenCalled();
+});
+
+test("a timed-out check leaves the pet's verdict alone", async () => {
+  vi.useFakeTimers();
+  const { ws, api } = controller([partial], undefined, [{ id: "w1", doc }]);
+  await vi.advanceTimersByTimeAsync(0);
+  api.check.mockResolvedValueOnce({ ok: false, state: "review", done: false, timed_out: true });
+  await ws.actions.check("w1", "s1", "a", []);
+  expect(ws.getState().verdict.state).toBeNull();
+  api.check.mockResolvedValueOnce({ ok: false, state: "review", done: false });
+  await ws.actions.check("w1", "s1", "a", []);
+  expect(ws.getState().verdict.state).toBe("review");
+});
+
+// --- a timed-out line and the master's turn: WorkspaceView and Steps must agree on the position ---
+
+const okEntry = (item: number) => ({ text: `line ${item}`, state: "ok" as const, answer: String(item), item });
+const stepsState = (items: number): StudentWork => ({
+  solve_mode: "guided",
+  blocks: { [steps.id]: { type: "steps", entries: Array.from({ length: items }, (_, i) => okEntry(i)), done: false, free: false } },
+});
+const timedOut = { ok: false, state: "review" as const, done: false, timed_out: true };
+
+// The store's part is faked: `awaiting` holds the lines whose master turn has not ended, `ctx.overrides` the master's marks.
+function timedRun(items: number) {
+  const awaiting = new Set<string>();
+  const made = setup(stepsState(items));
+  made.ctx.awaitingJudge = (blockId, line) => awaiting.has(`${blockId}:${line}`);
+  vi.mocked(made.ctx.check).mockResolvedValueOnce(timedOut);
+  return { ...made, await: (line: number) => { awaiting.add(`${steps.id}:${line}`); made.rerender(); }, settle: () => { awaiting.clear(); made.rerender(); } };
+}
+const completions = (ctx: BlockCtx) => vi.mocked(ctx.report).mock.calls.filter(([type]) => type === "task_completed");
+
+test("last item times out and the master marks it ok: the problem completes once", async () => {
+  const run = timedRun(3);
+  fireEvent.change(document.querySelector("input")!, { target: { value: "5" } });
+  fireEvent.click(button(copy.check));
+  await waitFor(() => expect(run.ctx.check).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(lineChecked(run.ctx)).toHaveLength(1));
+  run.await(4);
+  expect(screen.getByText(copy.stateChecking)).toBeTruthy();
+  expect(completions(run.ctx)).toHaveLength(0);
+  run.ctx.overrides = { [steps.id]: { 4: "ok" } };
+  run.rerender();
+  expect(completions(run.ctx)).toEqual([["task_completed", expect.objectContaining({ via: "master" })]]);
+  run.settle();
+  expect(completions(run.ctx)).toHaveLength(1);
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+});
+
+test("a middle item times out and the master marks it ok: the next hint is for the next item", async () => {
+  const run = timedRun(1);
+  fireEvent.click(group().querySelectorAll("button")[0]);
+  await waitFor(() => expect(lineChecked(run.ctx)).toHaveLength(1));
+  run.await(2);
+  run.ctx.overrides = { [steps.id]: { 2: "ok" } };
+  run.rerender();
+  fireEvent.click(screen.getByRole("button", { name: copy.hint }));
+  await waitFor(() => expect(run.ctx.hint).toHaveBeenCalledWith(steps.id, 2, 1));
+});
+
+test("timed out and the turn ends with no mark: it shows the normal review, and the next try is still the first", async () => {
+  const run = timedRun(0);
+  fireEvent.click(group().querySelectorAll("button")[0]);
+  await waitFor(() => expect(lineChecked(run.ctx)).toHaveLength(1));
+  run.await(1);
+  expect(screen.getByText(copy.stateChecking)).toBeTruthy();
+  run.settle();
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+  expect(screen.getByText(copy.stateReview)).toBeTruthy();
+  vi.mocked(run.ctx.check).mockResolvedValueOnce({ ok: true, state: "ok", done: false });
+  await waitFor(() => expect(group().querySelectorAll("button")[0].hasAttribute("disabled")).toBe(false));
+  fireEvent.click(group().querySelectorAll("button")[0]);
+  await waitFor(() => expect(lineChecked(run.ctx)).toHaveLength(2));
+  expect(lineChecked(run.ctx)[1]).toMatchObject({ ok: true, retried: false });
+  const saved = vi.mocked(run.ctx.saveBlock!).mock.calls.at(-1)![1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>;
+  expect(saved.entries[0]).toMatchObject({ state: "ok", tries: 1 });
+});
+
+// The store: "still checking" lasts until the master turn that carried the line ends, however it ends.
+function judged(turn: (onEvent: (e: TurnEvent) => void, gate: Promise<void>) => Promise<unknown>) {
+  const made = controller([partial], undefined, [{ id: "w1", doc }]);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  made.api.turn.mockImplementation(async (_id: string, _message: unknown, _onDelta: unknown, onEvent: (e: TurnEvent) => void) => turn(onEvent, gate) as never);
+  made.api.check.mockResolvedValue(timedOut);
+  return { ...made, release };
+}
+const key = "w1:s1:1";
+async function timeOutLine(ws: ReturnType<typeof controller>["ws"]) {
+  await vi.advanceTimersByTimeAsync(0);
+  await ws.actions.check("w1", "s1", "5", [], 3);
+  ws.actions.report("line_checked", { block_id: "s1", line: 1, timed_out: true }, true, "w1");
+}
+
+test("the store keeps a timed-out line waiting while its turn runs, and stops when the turn ends with no mark", async () => {
+  vi.useFakeTimers();
+  const { ws, api, release } = judged(async (_onEvent, gate) => { await gate; return { turnId: "t", stopReason: "end_turn" }; });
+  await timeOutLine(ws);
+  expect(ws.getState().awaitingJudge).toEqual({ [key]: true });
+  await vi.advanceTimersByTimeAsync(1000); // the batch flushes: the master turn starts and carries the line
+  expect(api.turn).toHaveBeenCalledTimes(1);
+  expect(ws.getState().awaitingJudge).toEqual({ [key]: true });
+  release();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ws.getState().awaitingJudge).toEqual({});
+  expect(ws.getState().overrides.w1).toEqual({});
+});
+
+test("the store stops waiting when the turn fails", async () => {
+  vi.useFakeTimers();
+  const { ws, api, release } = judged(async (_onEvent, gate) => { await gate; throw new Error("boom"); });
+  await timeOutLine(ws);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(api.turn).toHaveBeenCalledTimes(1);
+  expect(ws.getState().awaitingJudge).toEqual({ [key]: true });
+  release();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ws.getState().awaitingJudge).toEqual({});
+});
+
+test("a turn that does not carry the line does not end the wait; a new check at the line does", async () => {
+  vi.useFakeTimers();
+  const { ws, api, release } = judged(async (_onEvent, gate) => { await gate; return { turnId: "t", stopReason: "end_turn" }; });
+  await vi.advanceTimersByTimeAsync(0);
+  ws.actions.setInput("hi");
+  void ws.actions.submit(); // a typed turn is running when the check times out
+  await vi.advanceTimersByTimeAsync(0);
+  await ws.actions.check("w1", "s1", "5", [], 3);
+  ws.actions.report("line_checked", { block_id: "s1", line: 1, timed_out: true }, true, "w1");
+  release();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(api.turn).toHaveBeenCalledTimes(1);
+  expect(ws.getState().awaitingJudge).toEqual({ [key]: true });
+  api.check.mockResolvedValueOnce({ ok: true, state: "ok", done: false });
+  await ws.actions.check("w1", "s1", "6", [], 3);
+  expect(ws.getState().awaitingJudge).toEqual({});
+});
+
+// --- the master completes the block without marking a timed-out line ---
+
+const finishedWith = (last: Record<string, unknown>): StudentWork => ({
+  ...stepsState(3),
+  taskDone: [steps.id],
+  blocks: { [steps.id]: { type: "steps", entries: [0, 1, 2].map(okEntry).concat([{ text: "v = 6", state: "review", answer: "6", item: 3, ...last } as never]), done: false, free: false } },
+});
+
+test("the master completes the block over a timed-out line: it shows accepted, and counts in the recap", () => {
+  const { container } = setup(finishedWith({ timed_out: true }));
+  expect(screen.queryByText(copy.stateReview)).toBeNull();
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+  expect(container.querySelector('[class*="lineReview"]')).toBeNull();
+  expect(screen.getAllByRole("img", { name: copy.stateOk })).toHaveLength(4);
+  expect(screen.queryByText(/chưa làm/i)).toBeNull();
+});
+
+test("the master completes the block over a line the checker judged wrong: it stays review", () => {
+  const { container } = setup(finishedWith({}));
+  expect(screen.getAllByText(copy.stateReview)).toHaveLength(1);
+  expect(container.querySelector('[class*="lineReview"]')).not.toBeNull();
+  expect(screen.getAllByRole("img", { name: copy.stateOk })).toHaveLength(3);
+  expect(screen.getAllByText(/chưa làm/i).length).toBeGreaterThan(0); // the recap does not count it either
 });

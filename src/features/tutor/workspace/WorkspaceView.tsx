@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { IconRefresh } from "@tabler/icons-react";
 import { usePetAnchorRef } from "@/features/pet/components/PetAnchor";
@@ -28,6 +28,11 @@ import type { BlockCtx } from "./types";
 import type { Block, Phase, SavedBlockState, SolveMode, Workspace } from "@/shared/api/types";
 import { canReturnToProblem, returnTarget } from "./navigation";
 import styles from "./WorkspaceView.module.css";
+
+const onVisibility = (notify: () => void) => {
+  document.addEventListener("visibilitychange", notify);
+  return () => document.removeEventListener("visibilitychange", notify);
+};
 
 type MobileWorkspace = {
   actionsTarget: HTMLElement | null;
@@ -107,6 +112,16 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   });
   const [solved, setSolved] = useState({ ids: restoredIds, byStudent: restoredIds.length === stepsIds.length });
   const masterDone = new Set([...(w.state?.taskDone ?? []), ...taskDone]);
+  // The master completed a block while a line's check had timed out and it marked nothing: that line is accepted.
+  // Only a timed-out line (the flag goes when a real verdict replaces the entry): a line the checker judged wrong stays.
+  const overrides: BlockCtx["overrides"] = { ...base.overrides };
+  for (const id of masterDone) {
+    const saved = state.blocks[id];
+    if (saved?.type !== "steps") continue;
+    saved.entries.forEach((e, i) => {
+      if (e.timed_out && overrides[id]?.[i + 1] === undefined) overrides[id] = { ...overrides[id], [i + 1]: "ok" };
+    });
+  }
   // Nothing reset would clear: no saved answers, line verdicts or master completions.
   const pristine = Object.keys(state.blocks).length === 0 && masterDone.size === 0 &&
     Object.values(base.overrides).every((lines) => Object.keys(lines).length === 0);
@@ -121,7 +136,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   const scaffoldDone = p === "solve" || p === "practice" ? w.doc.blocks.filter((b) => {
     const saved = state.blocks[b.id];
     return b.type === "steps" && !!b.scaffold && !freeBlocks[b.id] && !(saved?.type === "steps" && saved.free) &&
-      scaffoldPos(saved?.type === "steps" ? saved.entries : [], base.overrides[b.id] ?? {}) >= b.scaffold.length;
+      scaffoldPos(saved?.type === "steps" ? saved.entries : [], overrides[b.id] ?? {}) >= b.scaffold.length;
   }).map((b) => b.id) : [];
   const completedIds = new Set([...solved.ids, ...masterDone, ...scaffoldDone]);
   const allDone = stepsIds.length > 0 && stepsIds.every((id) => completedIds.has(id));
@@ -133,8 +148,14 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     w.doc.blocks.filter((b) => b.type === "quiz").every((b) => restoredQuizzes.has(b.id)));
   const level = Math.min(presses, 3);
   const working = p === "solve" || p === "practice";
-  // The choice comes once, before the student touches a problem that has plan questions.
-  const asking = working && !solveMode && hasPlans(w.doc.blocks) && masterDone.size === 0 && !stepsIds.some((id) => state.blocks[id]);
+  // The choice comes once, before the student touches a problem that has plan questions. Once it is on screen it stays
+  // until picked: the server nulls questions it could not write, and the choice must not vanish under the student.
+  const askable = working && !solveMode && masterDone.size === 0 && !stepsIds.some((id) => state.blocks[id]);
+  const [offered, setOffered] = useState(false);
+  const asking = askable && (offered || hasPlans(w.doc.blocks));
+  if (asking && !offered) setOffered(true);
+  // Set when "Tự giải" ends up running as guided because no question could be written.
+  const [noQuestions, setNoQuestions] = useState(false);
   const revealed = stepsIds.some((id) => savedSteps(state, id)?.entries.some((e) => e.plan_revealed));
   // "Tự giải" picked before its questions exist: no step shows until they do, or the answer would be read off it.
   const preparing = working && solveMode === "self" && plansUnwritten(w.doc.blocks);
@@ -154,7 +175,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     const saved = state.blocks[steps.id];
     return stageResults(
       steps.scaffold?.map(item => item.stage) ?? [],
-      saved?.type === "steps" ? saved.entries.map((entry, i) => ({ ...entry, state: base.overrides[steps.id]?.[i + 1] ?? entry.state })) : [],
+      saved?.type === "steps" ? saved.entries.map((entry, i) => ({ ...entry, state: overrides[steps.id]?.[i + 1] ?? entry.state })) : [],
       !!freeBlocks[steps.id] || (saved?.type === "steps" && saved.free),
     );
   };
@@ -166,7 +187,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     const saved = state.blocks[b.id];
     return multipart && b !== activeSteps && !completedIds.has(b.id) && !(saved?.type === "steps" && saved.entries.length);
   };
-  const anyAccepted = multipart && stepsBlocks.some((b) => acceptedSteps(b, state, base.overrides[b.id]) > 0);
+  const anyAccepted = multipart && stepsBlocks.some((b) => acceptedSteps(b, state, overrides[b.id]) > 0);
   const stepsId = w.doc.blocks.find((b) => b.type === "steps")?.id ?? "";
 
   useEffect(() => {
@@ -177,11 +198,11 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
 
   if (hintNote) {
     const saved = state.blocks[hintNote.blockId];
-    if (scaffoldPos(saved?.type === "steps" ? saved.entries : [], base.overrides[hintNote.blockId] ?? {}) !== hintNote.item) setHintNote(null);
+    if (scaffoldPos(saved?.type === "steps" ? saved.entries : [], overrides[hintNote.blockId] ?? {}) !== hintNote.item) setHintNote(null);
   }
   const position = (blockId: string) => {
     const saved = state.blocks[blockId];
-    return scaffoldPos(saved?.type === "steps" ? saved.entries : [], base.overrides[blockId] ?? {});
+    return scaffoldPos(saved?.type === "steps" ? saved.entries : [], overrides[blockId] ?? {});
   };
   const planAt = (blockId: string) => {
     const block = w.doc.blocks.find((b): b is Extract<Block, { type: "steps" }> => b.id === blockId && b.type === "steps");
@@ -200,10 +221,30 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     setPickedMode(mode);
     base.setSolveMode?.(mode);
   };
+  const runGuided = () => {
+    setPickedMode("guided");
+    setNoQuestions(true);
+  };
+  useEffect(() => {
+    if (noQuestions) base.setSolveMode?.("guided");
+  }, [noQuestions]); // eslint-disable-line react-hooks/exhaustive-deps
   // The server has the doc only once the turn that built it has ended (`busy`). A failed load runs as guided.
   useEffect(() => {
-    if (preparing && !busy) base.loadPlans?.().catch(() => setMode("guided"));
+    if (preparing && !busy) base.loadPlans?.().catch(runGuided);
   }, [preparing, busy, w.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The questions are written while the student is still choosing. A failure here stays silent: picking "Tự giải"
+  // tries once more (the effect above).
+  const pageVisible = useSyncExternalStore(onVisibility, () => document.visibilityState !== "hidden", () => true);
+  const prefetched = useRef(false);
+  const prefetch = asking && !hidden && pageVisible && !busy && plansUnwritten(w.doc.blocks);
+  useEffect(() => {
+    if (!prefetch || prefetched.current) return;
+    prefetched.current = true;
+    base.loadPlans?.().catch(() => {});
+  }, [prefetch]); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Tự giải" picked while the questions were being written, and none could be: no question to ask, so guided.
+  const noneWritten = working && solveMode === "self" && !w.restored && stepsIds.length > 0 && !hasPlans(w.doc.blocks);
+  if (noneWritten && !noQuestions) runGuided();
   const onHint = async (blockId = stepsId) => {
     setPresses(presses + 1);
     const nextLevel = Math.min(presses + 1, 3);
@@ -252,6 +293,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   };
   const ctx: BlockCtx = {
     ...base,
+    overrides,
     sessionId,
     state,
     hintNote,
@@ -312,7 +354,10 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
         if (asking && b.type === "steps") {
           return b.id !== stepsIds[0] ? null : (
             <div key={b.id} className={styles.block}>
-              <SolveChoice onPick={(mode) => { setMode(mode); base.report("solve_mode_chosen", { mode }); }} />
+              <SolveChoice onPick={(mode) => {
+                if (mode === "self" && !hasPlans(w.doc.blocks)) runGuided(); else setMode(mode);
+                base.report("solve_mode_chosen", { mode });
+              }} />
             </div>
           );
         }
@@ -335,6 +380,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
               <StepProgress key={steps.id} block={steps} state={state} overrides={ctx.overrides[steps.id]} sessionId={ctx.sessionId} part={multipart ? steps.label : undefined} reached={reachedAt(steps.id)} />
             </div>
           ) : <>
+          {noQuestions && working && b.id === stepsIds[0] && <p role="status" className={stepStyles.guidedNote}>{copy.planNone}</p>}
           {b.type === "steps" && b.label && <PartHeading label={b.label} status={later ? "later" : multipart && completedIds.has(b.id) ? "done" : undefined} />}
           {working && b.type === "steps" && !later && !progressMoved && <StepProgress block={b} state={state} overrides={ctx.overrides[b.id]} sessionId={ctx.sessionId} reached={reachedAt(b.id)} />}
           {later ? null : renderBlock(b, b.type === "steps" ? {

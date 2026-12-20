@@ -508,6 +508,7 @@ test("plans posts to the plans route", async () => {
 
 function guidedFirstPick(response: Partial<Awaited<ReturnType<BlockCtx["check"]>>>) {
   const made = setup();
+  if (response.timed_out) made.ctx.awaitingJudge = () => true; // the store holds the line until its master turn ends
   vi.mocked(made.ctx.check).mockResolvedValueOnce({ ok: false, state: "review", done: false, ...response });
   choose(copy.solveGuided);
   fireEvent.click(group().querySelectorAll("button")[0]);
@@ -515,18 +516,22 @@ function guidedFirstPick(response: Partial<Awaited<ReturnType<BlockCtx["check"]>
 }
 const lineChecked = (ctx: BlockCtx) => vi.mocked(ctx.report).mock.calls.filter(([type]) => type === "line_checked").map(([, data]) => data);
 
-test("a timed-out check shows still checking, not the wrong-answer state, and is not counted or saved as wrong", async () => {
+test("a timed-out check shows still checking, not the wrong-answer state, and is not counted as wrong", async () => {
   const { ctx } = guidedFirstPick({ timed_out: true });
   await waitFor(() => expect(screen.getByText(copy.stateChecking)).toBeTruthy());
   expect(screen.queryByText(copy.stateReview)).toBeNull();
   expect(lineChecked(ctx)).toEqual([expect.objectContaining({ ok: false, state: "review", timed_out: true })]);
-  expect(ctx.saveBlock).not.toHaveBeenCalled();
+  // Saved like any review, so WorkspaceView reads the same position as Steps; it carries no try count and no wrong answer.
+  const timed = vi.mocked(ctx.saveBlock!).mock.calls[0][1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>;
+  expect(timed.entries[0]).toMatchObject({ state: "review" });
+  expect(timed.entries[0].tries).toBeUndefined();
+  expect(timed.entries[0].wrong).toBeUndefined();
   // The next try is the line's first: the timed-out one counted for nothing.
   vi.mocked(ctx.check).mockResolvedValueOnce({ ok: true, state: "ok", done: false });
   await waitFor(() => expect(group().querySelectorAll("button")[0].hasAttribute("disabled")).toBe(false));
   fireEvent.click(group().querySelectorAll("button")[0]);
-  await waitFor(() => expect(ctx.saveBlock).toHaveBeenCalled());
-  const entry = (vi.mocked(ctx.saveBlock!).mock.calls[0][1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>).entries[0];
+  await waitFor(() => expect(ctx.saveBlock).toHaveBeenCalledTimes(2));
+  const entry = (vi.mocked(ctx.saveBlock!).mock.calls[1][1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>).entries[0];
   expect(entry).toMatchObject({ state: "ok", tries: 1 });
   expect(entry.wrong).toBeUndefined();
   expect(lineChecked(ctx)[1]).toMatchObject({ ok: true, retried: false });
@@ -561,4 +566,129 @@ test("a timed-out check leaves the pet's verdict alone", async () => {
   api.check.mockResolvedValueOnce({ ok: false, state: "review", done: false });
   await ws.actions.check("w1", "s1", "a", []);
   expect(ws.getState().verdict.state).toBe("review");
+});
+
+// --- a timed-out line and the master's turn: WorkspaceView and Steps must agree on the position ---
+
+const okEntry = (item: number) => ({ text: `line ${item}`, state: "ok" as const, answer: String(item), item });
+const stepsState = (items: number): StudentWork => ({
+  solve_mode: "guided",
+  blocks: { [steps.id]: { type: "steps", entries: Array.from({ length: items }, (_, i) => okEntry(i)), done: false, free: false } },
+});
+const timedOut = { ok: false, state: "review" as const, done: false, timed_out: true };
+
+// The store's part is faked: `awaiting` holds the lines whose master turn has not ended, `ctx.overrides` the master's marks.
+function timedRun(items: number) {
+  const awaiting = new Set<string>();
+  const made = setup(stepsState(items));
+  made.ctx.awaitingJudge = (blockId, line) => awaiting.has(`${blockId}:${line}`);
+  vi.mocked(made.ctx.check).mockResolvedValueOnce(timedOut);
+  return { ...made, await: (line: number) => { awaiting.add(`${steps.id}:${line}`); made.rerender(); }, settle: () => { awaiting.clear(); made.rerender(); } };
+}
+const completions = (ctx: BlockCtx) => vi.mocked(ctx.report).mock.calls.filter(([type]) => type === "task_completed");
+
+test("last item times out and the master marks it ok: the problem completes once", async () => {
+  const run = timedRun(3);
+  fireEvent.change(document.querySelector("input")!, { target: { value: "5" } });
+  fireEvent.click(button(copy.check));
+  await waitFor(() => expect(run.ctx.check).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(lineChecked(run.ctx)).toHaveLength(1));
+  run.await(4);
+  expect(screen.getByText(copy.stateChecking)).toBeTruthy();
+  expect(completions(run.ctx)).toHaveLength(0);
+  run.ctx.overrides = { [steps.id]: { 4: "ok" } };
+  run.rerender();
+  expect(completions(run.ctx)).toEqual([["task_completed", expect.objectContaining({ via: "master" })]]);
+  run.settle();
+  expect(completions(run.ctx)).toHaveLength(1);
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+});
+
+test("a middle item times out and the master marks it ok: the next hint is for the next item", async () => {
+  const run = timedRun(1);
+  fireEvent.click(group().querySelectorAll("button")[0]);
+  await waitFor(() => expect(lineChecked(run.ctx)).toHaveLength(1));
+  run.await(2);
+  run.ctx.overrides = { [steps.id]: { 2: "ok" } };
+  run.rerender();
+  fireEvent.click(screen.getByRole("button", { name: copy.hint }));
+  await waitFor(() => expect(run.ctx.hint).toHaveBeenCalledWith(steps.id, 2, 1));
+});
+
+test("timed out and the turn ends with no mark: it shows the normal review, and the next try is still the first", async () => {
+  const run = timedRun(0);
+  fireEvent.click(group().querySelectorAll("button")[0]);
+  await waitFor(() => expect(lineChecked(run.ctx)).toHaveLength(1));
+  run.await(1);
+  expect(screen.getByText(copy.stateChecking)).toBeTruthy();
+  run.settle();
+  expect(screen.queryByText(copy.stateChecking)).toBeNull();
+  expect(screen.getByText(copy.stateReview)).toBeTruthy();
+  vi.mocked(run.ctx.check).mockResolvedValueOnce({ ok: true, state: "ok", done: false });
+  await waitFor(() => expect(group().querySelectorAll("button")[0].hasAttribute("disabled")).toBe(false));
+  fireEvent.click(group().querySelectorAll("button")[0]);
+  await waitFor(() => expect(lineChecked(run.ctx)).toHaveLength(2));
+  expect(lineChecked(run.ctx)[1]).toMatchObject({ ok: true, retried: false });
+  const saved = vi.mocked(run.ctx.saveBlock!).mock.calls.at(-1)![1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>;
+  expect(saved.entries[0]).toMatchObject({ state: "ok", tries: 1 });
+});
+
+// The store: "still checking" lasts until the master turn that carried the line ends, however it ends.
+function judged(turn: (onEvent: (e: TurnEvent) => void, gate: Promise<void>) => Promise<unknown>) {
+  const made = controller([partial], undefined, [{ id: "w1", doc }]);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  made.api.turn.mockImplementation(async (_id: string, _message: unknown, _onDelta: unknown, onEvent: (e: TurnEvent) => void) => turn(onEvent, gate) as never);
+  made.api.check.mockResolvedValue(timedOut);
+  return { ...made, release };
+}
+const key = "w1:s1:1";
+async function timeOutLine(ws: ReturnType<typeof controller>["ws"]) {
+  await vi.advanceTimersByTimeAsync(0);
+  await ws.actions.check("w1", "s1", "5", [], 3);
+  ws.actions.report("line_checked", { block_id: "s1", line: 1, timed_out: true }, true, "w1");
+}
+
+test("the store keeps a timed-out line waiting while its turn runs, and stops when the turn ends with no mark", async () => {
+  vi.useFakeTimers();
+  const { ws, api, release } = judged(async (_onEvent, gate) => { await gate; return { turnId: "t", stopReason: "end_turn" }; });
+  await timeOutLine(ws);
+  expect(ws.getState().awaitingJudge).toEqual({ [key]: true });
+  await vi.advanceTimersByTimeAsync(1000); // the batch flushes: the master turn starts and carries the line
+  expect(api.turn).toHaveBeenCalledTimes(1);
+  expect(ws.getState().awaitingJudge).toEqual({ [key]: true });
+  release();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ws.getState().awaitingJudge).toEqual({});
+  expect(ws.getState().overrides.w1).toEqual({});
+});
+
+test("the store stops waiting when the turn fails", async () => {
+  vi.useFakeTimers();
+  const { ws, api, release } = judged(async (_onEvent, gate) => { await gate; throw new Error("boom"); });
+  await timeOutLine(ws);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(api.turn).toHaveBeenCalledTimes(1);
+  expect(ws.getState().awaitingJudge).toEqual({ [key]: true });
+  release();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ws.getState().awaitingJudge).toEqual({});
+});
+
+test("a turn that does not carry the line does not end the wait; a new check at the line does", async () => {
+  vi.useFakeTimers();
+  const { ws, api, release } = judged(async (_onEvent, gate) => { await gate; return { turnId: "t", stopReason: "end_turn" }; });
+  await vi.advanceTimersByTimeAsync(0);
+  ws.actions.setInput("hi");
+  void ws.actions.submit(); // a typed turn is running when the check times out
+  await vi.advanceTimersByTimeAsync(0);
+  await ws.actions.check("w1", "s1", "5", [], 3);
+  ws.actions.report("line_checked", { block_id: "s1", line: 1, timed_out: true }, true, "w1");
+  release();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(api.turn).toHaveBeenCalledTimes(1);
+  expect(ws.getState().awaitingJudge).toEqual({ [key]: true });
+  api.check.mockResolvedValueOnce({ ok: true, state: "ok", done: false });
+  await ws.actions.check("w1", "s1", "6", [], 3);
+  expect(ws.getState().awaitingJudge).toEqual({});
 });

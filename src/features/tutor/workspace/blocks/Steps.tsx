@@ -50,8 +50,6 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
   const [wrongNote, setWrongNote] = useState<{ message: string; pos: number; item: NonNullable<Steps["scaffold"]>[number] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(initial?.done ?? false);
-  // The line whose check timed out: no verdict yet, the master judges it. Local: a reload shows it blank.
-  const [unjudged, setUnjudged] = useState<number | null>(null);
   const [learnFree, setLearnFree] = useState(initial?.free ?? false);
   const proof = ctx.phase !== "learn" && block.input === "text" && !!block.scaffold;
   const free = !proof && (ctx.phase === "learn" ? learnFree : (ctx.help?.free ?? initial?.free ?? false));
@@ -80,7 +78,8 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
 
   const ov = ctx.overrides[block.id] ?? {};
   const effective = entries.map((e, i) => ov[i + 1] ?? e.state);
-  const checking = (i: number) => unjudged === i && ov[i + 1] === undefined && entries[i]?.state === "review";
+  // A timed-out check has no verdict until the master's turn ends; with no mark by then it is a normal review.
+  const checking = (i: number) => entries[i]?.state === "review" && ov[i + 1] === undefined && !!ctx.awaitingJudge?.(block.id, i + 1);
   const pos = proof && block.scaffold ? Math.min(scaffoldPos(entries, ov), block.scaffold.length - 1) : scaffoldPos(entries, ov);
   // Past the last item in learn the student types freely; in solve/practice WorkspaceView marks it finished.
   const item = block.scaffold && !free && pos < block.scaffold.length ? block.scaffold[pos] : null;
@@ -148,12 +147,12 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
     if (busy || locked || finished || !a.answer.trim()) return;
     setBusy(true);
     setFailed(null);
-    setUnjudged(null);
     // shortcut: previous scaffold lines may not parse as SymPy, so code-side checkpoint progress can lag; the master covers it.
     const previous = entries.slice(0, pos).map((e) => e.text);
     try {
       const r = await ctx.check(block.id, a.answer, previous, ...(a.item === undefined ? [] : [a.item]));
-      // No verdict: not a wrong try, no reason shown, nothing saved as wrong.
+      // No verdict: not a wrong try and no reason shown. The line is saved like any review: WorkspaceView reads its
+      // position from the saved entries, so the master's ok on it must find the entry there.
       const timedOut = r.timed_out === true && r.state === "review";
       if (!timedOut) tries.current = Math.min(9, tries.current + 1);
       const retried = dirty.current || ctx.hintCount > hintBase.current;
@@ -184,10 +183,9 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
         ...(ctx.phase !== "learn" && r.state === "ok" && checkedItem && r.why !== undefined && { why: r.why }),
       }];
       setEntries(committed);
-      if (timedOut) setUnjudged(pos);
       setOpenWhy((current) => Object.fromEntries(Object.entries(current).filter(([index]) => Number(index) < pos)));
       // A wrong try stays on this item, so the passed plan question is kept with it.
-      if (!timedOut) ctx.saveBlock?.(block.id, { type: "steps", entries: committed, done: r.done, free, ...(r.done && r.takeaway !== undefined && { takeaway: r.takeaway }), ...(r.state !== "ok" && passed && { plan: passed }) });
+      ctx.saveBlock?.(block.id, { type: "steps", entries: committed, done: r.done, free, ...(r.done && r.takeaway !== undefined && { takeaway: r.takeaway }), ...(r.state !== "ok" && passed && { plan: passed }) });
       ctx.report("line_checked", { block_id: block.id, line: pos + 1, text: a.text, ok: r.ok, state: r.state, retried, input: a.input, ...(a.input === "choice" && { pick: Number(a.answer) }), ...(explained && { explained: true }), ...(timedOut && { timed_out: true }) });
       if (r.state === "ok") {
         tries.current = 0;

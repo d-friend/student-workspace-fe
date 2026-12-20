@@ -112,6 +112,8 @@ export type WorkspaceState = {
   queueAnnouncement: string; // read once by screen readers when a build finishes
   verdict: { seq: number; state: "ok" | "review" | null; done: boolean }; // latest line verdict; seq never resets
   checking: number; // checks in flight
+  // Lines whose check timed out, until the master turn that carried them has ended: `${workspaceId}:${blockId}:${line}`.
+  awaitingJudge: Record<string, true>;
 };
 
 export type WorkspaceDeps = {
@@ -207,6 +209,14 @@ export function createWorkspace(deps: WorkspaceDeps) {
   let wanted: { label: string; at: number } | null = null;
   let verdictSeq = 0;
   let verdicts: Record<string, WorkspaceState["verdict"]> = {};
+  // A timed-out check gave no verdict; the master judges that line in the turn its line_checked rides on. Until that
+  // turn ends (success, failure or stop) the line is "still checking"; after it, no mark means the normal review.
+  let awaitingJudge: Record<string, true> = {};
+  const claimedJudge = new Set<string>(); // the keys the running turn carries
+  const dropAwaiting = (workspaceId?: string) => {
+    awaitingJudge = workspaceId === undefined ? {} : Object.fromEntries(Object.entries(awaitingJudge).filter(([key]) => !key.startsWith(`${workspaceId}:`)));
+    if (workspaceId === undefined) claimedJudge.clear();
+  };
 
   const saveTimers = new Map<string, ReturnType<typeof setTimeout>>();
   const saveQueues = new Map<string, Promise<void>>();
@@ -296,6 +306,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
       sendDisabled: inputDisabled || queued !== null,
       verdict: (activeId && verdicts[activeId]) || { seq: verdictSeq, state: null, done: false },
       checking,
+      awaitingJudge,
       queue,
       queueViewId,
       queueAnnouncement,
@@ -418,6 +429,9 @@ export function createWorkspace(deps: WorkspaceDeps) {
     for (const e of events) {
       const g = e.gesture ?? -Infinity;
       if (g > handledGesture) handledGesture = g;
+      const d = e.type === "line_checked" ? e.data as { block_id?: string; line?: number; timed_out?: boolean } | null : null;
+      const key = `${e.workspace_id}:${d?.block_id}:${d?.line}`;
+      if (d?.timed_out && key in awaitingJudge) claimedJudge.add(key);
     }
   }
 
@@ -667,6 +681,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
           delete taskDone[old.id];
           verdicts = { ...verdicts };
           delete verdicts[old.id];
+          dropAwaiting(old.id);
           simulationVersions = Object.fromEntries(Object.entries(simulationVersions).filter(([key]) => !key.startsWith(`${old.id}:`)));
           simulationFailures = Object.fromEntries(Object.entries(simulationFailures).filter(([key]) => !key.startsWith(`${old.id}:`)));
           simulationPending = Object.fromEntries(Object.entries(simulationPending).filter(([key]) => !key.startsWith(`${old.id}:`)));
@@ -828,6 +843,8 @@ export function createWorkspace(deps: WorkspaceDeps) {
     } finally {
       if (epoch === mine) {
         failBuildingCard();
+        if (claimedJudge.size) awaitingJudge = Object.fromEntries(Object.entries(awaitingJudge).filter(([key]) => !claimedJudge.has(key)));
+        claimedJudge.clear();
         busy = false;
         building = false;
         status = null;
@@ -984,6 +1001,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
     simulationPending = {};
     activeId = tabs.some((w) => w.id === saved.activeId) ? saved.activeId : (tabs.at(-1)?.id ?? null);
     verdicts = {};
+    dropAwaiting();
     html = structured ? null : saved.html;
     overrides = Object.fromEntries(tabs.map((w) => [w.id, w.state?.overrides ?? {}]));
     taskDone = Object.fromEntries(tabs.map((w) => [w.id, w.state?.taskDone ?? []]));
@@ -1149,6 +1167,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
     simulationPending = {};
     activeId = null;
     verdicts = {};
+    dropAwaiting();
     overrides = {};
     taskDone = {};
     building = false;
@@ -1481,6 +1500,7 @@ export function createWorkspace(deps: WorkspaceDeps) {
       delete overrides[id];
       taskDone = { ...taskDone };
       delete taskDone[id];
+      dropAwaiting(id);
       resets = { ...resets, [id]: (resets[id] ?? 0) + 1 };
       addResetDividers([{ type: "workspace_reset", workspace_id: id }]);
       // shortcut: resetting tab B also closes a question about tab A, as reload already does.
@@ -1531,10 +1551,16 @@ export function createWorkspace(deps: WorkspaceDeps) {
       // shortcut: the line is previous.length + 1, which is Steps' contract; other blocks hold no overrides.
       const line = previous.length + 1;
       rechecked.add(`${workspaceId}:${blockId}:${line}`);
+      const judgeKey = `${workspaceId}:${blockId}:${line}`;
+      if (judgeKey in awaitingJudge) {
+        awaitingJudge = { ...awaitingJudge };
+        delete awaitingJudge[judgeKey];
+      }
       checking++;
       publish();
       return api.check(sessionId, { workspaceId, blockId, answer, previous, ...(item !== undefined && { item }) }).then((r) => {
-        // A timed-out check gave no verdict: the pet must not read it as a wrong line.
+        // A timed-out check gave no verdict: the pet must not read it as a wrong line, and the master judges it.
+        if (r.timed_out && tabs.some((tab) => tab.id === workspaceId)) awaitingJudge = { ...awaitingJudge, [judgeKey]: true };
         if (!r.timed_out && tabs.some((tab) => tab.id === workspaceId)) {
           verdicts = { ...verdicts, [workspaceId]: { seq: ++verdictSeq, state: r.state, done: r.done } };
         }

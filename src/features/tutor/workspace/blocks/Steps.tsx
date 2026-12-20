@@ -12,7 +12,7 @@ import type { Block } from "@/shared/api/types";
 import styles from "./working.module.css";
 
 type Steps = Extract<Block, { type: "steps" }>;
-type Entry = { text: string; state: "ok" | "review"; answer?: string; item?: number; why?: string; tries?: number; hint?: number; wrong?: string; plan_revealed?: boolean };
+type Entry = { text: string; state: "ok" | "review"; answer?: string; item?: number; why?: string; tries?: number; hint?: number; wrong?: string; plan_revealed?: boolean; timed_out?: boolean };
 type Attempt = { answer: string; text: string; input: "choice" | "blank" | "free"; item?: number };
 
 export function scaffoldPos(entries: { state: "ok" | "review" }[], overrides: Record<number, "ok" | "review">): number {
@@ -181,6 +181,7 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
           ...(firstWrong.current !== undefined && { wrong: firstWrong.current }),
         }),
         ...(ctx.phase !== "learn" && r.state === "ok" && checkedItem && r.why !== undefined && { why: r.why }),
+        ...(timedOut && { timed_out: true }), // the backend skips a wrong answer for it; a later attempt replaces the entry
       }];
       setEntries(committed);
       setOpenWhy((current) => Object.fromEntries(Object.entries(current).filter(([index]) => Number(index) < pos)));

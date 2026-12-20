@@ -523,7 +523,7 @@ test("a timed-out check shows still checking, not the wrong-answer state, and is
   expect(lineChecked(ctx)).toEqual([expect.objectContaining({ ok: false, state: "review", timed_out: true })]);
   // Saved like any review, so WorkspaceView reads the same position as Steps; it carries no try count and no wrong answer.
   const timed = vi.mocked(ctx.saveBlock!).mock.calls[0][1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>;
-  expect(timed.entries[0]).toMatchObject({ state: "review" });
+  expect(timed.entries[0]).toMatchObject({ state: "review", timed_out: true });
   expect(timed.entries[0].tries).toBeUndefined();
   expect(timed.entries[0].wrong).toBeUndefined();
   // The next try is the line's first: the timed-out one counted for nothing.
@@ -537,6 +537,19 @@ test("a timed-out check shows still checking, not the wrong-answer state, and is
   expect(lineChecked(ctx)[1]).toMatchObject({ ok: true, retried: false });
   expect(lineChecked(ctx)[1]).not.toHaveProperty("timed_out");
   expect(screen.queryByText(copy.stateChecking)).toBeNull();
+});
+
+test("a real wrong check after a timeout replaces the entry without the flag", async () => {
+  const { ctx } = guidedFirstPick({ timed_out: true });
+  await waitFor(() => expect(ctx.saveBlock).toHaveBeenCalledTimes(1));
+  vi.mocked(ctx.check).mockResolvedValueOnce({ ok: false, state: "review", done: false });
+  await waitFor(() => expect(group().querySelectorAll("button")[0].hasAttribute("disabled")).toBe(false));
+  fireEvent.click(group().querySelectorAll("button")[1]);
+  await waitFor(() => expect(ctx.saveBlock).toHaveBeenCalledTimes(2));
+  const entries = (vi.mocked(ctx.saveBlock!).mock.calls[1][1] as Extract<NonNullable<StudentWork["blocks"]>[string], { type: "steps" }>).entries;
+  expect(entries).toHaveLength(1);
+  expect(entries[0]).toMatchObject({ state: "review" });
+  expect(entries[0]).not.toHaveProperty("timed_out");
 });
 
 test("a master verdict replaces still checking", async () => {

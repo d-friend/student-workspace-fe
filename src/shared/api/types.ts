@@ -82,4 +82,5 @@ export type CheckResponse = {
   takeaway?: string;
   reached?: string | null;
   message?: string | null;
+  timed_out?: boolean; // the checker gave no verdict; the master still judges the line
 };

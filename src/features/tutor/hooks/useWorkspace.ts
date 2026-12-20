@@ -1534,7 +1534,8 @@ export function createWorkspace(deps: WorkspaceDeps) {
       checking++;
       publish();
       return api.check(sessionId, { workspaceId, blockId, answer, previous, ...(item !== undefined && { item }) }).then((r) => {
-        if (tabs.some((tab) => tab.id === workspaceId)) {
+        // A timed-out check gave no verdict: the pet must not read it as a wrong line.
+        if (!r.timed_out && tabs.some((tab) => tab.id === workspaceId)) {
           verdicts = { ...verdicts, [workspaceId]: { seq: ++verdictSeq, state: r.state, done: r.done } };
         }
         // A master line_state judged the attempt it was issued for, not the next one at that line.

@@ -5,6 +5,7 @@ import { track } from "@/shared/lib/track";
 import { useCopy } from "@/features/tutor/workspace/WorkspaceCopy";
 import { HelpBar } from "@/features/tutor/workspace/HelpBar";
 import { MathInline, MdInline } from "@/shared/ui/md";
+import { Spin } from "@/shared/ui/Skeleton";
 import { planOpen, savedSteps, withPlan } from "@/features/tutor/workspace/solveMode";
 import type { BlockProps } from "@/features/tutor/workspace/types";
 import type { Block } from "@/shared/api/types";
@@ -49,6 +50,8 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
   const [wrongNote, setWrongNote] = useState<{ message: string; pos: number; item: NonNullable<Steps["scaffold"]>[number] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(initial?.done ?? false);
+  // The line whose check timed out: no verdict yet, the master judges it. Local: a reload shows it blank.
+  const [unjudged, setUnjudged] = useState<number | null>(null);
   const [learnFree, setLearnFree] = useState(initial?.free ?? false);
   const proof = ctx.phase !== "learn" && block.input === "text" && !!block.scaffold;
   const free = !proof && (ctx.phase === "learn" ? learnFree : (ctx.help?.free ?? initial?.free ?? false));
@@ -77,6 +80,7 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
 
   const ov = ctx.overrides[block.id] ?? {};
   const effective = entries.map((e, i) => ov[i + 1] ?? e.state);
+  const checking = (i: number) => unjudged === i && ov[i + 1] === undefined && entries[i]?.state === "review";
   const pos = proof && block.scaffold ? Math.min(scaffoldPos(entries, ov), block.scaffold.length - 1) : scaffoldPos(entries, ov);
   // Past the last item in learn the student types freely; in solve/practice WorkspaceView marks it finished.
   const item = block.scaffold && !free && pos < block.scaffold.length ? block.scaffold[pos] : null;
@@ -144,16 +148,19 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
     if (busy || locked || finished || !a.answer.trim()) return;
     setBusy(true);
     setFailed(null);
+    setUnjudged(null);
     // shortcut: previous scaffold lines may not parse as SymPy, so code-side checkpoint progress can lag; the master covers it.
     const previous = entries.slice(0, pos).map((e) => e.text);
     try {
       const r = await ctx.check(block.id, a.answer, previous, ...(a.item === undefined ? [] : [a.item]));
-      tries.current = Math.min(9, tries.current + 1);
+      // No verdict: not a wrong try, no reason shown, nothing saved as wrong.
+      const timedOut = r.timed_out === true && r.state === "review";
+      if (!timedOut) tries.current = Math.min(9, tries.current + 1);
       const retried = dirty.current || ctx.hintCount > hintBase.current;
       const checkedItem = a.item === undefined ? undefined : block.scaffold?.[a.item];
       const choiceReason = a.input === "choice" && checkedItem?.kind === "choice" && r.message?.trim() ? r.message : undefined;
       const blankReason = a.input === "blank" && checkedItem?.kind === "blank" && r.reason && Object.hasOwn(copy.blankReason, r.reason) ? copy.blankReason[r.reason] : undefined;
-      const reason = ctx.phase !== "learn" && r.state === "review" && checkedItem ? (choiceReason ?? blankReason) : undefined;
+      const reason = !timedOut && ctx.phase !== "learn" && r.state === "review" && checkedItem ? (choiceReason ?? blankReason) : undefined;
       const explained = reason !== undefined;
       if (reason !== undefined && checkedItem) {
         setWrongNote({ message: reason, pos: a.item!, item: checkedItem });
@@ -177,17 +184,18 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
         ...(ctx.phase !== "learn" && r.state === "ok" && checkedItem && r.why !== undefined && { why: r.why }),
       }];
       setEntries(committed);
+      if (timedOut) setUnjudged(pos);
       setOpenWhy((current) => Object.fromEntries(Object.entries(current).filter(([index]) => Number(index) < pos)));
       // A wrong try stays on this item, so the passed plan question is kept with it.
-      ctx.saveBlock?.(block.id, { type: "steps", entries: committed, done: r.done, free, ...(r.done && r.takeaway !== undefined && { takeaway: r.takeaway }), ...(r.state !== "ok" && passed && { plan: passed }) });
-      ctx.report("line_checked", { block_id: block.id, line: pos + 1, text: a.text, ok: r.ok, state: r.state, retried, input: a.input, ...(a.input === "choice" && { pick: Number(a.answer) }), ...(explained && { explained: true }) });
+      if (!timedOut) ctx.saveBlock?.(block.id, { type: "steps", entries: committed, done: r.done, free, ...(r.done && r.takeaway !== undefined && { takeaway: r.takeaway }), ...(r.state !== "ok" && passed && { plan: passed }) });
+      ctx.report("line_checked", { block_id: block.id, line: pos + 1, text: a.text, ok: r.ok, state: r.state, retried, input: a.input, ...(a.input === "choice" && { pick: Number(a.answer) }), ...(explained && { explained: true }), ...(timedOut && { timed_out: true }) });
       if (r.state === "ok") {
         tries.current = 0;
         firstWrong.current = undefined;
         dirty.current = false;
         hintBase.current = ctx.hintCount;
         setText("");
-      } else dirty.current = true;
+      } else if (!timedOut) dirty.current = true;
       if (r.done) {
         setDone(true);
         ctx.onSolved(block.id);
@@ -213,7 +221,7 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
     <section className={`${styles.card} ${ctx.phase !== "learn" ? styles.solveSteps : ""}`}>
       <ol className={styles.lines} aria-live="polite">
         {entries.map((e, i) => (
-          <li key={`${i}-${effective[i]}`} className={`${styles.line} ${effective[i] === "review" ? styles.lineReview : ""}`}>
+          <li key={`${i}-${effective[i]}`} className={`${styles.line} ${effective[i] === "review" && !checking(i) ? styles.lineReview : ""}`}>
             {ctx.phase === "learn" && <span className={styles.n}>{i + 1}</span>}
             {ctx.phase !== "learn" && effective[i] === "ok" && <span className={styles.badge}><IconCheck size={20} stroke={2} role="img" aria-label={copy.stateOk} /></span>}
             <span className={styles.lineText}>
@@ -221,7 +229,8 @@ export function Steps({ block, ctx }: BlockProps<Steps>) {
                 <span className={styles.pickedAnswer}>{copy.pickedAnswer} </span>}
               <MathInline text={e.text} />
             </span>
-            {(effective[i] === "review" || ctx.phase === "learn") && <span className={`${styles.badge} ${effective[i] === "review" ? styles.badgeReview : ""}`}>{effective[i] === "review" ? <IconAlertCircle size={20} stroke={2} aria-hidden="true" /> : <IconCheck size={20} stroke={2} aria-hidden="true" />}{effective[i] === "review" ? copy.stateReview : copy.stateOk}</span>}
+            {checking(i) ? <span className={`${styles.badge} ${styles.badgeChecking}`}><Spin size={20} />{copy.stateChecking}</span>
+            : (effective[i] === "review" || ctx.phase === "learn") && <span className={`${styles.badge} ${effective[i] === "review" ? styles.badgeReview : ""}`}>{effective[i] === "review" ? <IconAlertCircle size={20} stroke={2} aria-hidden="true" /> : <IconCheck size={20} stroke={2} aria-hidden="true" />}{effective[i] === "review" ? copy.stateReview : copy.stateOk}</span>}
             {ctx.phase !== "learn" && e.state === "ok" && effective[i] === "ok" && e.item !== undefined && e.why && (
               <div className={styles.why}>
                 <button type="button" className={styles.whyToggle} aria-expanded={!!openWhy[i]} aria-controls={`${whyId}-${i}`} onClick={() => {

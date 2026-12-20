@@ -730,3 +730,113 @@ test("the master completes the block over a line the checker judged wrong: it st
   expect(screen.getAllByRole("img", { name: copy.stateOk })).toHaveLength(3);
   expect(screen.getAllByText(/chưa làm/i).length).toBeGreaterThan(0); // the recap does not count it either
 });
+
+// --- hints restart on each step (the ladder is per step; the problem-level facts stay) ---
+
+const pressHint = async (ctx: BlockCtx, calls: number) => {
+  fireEvent.click(screen.getByRole("button", { name: copy.hint }));
+  await waitFor(() => expect(vi.mocked(ctx.hint!)).toHaveBeenCalledTimes(calls));
+};
+const helpLevels = (ctx: BlockCtx) => vi.mocked(ctx.report).mock.calls.filter(([type]) => type === "help_requested").map(([, data]) => (data as { level: number }).level);
+// Four lines the checker has not accepted: the master's marks below move the student along them.
+const reviewState = (): StudentWork => ({
+  solve_mode: "guided",
+  blocks: { [steps.id]: { type: "steps", entries: [0, 1, 2, 3].map((i) => ({ ...okEntry(i), state: "review" as const })), done: false, free: false } },
+});
+const moveOn = (run: ReturnType<typeof setup>, done: number) => {
+  run.ctx.overrides = { [steps.id]: Object.fromEntries(Array.from({ length: done }, (_, i) => [i + 1, "ok" as const])) };
+  run.rerender();
+};
+
+test("the hint level and the dots restart on a new step, and go 1, 2, 3 on the same one", async () => {
+  const run = setup(reviewState());
+  await pressHint(run.ctx, 1);
+  await pressHint(run.ctx, 2);
+  expect(screen.getByText(copy.hintLevel(2))).toBeTruthy();
+  moveOn(run, 2); // two steps later
+  expect(screen.getByText(copy.hintLevel(0))).toBeTruthy();
+  await pressHint(run.ctx, 3);
+  expect(run.ctx.hint).toHaveBeenLastCalledWith(steps.id, 2, 1); // not level 3: the first hint of this step
+  expect(screen.getByText(copy.hintLevel(1))).toBeTruthy();
+  await pressHint(run.ctx, 4);
+  await pressHint(run.ctx, 5);
+  await pressHint(run.ctx, 6);
+  expect(vi.mocked(run.ctx.hint!).mock.calls.map((c) => c[2])).toEqual([1, 2, 1, 2, 3, 3]);
+  expect(screen.getByText(copy.hintLevel(3))).toBeTruthy();
+});
+
+test("a hint the tutor answers with no stored text reports this step's level too", async () => {
+  const run = setup(reviewState());
+  vi.mocked(run.ctx.hint!).mockResolvedValue(null);
+  await pressHint(run.ctx, 1);
+  await pressHint(run.ctx, 2);
+  moveOn(run, 2);
+  await pressHint(run.ctx, 3);
+  expect(helpLevels(run.ctx)).toEqual([1, 2, 1]);
+});
+
+test("a problem without a hint endpoint reports each step's own level", async () => {
+  const run = setup(reviewState());
+  run.ctx.hint = undefined;
+  const press = () => fireEvent.click(screen.getByRole("button", { name: copy.hint }));
+  press();
+  press();
+  press();
+  moveOn(run, 1);
+  press();
+  expect(helpLevels(run.ctx)).toEqual([1, 2, 3, 1]);
+});
+
+test("going to Học kỹ hơn and back does not reset the step", async () => {
+  const learn: Workspace = { id: "l", doc: { ...doc, blocks: [] } };
+  const solve: Workspace = { id: "w", doc, state: reviewState(), restored: true };
+  const ctx = setup(reviewState()).ctx;
+  cleanup();
+  const view = (activeId: string) => <PetAnchorProvider>
+    <WorkspaceView tabs={[{ ...solve, phase: "solve" }, { ...learn, phase: "learn" }]} activeId={activeId} onActive={vi.fn()} makeCtx={(w) => ({ ...ctx, phase: w.id === "l" ? "learn" : "solve" })} />
+  </PetAnchorProvider>;
+  const { rerender } = render(view("w"));
+  const press = () => fireEvent.click(screen.getAllByRole("button", { name: copy.hint })[0]);
+  press();
+  await waitFor(() => expect(ctx.hint).toHaveBeenCalledTimes(1));
+  rerender(view("l"));
+  rerender(view("w"));
+  expect(screen.getAllByText(copy.hintLevel(1))[0]).toBeTruthy();
+  press();
+  await waitFor(() => expect(ctx.hint).toHaveBeenCalledTimes(2));
+  expect(vi.mocked(ctx.hint!).mock.calls.map((c) => c[2])).toEqual([1, 2]);
+});
+
+test("the problem-level facts keep counting across steps: helped, the highest level, and the line's own hint count", async () => {
+  const run = setup(stepsState(0));
+  await pressHint(run.ctx, 1);
+  await pressHint(run.ctx, 2);
+  await pressHint(run.ctx, 3);
+  fireEvent.click(group().querySelectorAll("button")[0]); // item 0, answered after three hints
+  await waitFor(() => expect(run.ctx.saveBlock).toHaveBeenCalledWith(steps.id, expect.objectContaining({
+    entries: [expect.objectContaining({ item: 0, state: "ok", hint: 3 })],
+  })));
+});
+
+test("the problem-level facts: helped and the highest level used on any step", async () => {
+  const run = setup(reviewState());
+  await pressHint(run.ctx, 1);
+  moveOn(run, 2);
+  await pressHint(run.ctx, 2);
+  await pressHint(run.ctx, 3);
+  moveOn(run, 4);
+  await waitFor(() => expect(run.ctx.report).toHaveBeenCalledWith("task_completed", expect.objectContaining({ helped: true, max_hint: 2 })));
+});
+
+test("a plan question keeps its own ladder, and its presses do not count against the step", async () => {
+  const { ctx } = setup();
+  choose(copy.solveSelf);
+  const hint = () => fireEvent.click(screen.getByRole("button", { name: copy.hint }));
+  hint();
+  expect(screen.getByText(copy.hintLevel(1))).toBeTruthy();
+  hint();
+  hint(); // reveals the step
+  expect(screen.getByText(copy.hintLevel(0))).toBeTruthy(); // the step's ladder starts at 0
+  hint();
+  expect(ctx.hint).toHaveBeenCalledWith("s1", 0, 1);
+});

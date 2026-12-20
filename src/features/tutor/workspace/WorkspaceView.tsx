@@ -98,6 +98,8 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
     resetButton.current?.focus();
   };
   const [presses, setPresses] = useState(0);
+  // Hint presses per ladder: one per step (`block:position`) and one per open plan question (`plan:block:position`).
+  // `presses` counts them all: the problem-level facts (helped, the per-line hint count) read it.
   const [itemPresses, setItemPresses] = useState<Record<string, number>>({});
   const [freeBlocks, setFreeBlocks] = useState<Record<string, boolean>>({});
   const [savedBlocks, setSavedBlocks] = useState<Record<string, SavedBlockState>>({});
@@ -146,7 +148,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   const quizzesDone = useRef(restoredQuizzes);
   const learnReported = useRef(w.doc.blocks.filter((b) => b.type === "quiz").length > 0 &&
     w.doc.blocks.filter((b) => b.type === "quiz").every((b) => restoredQuizzes.has(b.id)));
-  const level = Math.min(presses, 3);
+  const maxHint = Math.min(Math.max(0, ...Object.values(itemPresses)), 3); // the highest level used anywhere
   const working = p === "solve" || p === "practice";
   // The choice comes once, before the student touches a problem that has plan questions. Once it is on screen it stays
   // until picked: the server nulls questions it could not write, and the choice must not vanish under the student.
@@ -193,8 +195,8 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   useEffect(() => {
     if (!allDone || reported.current) return;
     reported.current = true;
-    base.report("task_completed", { similar: p === "practice", helped: presses > 0 || revealed, max_hint: level, ...(!solved.byStudent && { via: "master" }) });
-  }, [allDone, solved.byStudent, base, p, presses, level, revealed]);
+    base.report("task_completed", { similar: p === "practice", helped: presses > 0 || revealed, max_hint: maxHint, ...(!solved.byStudent && { via: "master" }) });
+  }, [allDone, solved.byStudent, base, p, presses, maxHint, revealed]);
 
   if (hintNote) {
     const saved = state.blocks[hintNote.blockId];
@@ -247,7 +249,6 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
   if (noneWritten && !noQuestions) runGuided();
   const onHint = async (blockId = stepsId) => {
     setPresses(presses + 1);
-    const nextLevel = Math.min(presses + 1, 3);
     const block = w.doc.blocks.find((b) => b.id === blockId && b.type === "steps");
     const saved = state.blocks[blockId];
     const free = freeBlocks[blockId] || (saved?.type === "steps" && saved.free);
@@ -262,10 +263,11 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
       base.report("help_requested", { block_id: blockId, level: planLevel, plan: true, ...(planLevel === 3 && { shown: true, text: open.goal }) });
       return;
     }
+    // The ladder restarts on each step: the level is this step's presses, not the problem's.
+    const key = `${blockId}:${pos}`;
+    const itemLevel = Math.min((itemPresses[key] ?? 0) + 1, 3);
+    setItemPresses((previous) => ({ ...previous, [key]: (previous[key] ?? 0) + 1 }));
     if (p !== "learn" && block?.type === "steps" && block.scaffold && !free && base.hint && pos < block.scaffold.length) {
-      const key = `${blockId}:${pos}`;
-      const itemLevel = Math.min((itemPresses[key] ?? 0) + 1, 3);
-      setItemPresses((previous) => ({ ...previous, [key]: (previous[key] ?? 0) + 1 }));
       const text = await base.hint(blockId, pos, itemLevel);
       if (text !== null) {
         // If the student moves on while this is in flight, the render-time check above drops the note.
@@ -275,9 +277,15 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
         return;
       }
     }
-    base.report("help_requested", { block_id: blockId, level: nextLevel });
+    base.report("help_requested", { block_id: blockId, level: itemLevel });
   };
-  const help = { level, onHint: () => onHint(), onIdea: p === "solve" ? () => base.report("foundation_requested", {}) : undefined, ideaPending: busy };
+  // The dots show the ladder in use: an open plan question's own, else the current step's.
+  const levelOf = (blockId: string) => {
+    const open = planAt(blockId);
+    return Math.min(itemPresses[open ? `plan:${blockId}:${open.pos}` : `${blockId}:${position(blockId)}`] ?? 0, 3);
+  };
+  const helpFor = (blockId: string) => ({ level: levelOf(blockId), onHint: () => onHint(blockId), onIdea: p === "solve" ? () => base.report("foundation_requested", {}) : undefined, ideaPending: busy });
+  const help = helpFor(stepsId);
   const quizIds = w.doc.blocks.filter((b) => b.type === "quiz").map((b) => b.id);
   // A quiz is finished like Quiz.tsx decides: open (sent), correct, or a second try. When the last one of a learn doc
   // is, the master is told: correct quiz answers alone never wake it, and it offers what comes next.
@@ -387,7 +395,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
             ...ctx,
             finished: completedIds.has(b.id),
             ...(multipart && { hintStart: presses }),
-            help: { ...help, onHint: () => onHint(b.id), free: freeBlocks[b.id] || (state.blocks[b.id]?.type === "steps" && (state.blocks[b.id] as Extract<SavedBlockState, { type: "steps" }>).free) },
+            help: { ...helpFor(b.id), free: freeBlocks[b.id] || (state.blocks[b.id]?.type === "steps" && (state.blocks[b.id] as Extract<SavedBlockState, { type: "steps" }>).free) },
           } : ctx)}
           </>}
         </BlockBoundary>
@@ -442,7 +450,7 @@ function Doc({ w, p, hidden, tabbed, base, hasSolve, taskDone, allTaskDone, onLe
         } : undefined;
         // Breaking down a step whose plan question is open would give the answer away.
         const onExplainStep = active && !free && pos < (active.scaffold?.length ?? 0) && !planAt(active.id) ? () => ctx.report("explain_step_requested", { block_id: active.id, item: pos }) : undefined;
-        const bar = <ActionBar {...help} onExplainStep={onExplainStep} onHint={() => onHint(active?.id ?? "")} onOtherWay={onOtherWay} sticky />;
+        const bar = <ActionBar {...helpFor(active?.id ?? "")} onExplainStep={onExplainStep} onOtherWay={onOtherWay} sticky />;
         if (!mobile) return bar;
         return !hidden && mobile.actionBarTarget ? createPortal(bar, mobile.actionBarTarget) : null;
       })()}

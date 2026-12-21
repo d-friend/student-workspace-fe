@@ -222,6 +222,9 @@ test("an open plan calls its rows topics; a curriculum plan keeps skills", async
 test("both upload cards say how long the file is kept; the small retry button does not", () => {
   render(<><ExamUpload card /><ExamUpload card kind="outline" /></>);
   expect(screen.getAllByText(copy.examRetention)).toHaveLength(2);
+  // Screen readers get it as each button's description.
+  expect(screen.getByRole("button", { name: copy.examChoose, description: copy.examRetention })).toBeTruthy();
+  expect(screen.getByRole("button", { name: copy.examOutline, description: copy.examRetention })).toBeTruthy();
   cleanup();
   render(<ExamUpload label={copy.examChooseAgain} />);
   expect(screen.queryByText(copy.examRetention)).toBeNull();

@@ -2,7 +2,7 @@
 
 import { IconListCheck, IconUpload, IconX } from "@tabler/icons-react";
 import { useRouter } from "next/navigation";
-import { type ChangeEvent, useRef, useState } from "react";
+import { type ChangeEvent, useId, useRef, useState } from "react";
 import { InPlace } from "@/shared/ui/Skeleton";
 import { ApiError, createExam, type ExamSource } from "@/shared/api/api";
 import { copy } from "@/shared/copy/copy";
@@ -29,6 +29,7 @@ export function ExamUpload({ card, kind, label = kind === "outline" && card ? co
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const note = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [closed, setClosed] = useState(false);
@@ -81,12 +82,14 @@ export function ExamUpload({ card, kind, label = kind === "outline" && card ? co
 
   const title = photos.length ? copy.examAddPhotos : label;
   return <div className={card ? styles.upload : styles.uploadInline}>
-    <button type="button" className={card ? styles.drop : className ?? styles.secondary} disabled={busy} aria-busy={busy || undefined} onClick={() => input.current?.click()}>
+    <button type="button" className={card ? styles.drop : className ?? styles.secondary} disabled={busy} aria-busy={busy || undefined} aria-describedby={card ? note : undefined} onClick={() => input.current?.click()}>
       {card ? <>
         <span className={styles.dropIcon}>{kind === "outline" ? <IconListCheck size={22} aria-hidden="true" /> : <IconUpload size={22} aria-hidden="true" />}</span>
         <span className={styles.dropText}>
           <b>{busy ? copy.examUploading : title}</b>
           <span aria-hidden="true">{kind === "outline" ? copy.examOutlineHint : copy.examLimits}</span>
+          {/* A privacy notice: read as the button's description, so it stays out of the button's name. */}
+          <span id={note} aria-hidden="true">{copy.examRetention}</span>
         </span>
       </> : <InPlace busy={busy}>{title}</InPlace>}
     </button>

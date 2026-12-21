@@ -40,7 +40,9 @@ function Failed({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }
   const [busy, setBusy] = useState(false);
   const [gone, setGone] = useState(false);
   const [error, setError] = useState(false);
-  const canRetry = exam.can_retry && !gone;
+  // Nothing to ask about in the file: a second read finds the same, so there is no Thử lại.
+  const noContent = exam.error === "no_questions";
+  const canRetry = exam.can_retry && !gone && !noContent;
   const retry = async () => {
     setBusy(true);
     setError(false);
@@ -55,13 +57,13 @@ function Failed({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }
     setBusy(false);
   };
   return <div className={styles.card}>
-    <p role="alert" className={styles.cardTitle}>{exam.kind === "outline"
+    <p role="alert" className={styles.cardTitle}>{noContent ? copy.examNoContent : exam.kind === "outline"
       ? canRetry ? copy.examOutlineFailed : copy.examOutlineFailedGone
       : canRetry ? copy.examReadFailed : copy.examReadFailedGone}</p>
     {error && <p role="alert" className={styles.fieldError}>{copy.sheetRetryHint}</p>}
     <div className={styles.actions}>
       {canRetry && <button type="button" className={styles.primary} disabled={busy} onClick={() => void retry()}><InPlace busy={busy}>{copy.sheetRetry}</InPlace></button>}
-      <ExamUpload kind={exam.kind} label={canRetry && exam.kind !== "outline" ? copy.examChoose : copy.examChooseAgain} className={canRetry ? styles.secondary : styles.primary} />
+      <ExamUpload kind={exam.kind} label={noContent ? copy.examChooseOther : canRetry && exam.kind !== "outline" ? copy.examChoose : copy.examChooseAgain} className={canRetry ? styles.secondary : styles.primary} />
     </div>
   </div>;
 }

@@ -48,7 +48,10 @@ function PickSubject({ exam, reload }: { exam: Exam; reload: () => Promise<unkno
 }
 
 export function ExamBlueprint({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) {
-  return exam.blueprint?.subject ? <Plan exam={exam} reload={reload} /> : <PickSubject exam={exam} reload={reload} />;
+  return <>
+    {exam.switched_from === "exam" && <p className={styles.muted}>{copy.examSwitched}</p>}
+    {exam.blueprint?.subject ? <Plan exam={exam} reload={reload} /> : <PickSubject exam={exam} reload={reload} />}
+  </>;
 }
 
 function Plan({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) {

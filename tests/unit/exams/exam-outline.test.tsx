@@ -99,6 +99,7 @@ test("an unsure subject is picked first, then the plan shows", async () => {
   serve(unsure([{ id: "toan-8", name: "Toán 8" }, { id: "khtn-8", name: "KHTN 8" }]), exam());
   render(<ExamPage />);
   expect(await screen.findByRole("button", { name: "Toán 8" })).toBeTruthy();
+  expect(screen.getByText(copy.examAskGrade)).toBeTruthy();
   expect(screen.queryByText(copy.examNoSkills)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Toán 8" }));
   expect(await screen.findByText(copy.examBlueprintCount(6))).toBeTruthy();
@@ -174,6 +175,48 @@ test("a failed outline says it could not be made, and its row says where it stan
     expect(screen.getByText(text)).toBeTruthy();
     cleanup();
   }
+});
+
+test("a sheet with no content to ask about says so, offers another file and no retry", async () => {
+  serve(exam({ status: "failed", can_retry: true, error: "no_questions" }));
+  render(<ExamPage />);
+  expect(await screen.findByText(copy.examNoContent)).toBeTruthy();
+  expect(screen.getByLabelText(copy.examChooseOther)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: copy.sheetRetry })).toBeNull();
+  cleanup();
+
+  // Any other code keeps the old card, with its retry.
+  serve(exam({ status: "failed", can_retry: true, error: "ocr" }));
+  render(<ExamPage />);
+  expect(await screen.findByText(copy.examOutlineFailed)).toBeTruthy();
+  expect(screen.getByRole("button", { name: copy.sheetRetry })).toBeTruthy();
+});
+
+test("a sheet switched from an exam says why above its plan; an ordinary one does not", async () => {
+  serve(exam({ switched_from: "exam" }));
+  render(<ExamPage />);
+  expect(await screen.findByText(copy.examSwitched)).toBeTruthy();
+  expect(screen.getByText(copy.examBlueprintCount(6))).toBeTruthy();
+  cleanup();
+
+  serve(exam());
+  render(<ExamPage />);
+  expect(await screen.findByText(copy.examBlueprintCount(6))).toBeTruthy();
+  expect(screen.queryByText(copy.examSwitched)).toBeNull();
+});
+
+test("an open plan calls its rows topics; a curriculum plan keeps skills", async () => {
+  const open = { ...exam().blueprint!, subject: { id: "open:lich-su", name: "Lịch sử" } };
+  serve(exam({ blueprint: open }));
+  render(<ExamPage />);
+  expect(await screen.findByText(copy.examTopics)).toBeTruthy();
+  expect(screen.queryByText(copy.examSkills)).toBeNull();
+  cleanup();
+
+  serve(exam());
+  render(<ExamPage />);
+  expect(await screen.findByText(copy.examSkills)).toBeTruthy();
+  expect(screen.queryByText(copy.examTopics)).toBeNull();
 });
 
 test("a refused outline upload closes that door only", async () => {

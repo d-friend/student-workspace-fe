@@ -35,7 +35,7 @@ function PickSubject({ exam, reload }: { exam: Exam; reload: () => Promise<unkno
     <ExamUpload label={copy.examOutlineAsExam} className={styles.primary} />
   </div>;
   return <div className={styles.card} aria-busy={busy || undefined}>
-    <p className={styles.cardTitle}>{copy.examAskSubject}</p>
+    <p className={styles.cardTitle}>{copy.examAskGrade}</p>
     {/* A closed list, all of it: only these have skills to match. */}
     <div className={styles.actions}>
       {subjects.map((subject) => <button key={subject.id} type="button" className={styles.secondary} disabled={busy} onClick={() => void choose(subject.id)}>{subject.name}</button>)}
@@ -48,7 +48,10 @@ function PickSubject({ exam, reload }: { exam: Exam; reload: () => Promise<unkno
 }
 
 export function ExamBlueprint({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) {
-  return exam.blueprint?.subject ? <Plan exam={exam} reload={reload} /> : <PickSubject exam={exam} reload={reload} />;
+  return <>
+    {exam.switched_from === "exam" && <p className={styles.muted}>{copy.examSwitched}</p>}
+    {exam.blueprint?.subject ? <Plan exam={exam} reload={reload} /> : <PickSubject exam={exam} reload={reload} />}
+  </>;
 }
 
 function Plan({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) {
@@ -80,7 +83,8 @@ function Plan({ exam, reload }: { exam: Exam; reload: () => Promise<unknown> }) 
     {skills.length === 0 ? <p className={styles.warning}>{copy.examNoSkills}</p> : <>
       <p className={styles.counts}>{copy.examBlueprintCount(total)}</p>
       <fieldset className={styles.timing}>
-        <legend>{copy.examSkills}</legend>
+        {/* open: topics cut from the đề cương itself, not curriculum skills */}
+        <legend>{plan.subject!.id.startsWith("open:") ? copy.examTopics : copy.examSkills}</legend>
         {skills.map((skill) => {
           const on = !dropped.includes(skill.id);
           return <div key={skill.id} className={styles.choice} data-on={on || undefined}>

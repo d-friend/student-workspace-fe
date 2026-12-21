@@ -272,6 +272,7 @@ export type ExamRow = {
   id: string; title: string; status: ExamStatus; created_at: string; started_at: string | null; time_limit_s: number | null;
   kind?: ExamSource; // missing on a backend without outlines
   submitted: boolean; grading: boolean; correct: number | null; total: number | null; can_retry: boolean;
+  error?: string | null; switched_from?: "exam" | null; // see Exam
   ungraded?: number | null; // questions nobody marked; null until graded, missing on a backend that does not send it
   // Optional: the frontend is live a few minutes before the backend that sends them. null = not filed under a subject.
   subject?: ExamSubject | null; subject_guesses?: string[]; subject_pending?: boolean; // pending: still being named after the read
@@ -280,6 +281,10 @@ export type ExamSubject = { node_id: string; name: string };
 export type Exam = {
   id: string; title: string; status: ExamStatus; items: ExamItem[]; has_doc_key: boolean;
   kind?: ExamSource; blueprint?: ExamBlueprint | null;
+  // Why a failed sheet failed ("no_questions", "ocr", "model", …); null otherwise. Missing on a backend that does not send it.
+  error?: string | null;
+  // "exam": notes uploaded as an exam had no questions, so the backend turned the sheet into a đề cương (kind is now "outline").
+  switched_from?: "exam" | null;
   subject?: ExamSubject | null; subject_guesses?: string[]; subject_pending?: boolean;
   started_at: string | null; time_limit_s: number | null; key_progress: { settled: number; total: number };
   submitted: boolean; grading: boolean; can_retry: boolean; dropped: number; pages: { done: number; total: number } | null;

@@ -87,6 +87,7 @@ export function ExamUpload({ card, kind, label = kind === "outline" && card ? co
         <span className={styles.dropText}>
           <b>{busy ? copy.examUploading : title}</b>
           <span aria-hidden="true">{kind === "outline" ? copy.examOutlineHint : copy.examLimits}</span>
+          <span aria-hidden="true">{copy.examRetention}</span>
         </span>
       </> : <InPlace busy={busy}>{title}</InPlace>}
     </button>
